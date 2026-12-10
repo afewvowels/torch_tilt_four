@@ -1,11 +1,13 @@
 {
   "mod": "torch_tilt_four",
   "started": "2026-12-10 14:08",
-  "status": "planning",
-  "note": "",
+  "status": "outline ready",
+  "note": "waiting for your approval",
   "order": [],
   "milestones": {},
   "events": [
+    "2026-12-10 14:13  planning: outline ready for your approval",
+    "2026-12-10 14:13  planning: claude wants another outline review",
     "2026-12-10 14:11  planning: codex's outline review 1 recommends CHANGES",
     "2026-12-10 14:08  planning: claude writes the outline from IDEA.md"
   ]
