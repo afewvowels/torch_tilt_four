@@ -1,0 +1,15 @@
+# PIPELINE.md
+Written by the orchestrator. Don't edit by hand.
+
+**Mod:** torch_tilt_four  
+**Status:** planning  
+**Updated:** 2026-12-10 14:08
+
+To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_tilt_four`.
+
+| Milestone | Phase | Attempts | Review rounds | Escalations | Last ftest |
+|---|---|---|---|---|---|
+
+
+## Events (newest first)
+- 2026-12-10 14:08  planning: claude writes the outline from IDEA.md
