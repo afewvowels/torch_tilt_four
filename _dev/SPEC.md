@@ -1,0 +1,623 @@
+# SPEC.md: torch_tilt_four
+
+The plan. Follows `_dev/OUTLINE.md` (approved, with the user's answers from `_dev/OUTLINE-NOTES.md` folded in). `_dev/DECISIONS.md` overrides this file.
+
+> **Not a Factorio mod.** This is a Python/PyTorch training project plus a static JS web page. `ftest.py` and `api.py` don't apply. The referee is `scripts/referee.sh M<n>` (pytest + `node --test`), built in M0. Wherever WORKFLOW.md says "ftest", read "referee".
+>
+> **Sister project.** torch_hex_alphazero ("Hex", `/home/keith/ai-projects/projects/torch_hex_alphazero/`, plan in its `_dev/SPEC.md`) has the same architecture. Milestones marked **(port of Hex Mx)** copy Hex's finished code; see §2.8.
+
+## 1. Goal
+
+Tilt Four is a new game: Connect Four where, every N plies, the board turns 90° clockwise (or counter-clockwise, chosen per game) and every piece falls in the new direction of gravity. An AlphaZero-style agent learns it from scratch by self-play on the home mini PC farm (CPU self-play workers, one GPU trainer), and visitors meet it in the AI Playground on keithbsmith.com. When the page opens, the AI plays itself on the tilting 7×7 board, with the board visibly rotating and pieces tumbling, a countdown to the next tilt and the AI's outlook. A **Play Against AI** button starts a game against the easiest level; each win offers the next level, and pickers let visitors change level, tilt interval (from a small trained set), direction, or switch to classic 6×7 Connect Four. Every change of setting starts a new game. Everything runs in the browser (onnxruntime-web, WASM), with no server. Training is trusted because the same pipeline is first proven on plain Connect Four against a perfect solver.
+
+**In scope**
+- Tilt Four rules in pure Python (`tiltaz/game.py`), mirrored exactly in JS and checked by hand-written cases and shared fixtures.
+- Ground truth: an exact solver for tiny boards (≤ 20 cells, tilt on or off) and a frozen 6×7 position set labelled once by Pascal Pons' solver.
+- A network-free interval experiment plus a human play check that picks the default interval and the offered set.
+- PUCT MCTS, a small residual policy/value net, self-play, trainer, arena, farm (hub + SSH launcher), ONNX export: mostly ported from Hex.
+- Two trained presets: `classic` (6×7, no tilt; its training run is the solver gate) and `tilt` (7×7, one net trained on the offered intervals), each with up to 4 difficulty levels.
+- A browser spike before farm time, then the static exhibit page, deployed from the repo.
+
+**Non-goals**
+- Free-form board sizes or intervals; changing direction or interval mid-game; player-chosen, 180° or random tilts; tilt on non-square boards.
+- Solving Tilt Four, or matching a perfect solver in plain Connect Four.
+- Any server, accounts, leaderboards, multiplayer, storing visitors' games, training in the browser.
+- A shared Hex/Tilt library (may come later; keep names parallel to Hex so it's easy). Native/C++ speedups unless measurements demand them.
+
+## 2. Fixed names
+
+Everything below is fixed. Don't rename it, and don't add parallel versions of it. If a milestone needs a name that isn't here, it uses the closest pattern here and lists the new name in STATUS.md.
+
+### 2.1 Environment and referee
+- Python ≥ 3.11 (`tomllib`), with packages in `requirements.txt`: `torch`, `numpy`, `onnx`, `onnxruntime`, `pytest`. **Setup (the only documented one):** `python3 -m venv .venv && .venv/bin/pip install -r requirements.txt && .venv/bin/pip install -e .`. Nothing may rely on the cwd or on `sys.path` hacks (the pytest `pythonpath` setting below is the only exception, so a plain `python -m pytest` from the repo root works without the editable install).
+- Node ≥ 20 (22 is installed), no npm dependencies for tests. `web/package.json` = `{"private": true, "type": "module"}`.
+- `pyproject.toml`: `[build-system]` setuptools, `[project] name = "tiltaz"`, `[tool.setuptools] packages = ["tiltaz"]`, and `[tool.pytest.ini_options]` with `markers = ["slow: long-running, excluded by default"]`, `testpaths = ["tests"]`, `pythonpath = ["."]`, `addopts = "-m 'not slow'"`.
+- **Interpreter rule:** the referee uses `.venv/bin/python` if it exists, else `python3`, for pytest. Anything a test starts as a Python subprocess uses `sys.executable` (never a bare `python`).
+- **Referee:** `scripts/referee.sh M<n>` runs `<interpreter> -m pytest -q tests/`, then `node --test web/test/*.test.js` (if any match). It prints `RESULT: PASS` or `RESULT: FAIL (<pytest|node|missing test>)` as its **last line**, and exits 0 or 1. Given `M<n>`, it also fails with `missing test` unless `tests/milestones/test_M<n>.py` or `web/test/M<n>.test.js` exists, except for milestones tagged `tests: none` (the script keeps that list in a `NO_TEST_MILESTONES` variable: `M10 M16 M18 M21 M22 M23 M28b M30`). It finds the repo root from its own location (`dirname "$0"/..`), so a copy of the script inside a fake repo tree tests that tree.
+- **Orchestrator test command** (`_dev/PROJECT.toml`): `{py} -m pytest -q && node --test "web/test/*.test.js"`. So `web/test/` must always hold at least one test file (M0's `smoke.test.js`).
+- **Milestone tests:** `tests/milestones/test_M<n>.py` (Python) and `web/test/M<n>.test.js` (JS), written by the test-writer. They are read-only for implementers. Ordinary unit tests go in `tests/test_<module>.py` and `web/test/<module>.test.js`.
+- Git-ignored (added to the existing `.gitignore`, whose lines stay): `.venv/`, `runs/`, `farm.ini`, `__pycache__/`, `.tmp_*`. Everything in `web/` is committed (including dev models, so a preview deploy can serve them).
+
+### 2.2 Python package `tiltaz/`
+| File | Public names |
+|---|---|
+| `tiltaz/__init__.py` | `__version__ = "0.1.0"` |
+| `tiltaz/config.py` | `DEFAULTS`, `RUN_NAME_RE = r"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"`, `validate_config(d) -> dict`, `load_config(path) -> dict`, `save_config(cfg, path)` |
+| `tiltaz/runio.py` | `atomic_write_bytes(path, data)`, `atomic_write_json(path, obj)`, `publish_no_replace(path, data) -> "created" \| "same" \| "conflict"`, `read_json(path, default=None)`, `sha256_file(path) -> str`, `ckpt_name(step) -> str`, `RunPaths` (dataclass), `run_paths(run_dir) -> RunPaths`, `is_tmp(name) -> bool` |
+| `tiltaz/game.py` | `P1 = 1`, `P2 = -1`, `EMPTY = 0`, `MIN_SIZE = 4`, `MAX_SIZE = 9`, `MAX_INTERVAL = 8`, `N_PLANES = 4`, `check_rules(rows, cols, tilt_every)`, `drop(board, c, player) -> (board, row)`, `rotate_cw(board)`, `settle(board) -> (board, moves)`, `tilt(board) -> (board, moves)`, `fours(board) -> set`, `mirror_board(board)`, `mirror_action(cols, a)`, `mirror_moves(cols, moves)`, `encode_arrays(rel, until, interval) -> np.ndarray`, `augment_mirror(planes, pi, mask)`, `TiltState` |
+| `tiltaz/solver.py` | `MAX_CELLS = 20`, `solve(state) -> int`, `move_values(state) -> list`, `best_actions(state) -> list[int]`, `clear_cache()` |
+| `tiltaz/c4solver.py` | `INVALID = -1000`, `PonsSolver(binary)` with `analyze_many(move_lists) -> list[list[int \| None]]` |
+| `tiltaz/mcts.py` | `MCTS`, `SearchResult`, `select_action(visits, temperature, rng) -> int`, `NetEvaluator`, `StubEvaluator`, `UniformEvaluator` |
+| `tiltaz/model.py` | `TiltNet`, `make_net(cfg) -> TiltNet`, `save_checkpoint(path, net, optimizer, step, cfg, *, ledger=None)`, `load_net(path, device="cpu") -> (TiltNet, dict)` |
+| `tiltaz/selfplay.py` | `play_game(evaluator, rules, cfg, rng) -> (samples, record)`, `write_shard(out_dir, worker, samples_list, meta) -> (shard_id, path)`, `read_shard(path) -> (arrays, meta)`, `new_shard_id(worker) -> str`, `worker_main(...)`, CLI `python -m tiltaz.selfplay` |
+| `tiltaz/train.py` | `ReplayBuffer`, `Trainer`, `policy_value_loss(...)`, CLI `python -m tiltaz.train` |
+| `tiltaz/farm.py` | `ChecksumError`, `HubError` (retriable), `HubRejected` (permanent), `ShardConflict`, `HubForbidden` (403, always fatal), `LocalTransport`, `HubClient`, `serve_hub(run_dir, host, port, token)`, CLI `python -m tiltaz.farm hub ...` |
+| `tiltaz/arena.py` | `rollout_value(state, rng) -> float`, `RolloutEvaluator`, `Player`, `make_openings(cols, count, seed, plies=2)`, `play_match_game(...)`, `run_match(...)`, `load_heldout(path)`, `heldout_accuracy(evaluator, heldout, sims) -> dict`, `GATE_SIMS = 200`, `BASELINE_SIMS = 200`, `make_player(spec, run_dir, rules)`, `append_result(run_dir, result)`, CLI `python -m tiltaz.arena` |
+| `tiltaz/export.py` | `export_onnx(net, rows, cols, out_path)`, `parity_check(net, onnx_path, rows, cols, intervals, count=50, seed=0) -> float`, `write_manifest(out_dir, presets, ort_version)`, `export_dev(rows, cols, tilt_every, seed, out_onnx, fixture_json)`, CLI `python -m tiltaz.export` |
+| `tiltaz/experiment.py` | `sweep(...)`, `aware_vs_blind(...)`, `play_cli(...)`, CLI `python -m tiltaz.experiment` |
+
+Scripts: `scripts/referee.sh`, `scripts/make_fixtures.py`, `scripts/make_heldout.py`, `scripts/make_c4_heldout.py`, `scripts/eval_heldout.py`, `scripts/run_local.py`, `scripts/bench_selfplay.py`, `scripts/farmctl.py`, `scripts/pick_levels.py`. Each Python script keeps its logic in importable functions and has `if __name__ == "__main__": main()`. Farm config: `farm.example.ini` (committed) and `farm.ini` (ignored).
+
+### 2.3 Rules contract (Python is the reference; JS matches it exactly)
+- **Board:** `board[r][c]`, `r` = row from the top of the screen, `c` = column from the left. Python `np.int8` shape `(rows, cols)`; JS `Int8Array(rows*cols)` row-major. `P1 = 1` moves first, `P2 = -1`, `EMPTY = 0`. Gravity always points down (higher `r`). An action is a column `0..cols-1`; policy and mask vectors have length `cols`.
+- **Rules (`check_rules`, raises `ValueError`):** `rows`, `cols` ints (not bool) in `[MIN_SIZE, MAX_SIZE]` = `[4, 9]`; `tilt_every` an int that is `0` (off) or in `[2, MAX_INTERVAL]` = `[2, 8]`; `tilt_every > 0` requires `rows == cols`.
+- **Drop:** the piece lands in the lowest empty cell of the column. Illegal if the column is full (`board[0][c] != 0`) or out of range.
+- **Rotate:** `rotate_cw(board) = np.rot90(board, k=-1)`, i.e. `new[r][c] = old[n-1-c][r]` (the bottom row becomes the left column, read top to bottom).
+- **Settle:** each column is compacted downward, keeping the pieces' top-to-bottom order. `settle` returns `(new_board, moves)` where `moves` lists `(from_r, from_c, to_r, to_c)` **only for pieces whose row changes**, ordered by column ascending, then by `from_r` descending (lowest piece first). `from` is in the grid passed to `settle` (for a tilt: the rotated, pre-settle grid); `to` is in the settled grid. `settle` works on any board, including floating pieces. `tilt(board) = settle(rotate_cw(board))`.
+- **Four:** 4 or more same-colour pieces in a line horizontally, vertically or diagonally. `fours(board)` returns the set of players (`{}`, `{P1}`, `{P2}` or `{P1, P2}`) that have one.
+- **One ply (`TiltState.play(c)`), in this order:** (1) drop the mover's piece in column `c`; `ply += 1`; append `c` to `moves`. (2) If the mover has a four: `outcome = mover`; no tilt, even on a tilt ply. (3) Else if `tilt_every > 0` and `ply % tilt_every == 0`: `board, last_tilt = tilt(board)`, then `f = fours(board)`: both players → `outcome = 0` (draw); one player → `outcome =` that player (even if it isn't the mover). (4) If there's still no outcome and the board is full: `outcome = 0` (draw). (5) `to_move = -mover`, always (also after a tilt and after the game ends). `last_tilt` is the settle-move list (possibly empty) if this ply tilted, else `None`.
+- **Derived state:** `ply` = number of pieces on the board = `len(moves)` when built from the empty board. `to_move = P1` iff `ply` is even. `plies_until_tilt() = tilt_every - (ply % tilt_every)` if tilt is on (so 1 means "the next move triggers a tilt"), else 0.
+- **Values:** `terminal_value()` is `None` while the game is on, else from the perspective of the new side to move: `0.0` for a draw, `+1.0` if `outcome == to_move` (the previous player's tilt gave them four), `-1.0` if the player who just moved won. The net's `value` is from the side to move's perspective, in [-1, 1]. MCTS backup negates at every ply, including tilting plies.
+- **Encode:** `float32 [4, rows, cols]`: plane 0 = `board == to_move`, plane 1 = `board == -to_move`, plane 2 = all `plies_until_tilt()/8`, plane 3 = all `tilt_every/8` (planes 2–3 all 0 when tilt is off). `encode_arrays(rel, until, interval)` builds the same from `rel` (`int8 [T,R,C]` = `board * to_move`), `until` (`int8 [T]`) and `interval` (`int8 [T]`), returning `float32 [T,4,R,C]`.
+- **Legal mask:** `uint8 [cols]`, 1 where `board[0][c] == 0`; all zeros when terminal.
+- **Cache key:** `TiltState.key() = (rows, cols, tilt_every, board.tobytes())`. Exact, because ply, side to move and tilt phase all follow from the board.
+- **Direction (CW/CCW):** the rules only know CW. A CCW game is the same internal (CW) game **shown mirrored**: displayed board = `mirror_board(board)` (`board[:, ::-1]`), a click on displayed column `d` plays internal column `mirror_action(cols, d) = cols-1-d`, and the tilt animates as a CCW turn with settle moves `mirror_moves(cols, moves)` (each `(fr, C-1-fc, tr, C-1-tc)`, re-sorted into the settle order above). This is exact: mirror ∘ rotate_cw ∘ mirror = rotate_ccw, and settling commutes with mirroring. Only the UI and tests use mirroring; MCTS, the net, shards and the worker always see the internal CW game.
+- **Mirror augmentation:** `augment_mirror(planes, pi, mask)` flips one sample left-right (`planes[..., ::-1]`, `pi[::-1]`, `mask[::-1]`, new arrays). It is used **only** for tilt-off samples (for tilt-on samples it would turn a CW game into a CCW one).
+
+**Reference cases** (hand-checked; used verbatim by M1's tests, M4a's fixtures and M6's search checks). Boards are written top row first; `X` = P1, `O` = P2, `.` = empty. `TiltState.from_board` (M1) builds a state from a board.
+
+- **R1 `tilt_cw_basic`** (`tilt` on a 4×4 board):
+  ```
+  before        rotated       settled
+  . . . .       O . . .       O . . .
+  . . . .       X . . .       X . . .
+  . . X .       O X . .       O . . .
+  O X O X       X . . .       X X . .
+  ```
+  settle moves: `[(2,1,3,1)]`.
+- **R2 `drop_win_on_tilt_ply`** (4×4, `tilt_every = 4`). Start (P2 to move, ply 7); P2 plays column 0 → ply 8 is a tilt ply, but P2 has a vertical four, so P2 wins and **no tilt happens**. Final board = start with `(0,0) = O`; `last_tilt is None`; `to_move = P1`; `terminal_value() = -1.0`.
+  ```
+  . . . .
+  O . . .
+  O X . .
+  O X X X
+  ```
+- **R3 `tilt_wins_non_mover`** (5×5, `tilt_every = 4`). Start (P2 to move, ply 7); P2 plays column 4 (lands at row 3) → ply 8 tilts; only P1 has a four after settling → `outcome = P1`, `to_move = P1`, `terminal_value() = +1.0`.
+  ```
+  start         rotated (pre-settle)   settled
+  . . . . .     X O O . .              . . . . .
+  . . . . .     X . . . .              X . . . .
+  O . . . .     . . . . .              X O . . .
+  O . . O .     X O . . .              X O . . .
+  X X . X X     X O . . .              X O O . .
+  ```
+  settle moves: `[(1,0,2,0), (0,0,1,0), (0,1,2,1), (0,2,4,2)]`.
+- **R4 `tilt_double_four_draw`** (5×5, `tilt_every = 4`). Start (P2 to move, ply 7); P2 plays column 4 (row 3) → ply 8 tilts; both players have a four → `outcome = 0`, `terminal_value() = 0.0`.
+  ```
+  start         settled
+  . . . . .     . . . . .
+  . . . . .     X O . . .
+  . . . . .     X O . . .
+  O O . O .     X O . . .
+  X X . X X     X O . . .
+  ```
+- **R5 `tilt_wins_mover`** (5×5, `tilt_every = 5`). Start (P2 to move, ply 9); P2 plays column 3 (row 3) → ply 10 tilts; only P2 (the mover) has a four → `outcome = P2`, `to_move = P1`, `terminal_value() = -1.0`. Several pieces move in the same column.
+  ```
+  start         rotated (pre-settle)   settled
+  . . . . .     X O X . .              . . . . .
+  . . . . .     X O X . .              X O . . .
+  X X . . .     . . . . .              X O . . .
+  O O . . O     X O . . .              X O X . .
+  X X . X O     O O . . .              O O X . .
+  ```
+  settle moves: `[(1,0,2,0), (0,0,1,0), (1,1,2,1), (0,1,1,1), (1,2,4,2), (0,2,3,2)]`.
+- **R6 `full_board_draw`** (4×4, `tilt_every = 0`). Start (P2 to move, ply 15); P2 plays column 3 → full board, no four → `outcome = 0`.
+  ```
+  X O X .
+  X O X O
+  O X O X
+  O X O X
+  ```
+
+### 2.4 Config keys (`configs/<run>.toml`; `DEFAULTS` in `tiltaz/config.py`)
+| Key | Default | Meaning |
+|---|---|---|
+| `run` | file stem | run name (= `runs/<run>/`) |
+| `rows` | 7 | board rows |
+| `cols` | 7 | board columns |
+| `tilt_intervals` | `[4]` | intervals trained on, one picked per self-play game; `[0]` = tilt off |
+| `blocks` | 6 | residual blocks |
+| `channels` | 64 | trunk channels |
+| `sims_selfplay` | 200 | MCTS simulations per self-play move |
+| `c_puct` | 1.5 | PUCT constant |
+| `dirichlet_alpha` | 1.0 | root noise |
+| `dirichlet_frac` | 0.25 | root noise weight |
+| `leaf_batch` | 8 | leaves per evaluator call in self-play |
+| `temp_moves` | 8 | plies sampled at temperature 1, then argmax |
+| `games_per_shard` | 16 | games per shard file |
+| `batch_size` | 256 | training batch |
+| `lr` | 0.001 | Adam learning rate |
+| `weight_decay` | 0.0001 | Adam weight decay |
+| `window_games` | 10000 | replay window, in games |
+| `min_buffer_games` | 100 | no training below this |
+| `steps_per_game` | 2 | trainer never runs more than `steps_per_game × games ingested` steps |
+| `ckpt_every` | 500 | steps between checkpoints |
+| `seed` | 0 | trainer init seed |
+
+**Validation (`validate_config(d)`, the only place these rules live; every failure is a `ValueError` naming the key):** unknown key; `run` a `str` matching `RUN_NAME_RE`; ints (`bool` is not an int): `4 <= rows <= 9`, `4 <= cols <= 9`, `blocks >= 1`, `channels >= 1`, `sims_selfplay >= 1`, `leaf_batch >= 1`, `temp_moves >= 0`, `games_per_shard >= 1`, `batch_size >= 1`, `window_games >= 1`, `min_buffer_games >= 1`, `steps_per_game >= 1`, `ckpt_every >= 1`, `seed >= 0`; `tilt_intervals` a non-empty list of ints (not bool), strictly ascending, either exactly `[0]` or every value in `[2, 8]`, and if it isn't `[0]` then `rows == cols` (this failure names `tilt_intervals`); finite floats (an int is accepted and stored as float): `c_puct > 0`, `dirichlet_alpha > 0`, `0 <= dirichlet_frac <= 1`, `lr > 0`, `weight_decay >= 0`; cross-field: `min_buffer_games <= window_games`. It fills missing keys from `DEFAULTS` (lists copied) except `run`, which has no default inside `validate_config`. `load_config(path)` = read TOML, set `run` to the file stem **only if absent**, then `validate_config`. `save_config` writes `key = value` lines (strings quoted, floats with `repr`, bools `true`/`false`, lists as `[3, 4, 5]`) atomically. **Run identity:** the trainer, local workers and hub refuse (exit non-zero / `ValueError`) a run dir whose basename differs from `config.toml`'s `run`.
+
+Committed configs:
+- `configs/c4_4x5.toml`: `rows 4, cols 5, tilt_intervals [0], blocks 2, channels 32, sims_selfplay 64, batch_size 128, window_games 2000, min_buffer_games 20, ckpt_every 200` (plain learning proof, M16).
+- `configs/tilt_4x4.toml`: same as `c4_4x5` but `rows 4, cols 4, tilt_intervals [3]` (tiny tilt smoke test, M22).
+- `configs/c4_6x7.toml`: `rows 6, cols 7, tilt_intervals [0]`, other keys default (the classic preset and solver gate, M21).
+- `configs/tilt_7x7.toml`: `rows 7, cols 7, tilt_intervals [4]`, other keys default. M10 replaces `tilt_intervals` with the chosen set (M23).
+
+### 2.5 Run directory (storage layout)
+Identical to Hex SPEC §2.5 (atomic writes, no-replace shard publication, commit protocol, resume, ingest order, remote worker layout), with these differences:
+```
+runs/<run>/
+  config.toml
+  token.txt                      hub token (farm only)
+  latest.json                    {"step": int, "file": "ckpt_0001500.pt", "sha256": hex, "rows": R, "cols": C}   (THE commit point)
+  ingested.json                  read-only mirror of the committed ledger, for humans; never read on resume
+  train_log.csv                  step,policy_loss,value_loss,games_ingested,unix_time
+  STOP                           if present: trainer saves and exits; local workers exit
+  run_local.lock                 {"pid": int} while scripts/run_local.py supervises this run
+  logs/                          subprocess logs from run_local.py
+  ckpt/ckpt_<step:07d>.pt        never overwritten once committed
+  games/<shard_id>.npz           shard_id = <worker>_<uuid4 hex, 32 chars>
+  workers/<worker>/outbox/       shards waiting to be pushed (local workers); outbox/rejected/ for permanent failures
+  arena/results.json             list of match result dicts
+  arena/heldout.json             list of heldout evaluation dicts (scripts/eval_heldout.py --append)
+```
+- **Atomic writes:** `runio.atomic_write_*` writes `.tmp_<basename>.<uuid4hex>` in the same directory, `fsync`s it, then `os.replace`s it. Every directory scan ignores names where `is_tmp(name)` is true. Callers use them through the module (`from tiltaz import runio; runio.atomic_write_bytes(...)`), so tests can patch `tiltaz.runio`.
+- **No-replace publication:** `publish_no_replace(path, data)`: tmp file, then `os.link(tmp, path)`, then remove the tmp; if `path` exists, equal sha256 → `"same"`, else `"conflict"`; nothing is ever replaced.
+- **Checkpoint `.pt`:** `{"model", "optimizer", "step", "config", "rows", "cols", "tilt_intervals", "ledger": {"shards": [ids in ingest order], "rejected": [ids], "games_ingested": int}}`.
+- **Shard `.npz`:** arrays `rel` (`int8 [T,R,C]`, `board * to_move`), `until` (`int8 [T]`, `plies_until_tilt()`), `interval` (`int8 [T]`, the game's `tilt_every`), `pi` (`float32 [T,C]`), `mask` (`uint8 [T,C]`), `z` (`float32 [T]`, +1 / 0 / -1 from that position's side to move), and `meta` (0-d str array holding JSON: `shard_id, run, worker, rows, cols, intervals (list, one per game), ckpt_steps (list, one per game), n_games, n_positions, created`). `read_shard` returns those arrays plus `planes = encode_arrays(rel, until, interval)` (float32), with `mask` as bool.
+- **Remote worker layout:** as Hex, with `<home>` = `~/tiltaz-farm`.
+
+### 2.6 Web (`web/`)
+| File | Contents |
+|---|---|
+| `web/index.html` | page shell; loads `ui.js` as a module |
+| `web/style.css` | styles; colours as CSS variables `--p1`, `--p2`, `--board`, `--hole`, `--ghost`, `--bar` |
+| `web/tilt.js` | `P1, P2, EMPTY, MAX_INTERVAL, checkRules(rows, cols, tiltEvery), rotateCw(board, rows, cols), settle(board, rows, cols) -> {board, moves}, tilt(board, rows, cols) -> {board, moves}, fours(board, rows, cols) -> Set, mirrorBoard(board, rows, cols), mirrorAction(cols, a), mirrorMoves(cols, moves)`, class `TiltState` (`constructor(rows, cols, tiltEvery)`, `static fromMoves(rows, cols, tiltEvery, moves)`, `static fromBoard(rows, cols, tiltEvery, board)`, fields `rows, cols, tiltEvery, board, toMove, ply, moves, outcome (null \| 1 \| -1 \| 0), lastTilt (null \| [[fr,fc,tr,tc], ...])`, methods `legalActions(), play(c), isTerminal(), terminalValue(), pliesUntilTilt(), encode() -> Float32Array(4*rows*cols), legalMask() -> Uint8Array(cols), copy()`). Boards are `Int8Array(rows*cols)` row-major; moves are arrays `[fr, fc, tr, tc]` |
+| `web/mcts.js` | class `MCTS` (`constructor(evaluate, {cPuct=1.5})`, `async search(state, sims, {onProgress, shouldStop, progressEvery=16, yieldEvery=16}) -> {visits: Float64Array, q, stopped}`), `selectAction(visits, temperature, rng)`, `stubEvaluate(state)`, `mulberry32(seed)` |
+| `web/worker.js` | module Web Worker; `createWorkerHandler(deps)`; protocol below |
+| `web/search_client.js` | class `SearchClient` (main-thread side of the protocol) |
+| `web/anim.js` | `ROTATE_MS = 600`, `FALL_MS_PER_ROW = 70`, `planTilt(afterDrop, settleMoves, rows, cols, dir) -> {rotateDeg, rotated, falls}`, `applyFalls(rotated, falls, rows, cols) -> Int8Array` |
+| `web/controller.js` | `createController(deps)`: the DOM-free exhibit logic (M27); `nextUiState(state, event)`; `deps = {client, manifest, setTimeout, clearTimeout, render, animate}` |
+| `web/ui.js` | `init(root)` plus pure exported helpers (named per milestone); no DOM access at import time |
+| `web/vendor/ort/` | `VERSION` (exact version string) and `<VERSION>/` holding the pinned onnxruntime-web files |
+| `web/models/` | `manifest.json`; dev models `tilt_dev.onnx`, `classic_dev.onnx`; shipped models `<preset>_<level>_<sha8>.onnx` (`sha8` = first 8 hex chars of the file's sha256) |
+| `web/spike/index.html`, `web/spike/spike.js`, `web/spike/fixture_<preset>.json` | the M18 throwaway spike page and its parity fixtures; removed in M29 together with the `infer` request and the dev models |
+| `web/test/` | node tests |
+
+- **Presets:** `tilt` = 7×7 with the trained intervals; `classic` = 6×7, interval 0. The page starts on `tilt` at its `default_interval`, CW. Player labels: P1 **"Coral"**, P2 **"Teal"**.
+- **Worker protocol.** Every request carries a client-assigned integer id, unique per `SearchClient` (one counter for loads and searches), and every reply echoes it.
+  - Main → worker: `{type:"load", id, modelUrl, rows, cols}`, `{type:"search", id, gameId, ply, rows, cols, tiltEvery, moves, sims, temperature, seed}` (`moves` are internal CW columns from the empty board), `{type:"cancel", id}` (`id` = the search to cancel).
+  - Worker → main: `{type:"loaded", id, rows, cols, ms}`, `{type:"progress", id, gameId, ply, visits, q, sims}`, `{type:"result", id, gameId, ply, action, visits, q, sims, ms, stopped}`, `{type:"error", id, message}` (`id` = the request that failed, or `null`).
+  - `visits` is a plain array of length `cols` in internal column order. `q` is the root Q from the perspective of the side to move at the root.
+  - **Worker and client rules:** exactly Hex SPEC §2.6 (newest load wins, `"superseded"`, a new search stops the running one, `"no model"`, `"size mismatch"` when `rows`/`cols` differ from the current session's, `yieldEvery` macrotask yields, session ownership with in-flight counting and deferred `release()`, `SearchClient` promise rules).
+- **Manifest:** `{"ort_version": "<VERSION>", "presets": {"tilt": {"rows": 7, "cols": 7, "intervals": [..], "default_interval": k, "levels": [{"level", "name", "file", "sims", "temperature", "eval"}]}, "classic": {"rows": 6, "cols": 7, "intervals": [0], "default_interval": 0, "levels": [...]}}}`. Level ids, in order, are `beginner`, `casual`, `strong`, `max`, with names `Beginner`, `Casual`, `Strong`, `Max`. `eval` is the arena summary for that level (`{}` in dev manifests). A dev manifest may use the level id `dev` (M18) or all four ids pointing at a dev model (M27). `manifest.json` is always written last, after every model it names exists and passed parity.
+- All URLs in web files are relative (the page must work under any subpath).
+
+### 2.7 Docs written by milestones
+`docs/SOLVER.md` (M5), `docs/EXPERIMENT.md`, `docs/experiment_sweep.json`, `docs/experiment_blind.json` (M10), `docs/BENCH.md` (M15, M16), `docs/SPIKE.md` (M18), `docs/FARM.md` (M19c, M19d), `docs/TRAINING.md` (M21–M23), `docs/LEVELS.md`, `docs/levels_report_<preset>.json`, `configs/levels_<preset>.toml` (M28b), `docs/DEPLOY.md` (M29, M30).
+
+Machine-readable last lines (later milestones parse them): `docs/EXPERIMENT.md` ends with `default_interval = <k>` and `intervals = [a, b, c]`; `docs/SPIKE.md` ends with `max_sims_tilt = <k>` and `max_sims_classic = <k>`.
+
+### 2.8 Porting from Hex
+- A milestone marked **(port of Hex Mx)** assumes Hex's milestone Mx is done (its referee passes). The implementer copies the matching Hex files at that commit (recording the Hex commit hash in STATUS.md), applies the renames below and the milestone's listed differences, and nothing else. The test-writer ports Hex's `tests/milestones/test_Mx.py` (or `web/test/Mx.test.js`) the same way and adds the milestone's extra checks.
+- **Fallback:** if Hex Mx isn't done when the milestone starts, the milestone's stated fallback tags apply: a frontier model builds it from this spec plus the cited Hex SPEC section, and Hex later copies Tilt's version.
+- **Renames:** `hexaz` → `tiltaz`; `HexState` → `TiltState`; `HexNet` → `TiltNet`; `X-Hex-Token` → `X-Tilt-Token`; hub default port `8766` → `8767` (both hubs can run on the GPU box); `~/hexaz-farm` → `~/tiltaz-farm`; `board_size` / `n` → `rows` + `cols` (both checked wherever `board_size` was); `swap_mix` → `tilt_intervals`; worker protocol `n` → `rows, cols` and `swapRule` → `tiltEvery`; policy length `n*n+1` → `cols` (no canonical maps: actions are columns); `augment_rot180` (always) → `augment_mirror` (tilt-off samples only); win/loss only → outcomes with draws (`z` ∈ {-1, 0, 1}; arena scores count a draw as 0.5); `hex<N>_<level>_<sha8>.onnx` → `<preset>_<level>_<sha8>.onnx`; manifest `sizes` → `presets` (§2.6).
+
+## 3. Milestones
+
+### M0: Project skeleton, config, storage helpers, referee · impl: claude · tests: junior
+- Build:
+  - `requirements.txt`, `pyproject.toml` (§2.1), `.gitignore` (keep its existing lines, add §2.1's), `tiltaz/__init__.py`, `web/package.json`, `web/test/smoke.test.js` (one `node:test` test asserting `true`), `tests/fixtures/.gitkeep`, `tests/milestones/.gitkeep`, `docs/.gitkeep`, and a `README.md` with exactly the §2.1 setup command and the referee command.
+  - `tiltaz/config.py`: `DEFAULTS` exactly as §2.4 (without `run`), `RUN_NAME_RE`, `validate_config`, `load_config`, `save_config` exactly per §2.4.
+  - The four committed configs of §2.4.
+  - `tiltaz/runio.py`: everything in §2.2 with the §2.5 rules (same behaviour as Hex SPEC M0's `runio`). `RunPaths` fields: `root, config, token, latest, ingested, train_log, stop, run_local_lock, logs_dir, ckpt_dir, games_dir, workers_dir, arena_dir, arena_results, arena_heldout`. `run_paths()` doesn't create directories; `RunPaths.ensure()` creates `ckpt_dir`, `games_dir`, `workers_dir`, `arena_dir`, `logs_dir`.
+  - `scripts/referee.sh` as §2.1 (bash, `set -u`, repo root from its own location whatever the cwd, interpreter rule from §2.1).
+- Acceptance checks (the test never runs the referee on the real repo; it copies `scripts/referee.sh` into a temp tree with its own `tests/`, `tests/milestones/` and optional `web/test/`, and runs it there with `bash`):
+  - Fake tree with a passing `tests/milestones/test_M0.py`: last line `RESULT: PASS`, exit 0. `M99` with no milestone test: `RESULT: FAIL (missing test)`, exit 1. `M18` (in `NO_TEST_MILESTONES`) with no test file and passing tests: `RESULT: PASS`. A failing pytest test: `RESULT: FAIL (pytest)`, exit 1. A failing `web/test/x.test.js`: `RESULT: FAIL (node)`, exit 1. Running it from another cwd gives the same result.
+  - `load_config` on all four committed configs gives the §2.4 values (and `run` = the stem); `validate_config({"run": "x"})` equals `DEFAULTS` plus `run`; without `run` it raises. Each of these raises `ValueError` naming the key: an unknown key, `sims_selfplay = 0`, `rows = 3`, `cols = 10`, `rows = true`, `lr = nan`, `dirichlet_frac = 1.5`, `tilt_intervals = []`, `[1]`, `[9]`, `[4, 3]`, `[3, 3]`, `[0, 4]`, `"4"`, `[true]`, `tilt_intervals = [4]` with `rows = 6, cols = 7` (names `tilt_intervals`), `min_buffer_games = 100` with `window_games = 50`, `run = "../x"`, `run = "a/b"`. `tilt_intervals = [0]` with `rows = 6, cols = 7` is valid.
+  - `save_config` then `load_config` round-trips (including `tilt_intervals = [3, 4, 5]`). A renamed copy (`configs/tilt_4x4.toml` copied to `tmp/other.toml`) loads with `run == "other"`; after `save_config` to `tmp/runs/other/config.toml` and moving that file to `tmp/runs/third/config.toml`, `load_config` still gives `run == "other"`.
+  - `atomic_write_json` then `read_json` round-trips; `read_json` of a missing file returns the default; no `.tmp_` file is left behind; `is_tmp(".tmp_x.json.ab12")` is true and `is_tmp("x.json")` false.
+  - `publish_no_replace`: `"created"`, then same bytes `"same"`, other bytes `"conflict"` with the content unchanged; 8 threads publishing different bytes to one path give exactly one `"created"`, one file, no `.tmp_` leftovers.
+  - `ckpt_name(1500) == "ckpt_0001500.pt"`; `sha256_file` matches `hashlib.sha256` of the bytes.
+  - By hand (noted in STATUS.md): the §2.1 setup command, then `cd /tmp && <repo>/.venv/bin/python -c "import tiltaz"` works; the orchestrator command from §2.1 exits 0 in the repo.
+
+### M1: Rules · impl: junior · tests: claude
+- Build: `tiltaz/game.py`, rules only (encoding and mirroring come in M2):
+  - Constants from §2.2. `check_rules` per §2.3.
+  - `drop(board, c, player) -> (new_board, row)` (`ValueError` if the column is full or out of range), `rotate_cw`, `settle`, `tilt`, `fours`: pure functions on `np.int8` arrays that never modify their input, exactly per §2.3.
+  - `class TiltState`: `__init__(self, rows=7, cols=7, tilt_every=0)` (calls `check_rules`); fields `rows`, `cols`, `tilt_every`, `board`, `to_move`, `ply`, `moves` (list of ints), `outcome` (`None`, `1`, `-1` or `0`), `last_tilt` (`None` or a list of 4-tuples).
+  - `classmethod from_board(rows, cols, tilt_every, board)`: copies the board; `ValueError` unless values are in {-1, 0, 1}, no piece has an empty cell below it, `count(P1) - count(P2)` is 0 or 1, `fours(board)` is empty and the board isn't full. Sets `ply` = piece count, `to_move` from `ply`, `moves = []`, `outcome = None`, `last_tilt = None`.
+  - `classmethod from_moves(rows, cols, tilt_every, moves)`; `legal_actions()` (ascending non-full columns, `[]` when terminal); `play(c) -> TiltState` (a **new** state, exactly the §2.3 ply order; `ValueError` on an illegal column or a finished game); `plies_until_tilt()`; `is_terminal()`; `terminal_value()`; `copy()`; `key()`; `without_tilt()` (a copy with `tilt_every = 0`, same board/ply/moves; `ValueError` if terminal); `to_text()` (one line per row, cells `.`, `X`, `O` separated by single spaces).
+- Acceptance checks (the test-writer writes the boards as literals, independent of the code):
+  - Every §2.3 reference case R1–R6 gives exactly the stated boards, settle moves, `outcome`, `to_move`, `last_tilt` and `terminal_value()`.
+  - `settle` on hand-written boards with floating pieces (several gaps in one column, an empty column, a full column) keeps each column's top-to-bottom order and lists only moved pieces, in the §2.3 order. `rotate_cw` four times is the identity.
+  - Tilt timing: with `tilt_every = 2` a tilt happens after every second ply (`last_tilt is not None` exactly on even plies while the game is on); with `tilt_every = 3` on plies 3, 6, 9...; `plies_until_tilt()` counts down `N, ..., 1` and resets after a tilt; it is 0 when tilt is off.
+  - `play` doesn't mutate the original; `from_moves` equals playing the moves one by one; `ValueError` for a full column, a column out of range, a finished game, `tilt_every = 1`, `tilt_every = 9`, `tilt_every = 4` with 6×7, `rows = 3`, and each `from_board` violation listed above.
+  - 300 seeded random games across rules (4,4,0), (4,4,2), (5,5,3), (6,7,0), (7,7,4), (7,7,5): every game ends; after every ply `ply == count of pieces`, `to_move` alternates, no piece floats; whenever a ply tilted, the board equals the test's own rotate-and-compact of the post-drop board; the final `outcome` agrees with the test's own four-detector applied per the §2.3 order.
+- Depends on: M0
+
+### M2: Encoding, legal mask and mirroring · impl: junior · tests: junior
+- Build: add to `game.py`: `TiltState.encode()`, `TiltState.legal_mask()`, `encode_arrays`, `augment_mirror`, `mirror_board`, `mirror_action`, `mirror_moves`, all exactly per §2.3.
+- Acceptance checks:
+  - For P1 and for P2 to move, planes 0/1 equal `board == to_move` / `board == -to_move`. 7×7 with `tilt_every = 4`: at ply 0 plane 2 is all 0.5 and plane 3 all 0.5; at ply 3 plane 2 is all 0.125; right after the tilt at ply 4, plane 2 is all 0.5 again. Tilt off: planes 2 and 3 are all 0.
+  - `legal_mask()` is 1 exactly on `legal_actions()` and all zeros for a finished game. `encode()` equals `encode_arrays(board * to_move, [plies_until_tilt()], [tilt_every])[0]`.
+  - `augment_mirror` twice is the identity and returns new arrays.
+  - **CW/CCW equivalence (independent):** the test implements its own CCW rules (drop; four check; on a tilt ply `np.rot90(board, k=1)` then its own compaction; double four = draw; full = draw). For 200 seeded random games each on (4,4,2), (4,4,3), (7,7,3), (7,7,4), (7,7,5), it plays random displayed columns `d` in the CCW game and `mirror_action(cols, d)` in a `TiltState`: after every ply `mirror_board(state.board)` equals the CCW board, outcomes are equal, and on tilt plies `mirror_moves(cols, state.last_tilt)` equals the test's own CCW settle moves (in the §2.3 order).
+- Depends on: M1
+
+### M3: Exact solver for tiny boards · impl: junior · tests: junior
+- Build: `tiltaz/solver.py`. `solve(state) -> int` is the value for the side to move under perfect play: 1 win, 0 draw, -1 loss. A terminal state returns `int(terminal_value())`. Otherwise negamax over `legal_actions()`: child value = `int(child.terminal_value())` if the child is terminal, else `solve(child)`; the move's value for the mover is `-child value`; return the maximum, stopping early on a 1. Memoised in a module-level dict keyed by `state.key()` (non-terminal states only). `move_values(state)` returns a list of length `cols`: each legal column's value for the mover, `None` for full columns. `best_actions(state)` = the ascending columns with the maximum value. `ValueError` if `rows * cols > MAX_CELLS`. `clear_cache()` empties the dict.
+- Acceptance checks:
+  - R6's start: `move_values == [None, None, None, 0]`. R2's start: column 0 has value 1 and is in `best_actions`. A 4×4 position (tilt off) where the side to move must block an immediate vertical threat: every non-blocking column has value -1.
+  - On 100 seeded random positions each for (4,4,0), (4,4,2), (4,4,3) with at least 9 pieces, `solve` and `move_values` agree with the test's own plain recursive minimax (no memo, using `TiltState.play` for transitions).
+  - `ValueError` for 5×5. `clear_cache()` empties the cache, and results are the same after it.
+  - Timing (recorded in STATUS.md): 10 random (4,5,0) positions with 6 pieces each solve in under 60 s per position. Separate `@pytest.mark.slow` tests solve the empty (4,4,0) and (4,4,3) boards and record the values in STATUS.md.
+- Depends on: M1
+
+### M4a: Rules fixtures (games, settle, encode) · impl: junior · tests: junior
+- Build: `scripts/make_fixtures.py` with functions `make_games()`, `make_settle()`, `make_encode()` and a `main()` that writes `tests/fixtures/games.json`, `settle.json`, `encode.json` (sorted keys, indent 1, deterministic: `random.Random(1234)`). Run as `python scripts/make_fixtures.py`; M6 adds `search.json` to it. Commit the generated files. Boards are flat row-major lists.
+  - `games.json`: list of `{"name", "rows", "cols", "tilt_every", "start_board" (flat, or null for the empty board), "moves", "boards" (board after each ply), "outcomes" (after each ply, null while on), "tilted" (bool per ply), "last_tilts" (settle moves per ply, or null), "terminal_value" (final, or null)}`. Include R2–R6 by their names (start boards from §2.3), and 10 seeded random full games each for (4,4,2), (6,7,0), (7,7,3), (7,7,4), (7,7,5).
+  - `settle.json`: list of `{"name", "kind": "tilt" | "settle", "rows", "cols", "board", "rotated" (tilt only), "settled", "moves"}`. Include R1, the tilts of R3, R4 and R5 (`board` = the post-drop board), `stack_settle` (a 6×7 `settle` case with three floating pieces in one column and a gap between them), and 10 seeded random tilts of mid-game 7×7 boards.
+  - `encode.json`: list of `{"name", "rows", "cols", "tilt_every", "moves", "to_move", "plies_until_tilt", "planes" (flat 4*R*C), "legal_mask"}` covering 6×7 off, 7×7 with intervals 3, 4, 5 (P1 and P2 to move, `plies_until_tilt` 1 and N, right after a tilt), a full column, and a finished game; plus mirror cases `{"name", "kind": "mirror", "rows", "cols", "tilt_every", "display_moves", "display_boards" (mirror_board of the internal board after each ply)}` for 3 seeded games on (7,7,4).
+- Acceptance checks:
+  - Running the script twice gives byte-identical files, which equal the committed ones.
+  - Every `games.json` entry replays through `TiltState` (from `start_board` via `from_board`, else from empty) with the stored boards, outcomes, tilts and terminal value; every `settle.json` entry matches `rotate_cw`/`settle`/`tilt`; every `encode.json` entry matches `encode()`, `legal_mask()` and the mirror boards.
+  - The named cases (`tilt_cw_basic`, `drop_win_on_tilt_ply`, `tilt_wins_non_mover`, `tilt_double_four_draw`, `tilt_wins_mover`, `full_board_draw`, `stack_settle`) are present.
+- Depends on: M2
+
+### M4b: JS rules port · impl: junior · tests: junior
+- Build: `web/tilt.js` exactly per §2.6, mirroring `game.py` (M1 + M2) in behaviour: same ply order, same settle-move order, same errors (throw `Error`). `encode()` returns a `Float32Array` laid out `[plane][r][c]`. No DOM or Node APIs.
+- Acceptance checks (`web/test/M4b.test.js`, reading the fixtures from `tests/fixtures/` via `fs` and `import.meta.url`):
+  - Every `games.json` game replays with identical boards, outcomes, `lastTilt` and terminal value after each ply.
+  - Every `settle.json` case gives identical rotated/settled boards and moves; every `encode.json` case gives identical planes, legal mask and mirror boards.
+  - `play` on a full column or a finished game throws; `play` doesn't mutate the original; `fromBoard` rejects a floating piece.
+- Depends on: M4a
+
+### M5: Pons-labelled 6×7 held-out set · impl: claude · tests: junior
+- Build:
+  - Clone `https://github.com/PascalPons/connect4` **outside the repo** (e.g. `~/tools/connect4`), pin the current commit, build `c4solver` with `make`, and write `docs/SOLVER.md`: repo URL, commit hash, build commands, licence note (AGPL v3: a local tool only, never vendored or shipped), the conventions confirmed below, and the time the labelling took. If the solver can't be built or GitHub isn't reachable: stop, mark M5 BLOCKED in STATUS.md, and ask the user whether to accept a 5×6 gate labelled by our own solver instead (OUTLINE §6).
+  - `tiltaz/c4solver.py`: `PonsSolver(binary)`; `analyze_many(move_lists)` runs **one** `<binary> -a` process, writes one line per position (columns as digits `1`–`7`, i.e. our column + 1) to stdin, and parses each output line's last 7 integers; `INVALID` (-1000) becomes `None`. Raises `RuntimeError` if the number of output lines differs from the input.
+  - `scripts/make_c4_heldout.py --solver PATH --count 1000 --seed 11 --out tests/fixtures/c4_heldout.json`, with `heuristic_move(state, rng)` (play the lowest immediately winning column; else block the opponent's lowest immediate winning drop if there is one; else a uniform random legal column) and `sample_positions(count, seed)`: each position comes from a fresh 6×7 game where each move is `heuristic_move` with probability 0.8, else uniform random, stopped at a target ply drawn uniformly from 8–30 (retry if the game ends first). Keep only non-terminal positions whose legal columns don't all have the same score; deduplicate by board. Writes `{"rows": 6, "cols": 7, "tilt_every": 0, "source": "pons@<commit>", "positions": [{"moves", "scores"}]}` (`scores` has 7 entries, `null` for full columns). Commit the JSON.
+  - Confirm and record in `docs/SOLVER.md`: column indexing (digit 1 = our column 0), `None` exactly on full columns, sign (positive = side to move wins) and that an immediate win at ply `p` scores `(43 - p) // 2`.
+- Acceptance checks (the test reads only the committed JSON; any test that calls the binary is skipped unless the env var `PONS_SOLVER` points to it):
+  - The file has 1000 positions, `rows 6, cols 7, tilt_every 0`, a `source` naming a commit; every position replays through `TiltState.from_moves(6, 7, 0, moves)` to a non-terminal state; no two positions have the same board.
+  - `scores` has length 7 with `null` exactly on full columns; legal scores are ints and not all equal.
+  - For every position where the side to move has an immediately winning column (checked with `TiltState.play`), that column's score is `(43 - len(moves)) // 2` and is the maximum.
+  - If `PONS_SOLVER` is set: `analyze_many` on 20 of the file's positions reproduces their scores.
+- Depends on: M1
+
+### M6: Python MCTS and the search fixture · impl: claude · tests: claude
+- Build: `tiltaz/mcts.py`, following Hex SPEC M5's rules exactly (root expansion not counted, Dirichlet noise at the root, edge `N`/`W`/`P` with `W` from the perspective of the player who made the move, selection `q + c_puct * p * sqrt(total + 1) / (1 + n)` scanning actions ascending and keeping the first strict maximum, terminal leaves valued by `terminal_value()` without an evaluator call, alternating-sign backup, virtual loss for `leaf_batch > 1`, `leaf_batch = 1` identical to serial search), with these differences:
+  - Evaluator interface: `evaluate(states) -> (priors np.float64 [B, cols], masked and normalised; values np.float64 [B] from each state's side to move)`. No canonical maps: actions are columns.
+  - `StubEvaluator` (mirrored in JS): weights `w[a] = 1 + ((a*7 + ply) % 5)` over legal columns, priors `w / sum(w)`; value `((sum((i+1)*(m+1) for i, m in enumerate(moves)) % 9) - 4) / 4`. `UniformEvaluator`: uniform priors, value 0. `NetEvaluator(net, device="cpu")`: stacks `encode()`, runs the net under `torch.no_grad()`, sets illegal logits to `-inf`, softmaxes.
+  - `MCTS(evaluator, c_puct=1.5, dirichlet_alpha=1.0, dirichlet_frac=0.25, leaf_batch=1)`; `search(state, sims, add_noise=False, rng=None) -> SearchResult(visits, q, priors)` (visits float64 length `cols`, zeros on full columns; `q` = `sum(W)/sum(N)` over root children, root mover's perspective). A terminal root raises `ValueError`.
+  - `select_action(visits, temperature, rng)`: temperature 0 → argmax (lowest index on ties); otherwise sample proportional to `visits ** (1/temperature)` with a numpy `Generator`.
+  - Extend `scripts/make_fixtures.py` with `make_search()` writing `tests/fixtures/search.json`: list of `{"name", "rows", "cols", "tilt_every", "start_board" (or null), "moves", "sims", "c_puct", "visits", "q"}`, `StubEvaluator`, no noise, `leaf_batch=1`. Cover (4,4,3), (6,7,0), (7,7,4), the start positions of R2, R3, R4 and R5 (terminal leaves right after a tilt), and sims 1, 8, 64.
+- Acceptance checks:
+  - `search.json` regenerates byte-identical and replays exactly (visits equal, `q` within 1e-12).
+  - **Exact terminal signs** (`sims=1`, an evaluator putting prior 1.0 on the named column): R2 start, column 0 (drop win) → `q == 1.0`; R3 start, column 4 (tilt hands the opponent four) → `q == -1.0`; R5 start, column 3 (tilt gives the mover four) → `q == 1.0`; R4 start, column 4 (double four) → `q == 0.0`.
+  - Value sign: with `UniformEvaluator` and 800 sims, the most-visited move is in `solver.best_actions` for 10 fixed 4×4 positions (5 with tilt 3, 5 with tilt off) where the best value differs from some other move's (fix positions where this holds in the test; a sign bug fails badly, not marginally).
+  - On a tilt ply where some drops hand the opponent a four after the tilt and others don't (built by the test-writer), 400 sims with `UniformEvaluator` never pick a losing drop.
+  - `leaf_batch` checks as Hex M5 (recording evaluator on an empty 7×7 board, `leaf_batch=8`, `sims=64`: some call gets ≥ 2 states, no duplicate states in a call, 64 root visits, no virtual loss left; `leaf_batch=8` still finds a drop win-in-one).
+  - `select_action` as Hex M5 (lowest-index argmax at temperature 0; sampled frequencies within 5% of visit proportions over 10,000 draws at temperature 1).
+- Depends on: M2, M3, M4a
+
+### M7: JS MCTS · impl: junior · tests: junior
+- Build: `web/mcts.js` per §2.6, mirroring `mcts.py` with `leaf_batch = 1` (serial) and no Dirichlet noise. `evaluate(state)` is async and returns `{priors: Float64Array(cols), value}`. Same selection formula evaluated in the same order (`q + cPuct * p * Math.sqrt(total + 1) / (1 + n)`), same tie rule, same backup, same terminal handling. `search` calls `onProgress({visits, q, sims})` every `progressEvery` sims, stops early with `stopped: true` if `shouldStop()` is true (checked before each simulation), and every `yieldEvery` sims awaits `new Promise(r => setTimeout(r, 0))`. `stubEvaluate` mirrors `StubEvaluator`. `selectAction(visits, temperature, rng)` mirrors Python with `rng()` in [0,1). `mulberry32(seed)` is the standard 32-bit PRNG.
+- Acceptance checks (`web/test/M7.test.js`):
+  - Every `search.json` case gives identical visits and `q` within 1e-12.
+  - `shouldStop` after 5 sims stops with `stopped: true` and 5 total visits; `onProgress` is called `floor(sims/progressEvery)` times.
+  - `selectAction` with temperature 0 picks the lowest-index argmax; with temperature 1 and a fixed seed it never returns a column with 0 visits.
+- Depends on: M4b, M6
+
+### M8: Rollouts, openings and matches · impl: junior · tests: junior
+- Build: `tiltaz/arena.py`, first part:
+  - `rollout_value(state, rng)`: for a terminal state, `terminal_value()`. Otherwise play uniformly random legal columns (`rng` is a `random.Random`) until the game ends; return +1.0 / 0.0 / -1.0 from the perspective of `state`'s side to move.
+  - `RolloutEvaluator(seed)`: uniform priors over legal columns; value = `rollout_value(state, self.rng)`; `reseed(seed)` replaces `self.rng = random.Random(seed)`.
+  - `Player(name, evaluator, sims, temperature=0.0, blind=False)`. A **blind** player searches `state.without_tilt()` instead of `state` at every root (it sees the real board but simulates as if tilt were off).
+  - `make_openings(cols, count, seed, plies=2)`: `count` distinct move lists of length `plies` (each column `0..cols-1`), drawn with `random.Random(seed)`; `ValueError` if `count < 1` or `count > cols ** plies`.
+  - `play_match_game(p1, p2, rules, opening, rng) -> dict`: `rules = (rows, cols, tilt_every)`; plays the opening, then alternates: `MCTS(player.evaluator, leaf_batch=1).search(root, player.sims)` (no noise; `root` = the state, or `without_tilt()` for a blind player) and `select_action(visits, player.temperature, rng)` with a numpy `Generator`. Returns `{"moves", "outcome", "plies", "decided_by_tilt", "tilt_trigger"}` (`decided_by_tilt` = the last ply tilted and produced the outcome; `tilt_trigger` = the player who made that move, else 0).
+  - `run_match(a, b, rules, openings, seed, jobs=1) -> dict`: each opening twice, `a` as P1 then as P2. Game `g` (0-based, play order) uses `np.random.default_rng(seed * 1_000_003 + g)` for move selection, and each player's evaluator with a `reseed` method is reseeded with `seed * 1_000_003 + g + 500_000 * (0 for a, 1 for b)` before the game, so any single game is reproducible on its own. With `jobs > 1` games run in a `multiprocessing` pool with the same per-game seeds. Returns `{"a", "b", "rules", "openings", "games", "a_wins", "b_wins", "draws", "a_score", "a_as_p1_score", "a_as_p2_score", "decided_by_tilt", "records", "seed", "time"}` (`a_score` = (wins + 0.5 × draws) / games; `records` = the per-game dicts in play order, each with `"a_seat"` added); every field except `time` is deterministic.
+- Acceptance checks:
+  - `rollout_value` on R2's start after column 0 (terminal) equals `terminal_value()`; on a non-terminal 4×4 position whose only legal column makes the side to move win, it is +1.0 for every seed; on R6's start (one legal column, which draws) it is 0.0 for every seed.
+  - `make_openings(7, 50, 0)` raises; `make_openings(7, 10, 0)` gives 10 distinct legal 2-move lists, the same for the same seed.
+  - `run_match` plays `2 * len(openings)` games, seats balanced, counts add up; two runs with the same seed give equal dicts once `time` is removed; `jobs=1` and `jobs=2` give equal dicts once `time` is removed.
+  - Blind player: with a recording evaluator, every state a blind player's search evaluates has `tilt_every == 0`, while the game's states have tilt on; a normal player's evaluated states have the real `tilt_every`.
+  - A player whose evaluator puts all prior mass on `solver.best_actions` beats a `RolloutEvaluator` player with 8 sims on 4×4 tilt 3 at least as often as it loses, over 8 openings (both seats).
+- Depends on: M6
+
+### M9: Interval experiment tool · impl: junior · tests: junior
+- Build: `tiltaz/experiment.py`:
+  - `sweep(size, intervals, sims, openings, seed, jobs=1) -> list[dict]`: for interval 0 (always included first, as a reference) and each given interval, `run_match` of a rollout player against itself (`Player("aware", RolloutEvaluator(0), sims)`) on `(size, size, interval)` with `make_openings(size, openings, seed)`. One dict per interval: `{"interval", "games", "p1_win", "p2_win", "draw", "mean_plies", "decided_by_tilt", "tilt_win_trigger", "tilt_win_other", "tilt_draw"}` (rates as fractions of games; the last three split the tilt-decided games: won by the player who triggered the tilt, won by the other player, double-four draws).
+  - `aware_vs_blind(size, interval, sims, openings, seed, jobs=1) -> dict`: `run_match` of an aware rollout player vs a blind one (same sims) → `{"interval", "games", "aware_score", "aware_as_p1_score", "aware_as_p2_score"}`.
+  - `play_cli(size, interval, direction="cw", sims=400, human=1, seed=0, input_fn=input, print_fn=print)`: a text game against a rollout MCTS. Before each human move it prints the **displayed** board (mirrored for `ccw`), a header with displayed column numbers 1..size, and `Tilt in k moves` / `Tilt after this move`; input is a displayed column number (re-prompt on bad input, `q` quits). After a tilting ply it prints `TILT!`, the board right after the drop, then the settled board. At the end it prints the result. Returns the outcome.
+  - CLI: `python -m tiltaz.experiment sweep --size 7 --intervals 2,3,4,5,6,8 --sims 200 --openings 24 --seed 0 --jobs J --out docs/experiment_sweep.json`; `... blind --size 7 --intervals 2,3,4,5,6,8 --sims 200 --openings 24 --seed 0 --jobs J --out docs/experiment_blind.json`; `... play --size 7 --interval 4 [--dir cw|ccw] [--sims 400] [--human 1|2] [--seed 0]`. `sweep` and `blind` print a markdown table and write the JSON (atomic).
+- Acceptance checks (tiny budgets: size 4 or 5, sims 4–8, 2–3 openings):
+  - `sweep` returns interval 0 first, then the given intervals; for each, `p1_win + p2_win + draw == 1` and the three tilt splits add up to `decided_by_tilt`; interval 0 has `decided_by_tilt == 0`; `jobs=2` gives the same numbers as `jobs=1`.
+  - `aware_vs_blind` returns scores in [0, 1] with `games == 2 * openings`.
+  - `play_cli` with scripted `input_fn` (including one bad input and a quit) runs without error; with `direction="ccw"` the printed boards are the mirrors of the internal boards (checked by capturing `print_fn`); the `TILT!` line appears exactly on tilt plies.
+  - The CLI `sweep` subprocess (`sys.executable`) writes a JSON file that parses.
+- Depends on: M8
+
+### M10: Interval experiment and play check · impl: keith · tests: none
+- Build (on one machine, `J` = cores − 1):
+  1. `.venv/bin/python -m tiltaz.experiment sweep --size 7 --intervals 2,3,4,5,6,8 --sims 200 --openings 24 --seed 0 --jobs J --out docs/experiment_sweep.json`
+  2. `.venv/bin/python -m tiltaz.experiment blind --size 7 --intervals 2,3,4,5,6,8 --sims 200 --openings 24 --seed 0 --jobs J --out docs/experiment_blind.json`
+  3. From the two tables, shortlist the 2–3 intervals that best meet: P1/P2 results not lopsided, a low draw rate, the aware player clearly beating the blind one (aware score ≥ 0.65), tilts deciding a fair share of games.
+  4. Play at least 3 games at each shortlisted interval with `.venv/bin/python -m tiltaz.experiment play --size 7 --interval N --sims 400` (at least one game each with `--human 2` and with `--dir ccw`), noting whether tilts feel predictable and tactically useful.
+- Acceptance checks (by hand):
+  - `docs/EXPERIMENT.md` holds both tables, the play notes, and the choice: the default interval and the offered set (1–3 intervals, including the default). It ends with the two lines `default_interval = <k>` and `intervals = [a, b, c]` (§2.7).
+  - The same choice is recorded as a decision in `_dev/DECISIONS.md`, and `configs/tilt_7x7.toml`'s `tilt_intervals` is set to the offered set.
+  - **If no interval looks interesting** (lopsided, mostly drawn, or aware ≈ blind everywhere): don't pick one; write the numbers, mark M10 BLOCKED in STATUS.md, and the user decides on a rule change (e.g. player-chosen direction).
+- Depends on: M9
+
+### M11: Network · impl: junior · tests: junior
+- Build: `tiltaz/model.py`.
+  - `TiltNet(blocks=6, channels=64)`: stem `Conv2d(4, C, 3, padding=1)` → `BatchNorm2d` → ReLU; `blocks` residual blocks (conv3x3-BN-ReLU-conv3x3-BN, add the input, ReLU); policy head: `Conv2d(C, 2, 1)` → `BatchNorm2d(2)` → ReLU → `[B,2,R,C]`, then concatenate the mean and the max over rows → `[B,4,C]` → `Conv1d(4, 1, 1)` → `[B, C]` logits; value head: global average pool → `Linear(C, 64)` → ReLU → `Linear(64, 1)` → `tanh` → `[B, 1]`. `forward(x)` returns `(policy_logits, value)`. No layer may depend on `rows` or `cols`.
+  - `make_net(cfg)` uses `cfg["blocks"]`, `cfg["channels"]`.
+  - `save_checkpoint(path, net, optimizer, step, cfg, *, ledger=None)` writes the §2.5 dict (`rows`, `cols`, `tilt_intervals` from `cfg`) through `runio.atomic_write_bytes` (`torch.save` into a `BytesIO`); `ledger=None` stores the empty ledger, otherwise a copy of the given one. This is the only checkpoint writer. `load_net(path, device)` builds the net from the stored config, loads weights, sets `eval()`, returns `(net, ckpt_dict)`.
+- Acceptance checks:
+  - Output shapes for 6×7, 7×7 and 4×4 inputs with the same weights; values in [-1, 1].
+  - The default net has fewer than 600,000 parameters; the `tilt_4x4` net fewer than 60,000.
+  - `save_checkpoint` → `load_net` gives identical outputs; no `.tmp_` files left; the dict's keys are exactly the §2.5 ones; a given ledger comes back unchanged.
+  - `NetEvaluator(net)` (M6) on an untrained net gives priors that sum to 1 and are 0 on full columns, for P1 and P2 to move, tilt on and off.
+- Depends on: M0, M6
+
+### M12: Self-play and shards (single box) · impl: junior · tests: junior
+- Build: `tiltaz/selfplay.py` and the local part of `tiltaz/farm.py`, following Hex SPEC M8 with these differences:
+  - `play_game(evaluator, rules, cfg, rng)` with `rules = (rows, cols, tilt_every)`: plays one game from the empty board with `MCTS(evaluator, cfg c_puct/dirichlet/leaf_batch)` and `add_noise=True`, `sims = cfg["sims_selfplay"]`. Before each move it records `rel = board * to_move`, `until = plies_until_tilt()`, `interval = tilt_every`, `mask = legal_mask()`, `pi = visits / sum(visits)`. Move choice: `select_action`, temperature 1 for plies `< cfg["temp_moves"]`, else 0. At the end `z` = +1 for positions whose side to move won, -1 lost, 0 for a draw. Returns `(samples, record)` with `samples = {"rel", "until", "interval", "pi", "mask", "z"}` and `record = {"moves", "outcome", "tilt_every"}`.
+  - `new_shard_id`, `write_shard`, `read_shard` per §2.5 (`write_shard` fills `meta.intervals` from the games).
+  - In `farm.py`: the exception classes (§2.2) and `LocalTransport(run_dir)` exactly as Hex M8 (`latest()`, `fetch_checkpoint(info)` with sha256 check, `push_shard` via `publish_no_replace`).
+  - `worker_main(transport, run, worker, cfg, device="cpu", max_shards=None, outbox=None, seed=None, stop_path=None, retry_wait=15)`: exactly Hex M8's loop and error rules, except that each game's `tilt_every = int(rng.choice(cfg["tilt_intervals"]))` and `rules = (cfg["rows"], cfg["cols"], tilt_every)`.
+  - CLI (local form): `python -m tiltaz.selfplay runs/<run> --worker NAME [--shards K] [--device cpu] [--seed S]`, as Hex M8. M19b adds the remote form.
+- Acceptance checks (`StubEvaluator` or a tiny untrained net, 4×4, small sims):
+  - Shapes and dtypes per §2.5; each `pi` row sums to 1 and is 0 wherever `mask` is 0; consecutive `z` values are negatives of each other (or all 0 for a drawn game), **including across a tilt ply**; `until` and `interval` match the replayed states.
+  - With `tilt_intervals = [2, 3]`, over 20 games both intervals occur, and `meta.intervals` lists each game's interval.
+  - A recorded game replays legally, and its outcome matches the first position's `z` (P1 to move: `z = +1` iff P1 won, 0 iff draw).
+  - `write_shard` → `read_shard` round-trips; `planes` equals `encode_arrays` of the stored arrays; the file name matches `^[A-Za-z0-9-]+_[0-9a-f]{32}\.npz$`.
+  - The `push_shard`, `fetch_checkpoint` and `worker_main` checks of Hex M8 (duplicate/conflict, wrong sha256, `HubForbidden` keeps the shard in `outbox`, `HubRejected` moves it to `rejected/`, `max_shards=1`, outbox re-push on start, `stop_path`).
+- Depends on: M6, M11
+
+### M13: Trainer with exactly-once ingest and resume (port of Hex M9) · impl: junior · tests: junior
+- Port per §2.8 of Hex's `hexaz/train.py` (Hex SPEC M9 describes the behaviour: fresh run, resume from the committed checkpoint, orphan deletion, CSV truncation, oldest-to-newest buffer rebuild, `ingest`, `train_steps`, `save`, the CLI and its loop). **Fallback if Hex M9 isn't done: impl codex, tests codex.**
+- Differences from Hex:
+  - `ReplayBuffer(window_games)` stores each shard's `rel`, `until`, `interval`, `pi`, `mask`, `z`; `sample(batch_size, rng)` returns `(planes, pi, mask, z)` with `planes = encode_arrays(...)`, and applies `augment_mirror` with probability 0.5 **only to samples whose `interval == 0`**.
+  - `ingest()` rejects a shard whose meta `run`, `rows` or `cols` differs from the config, or whose `intervals` contains a value not in `tilt_intervals`.
+  - `latest.json` and the checkpoint carry `rows`/`cols` (and `tilt_intervals`) instead of `board_size`.
+  - CLI `python -m tiltaz.train runs/<run> [--init configs/<x>.toml] [--device cpu|cuda] [--max-steps K] [--poll S]`.
+- Acceptance checks: Hex M9's checks ported (crash before/after commit, replay restore, STOP, CLI `--max-steps` with `configs/tilt_4x4.toml`, step cap, never-overwritten checkpoints, overfit on a fixed buffer over 200 steps, window eviction), plus:
+  - A shard with `rows` 5, or with an interval not in `tilt_intervals`, is rejected and never retried.
+  - Sampling from a buffer of tilt-on samples never mirrors (planes equal the stored ones); from tilt-off samples, about half are mirrored (between 40% and 60% over 2,000 draws with a fixed rng), and a mirrored sample's `pi` and `mask` are reversed with its planes.
+- Depends on: M12
+
+### M14: Held-out sets and accuracy · impl: junior · tests: junior
+- Build:
+  - `scripts/make_heldout.py --rows R --cols C --tilt N --count K --seed S --out PATH`: random positions from uniformly random play with 4 to `R*C - 4` pieces, non-terminal, whose legal `move_values` aren't all equal; deduplicated by board. Writes the same format as `c4_heldout.json` with `"source": "tiltaz.solver"` and `scores` = `move_values` (`null` for full columns). Generate and commit `tests/fixtures/heldout_4x4_t0.json` (count 200, seed 7), `heldout_4x4_t3.json` (tilt 3, count 200, seed 7) and `heldout_4x5_t0.json` (count 200, seed 7). If the 4×5 set takes more than 2 hours to generate, use count 100 and note it in STATUS.md.
+  - In `tiltaz/arena.py`: `load_heldout(path) -> dict` (the parsed file, validated: keys, rules via `check_rules`, scores length = `cols`); `heldout_accuracy(evaluator, heldout, sims) -> {"best", "sign", "count", "sims"}`: for each position, `MCTS(evaluator, leaf_batch=1).search(state, sims)` then `select_action(visits, 0, ...)`; `best` = fraction where the chosen column's score equals the maximum legal score; `sign` = fraction where its score has the same sign (+, 0, −) as the maximum. `GATE_SIMS = 200`.
+  - `scripts/eval_heldout.py --run runs/<run> --heldout PATH --sims K (--step S | --latest | --untrained) [--append]`: builds a `NetEvaluator` from that checkpoint (or `make_net` of the run's config with `torch.manual_seed(config seed)` for `--untrained`), checks that the heldout file's `rows`/`cols` match the run and its `tilt_every` is in the run's `tilt_intervals` (else exit 2), prints the result JSON (plus `step`, `heldout` path), and with `--append` appends it to `runs/<run>/arena/heldout.json` atomically.
+- Acceptance checks:
+  - The three files are deterministic for their seeds; each position re-checks with the solver; no duplicates.
+  - `heldout_accuracy` with a perfect stub evaluator (all prior mass on a `best_actions` column, value 0) and `sims=1` is `best == sign == 1.0`; with `UniformEvaluator` and `sims=1` it is well below 1.0 and deterministic. On `c4_heldout.json`, the perfect-from-scores stub (prior on a max-score column) gives 1.0.
+  - `eval_heldout.py` on a temp run with a saved tiny checkpoint prints valid JSON for `--step` and `--untrained`; a 6×7 heldout file against a 4×4 run exits 2; `--append` adds one entry per call.
+- Depends on: M3, M5, M6, M11
+
+### M15: Local launcher and benchmark script (port of Hex M10b) · impl: junior · tests: junior
+- Port per §2.8 of Hex's `scripts/run_local.py` and `scripts/bench_selfplay.py` (Hex SPEC M10b: lock acquisition, stale STOP, readiness on `latest.json`, spawn failure, timer/interrupt/child-failure stop, grace kill, `build_commands`, `bench`). **Fallback if Hex M10b isn't done: impl claude, tests claude.**
+- Differences: module names `tiltaz.train` / `tiltaz.selfplay`; the real clean-directory launch test uses `configs/tilt_4x4.toml` copied to `<tmp>/smoke.toml` with `sims_selfplay 4`, `games_per_shard 1`; `bench_selfplay.py --config configs/tilt_7x7.toml [--games 4] [--leaf-batch 1,8,16]` (also usable with `configs/c4_6x7.toml`), appending to `docs/BENCH.md` with the config name, machine name and CPU.
+- Acceptance checks: Hex M10b's checks ported (fake children; readiness, spawn failure, simultaneous acquisition, real launch, timer stop, child failure, grace kill, stale STOP and lock, `build_commands` lists, `bench` on `tilt_4x4` with `leaf_batches=[1, 4]`).
+- Depends on: M13
+
+### M16: Plain Connect Four learning proof and throughput · impl: keith · tests: none
+- Build (at most 1 day of wall time on one box in total; `W` = cores − 2):
+  1. `.venv/bin/python scripts/run_local.py --config configs/c4_4x5.toml --workers W --minutes 120`
+  2. Every 30 minutes and at the end: `.venv/bin/python scripts/eval_heldout.py --run runs/c4_4x5 --heldout tests/fixtures/heldout_4x5_t0.json --sims 32 --latest --append`, and once `--untrained` (same sims), and once `--latest --sims 1` (policy only).
+  3. If the bar isn't met, re-run with a tuned copy of the config (at most 3 tunings, each recorded in `docs/BENCH.md`; e.g. more sims, more steps per game).
+  4. `.venv/bin/python scripts/bench_selfplay.py --config configs/c4_6x7.toml` and `--config configs/tilt_7x7.toml` on the farm's CPU type.
+- Acceptance checks (by hand, recorded in `docs/BENCH.md`):
+  - On `heldout_4x5_t0.json` at `sims=32`, the trained net scores `best` ≥ 0.85 **and** at least 0.15 above the untrained net. The sims=1 number is reported.
+  - Games/hour/core for 6×7 and 7×7 at leaf_batch 1, 8, 16, and a sentence on whether the farm can do the M21 gate in ≤ 1 day and the M23 tilt run in ≤ 2 days (if not, the proposed fix goes into `_dev/PROMISES.md`).
+  - **If the learning bar is missed** after the budget: record the best numbers, mark M16 BLOCKED in STATUS.md, and stop; farm training (M21) doesn't start until the user decides.
+- Depends on: M14, M15
+
+### M17: ONNX export and parity (port of Hex M11) · impl: junior · tests: junior
+- Port per §2.8 of Hex's `hexaz/export.py` (Hex SPEC M11: TorchScript exporter when available, opset 17, fixed batch 1, names `board` / `policy_logits` / `value`, temp file then `os.replace`, parity via `onnxruntime` CPU, pin the versions). **Fallback if Hex M11 isn't done: impl claude, tests junior.**
+- Differences:
+  - `export_onnx(net, rows, cols, out_path)` with dummy input `zeros(1, 4, rows, cols)`.
+  - `parity_check(net, onnx_path, rows, cols, intervals, count=50, seed=0)`: random positions from random play, each game's `tilt_every` drawn from `intervals`, P1 and P2 to move, some with `plies_until_tilt() == 1`.
+  - `write_manifest(out_dir, presets, ort_version)` writes the §2.6 manifest (sorted keys, indent 1, atomic).
+  - `export_dev(rows, cols, tilt_every, seed, out_onnx, fixture_json)`: `torch.manual_seed(seed)`, `make_net(validate_config({"run": "dev", "rows": rows, "cols": cols, "tilt_intervals": [tilt_every]}))`, export, parity (> 1e-4 → `RuntimeError`), then the browser parity fixture `{"model_file", "model_sha256", "rows", "cols", "tilt_every", "cases": [{"name", "moves", "logits" (cols raw floats), "value"}]}` with raw `onnxruntime` outputs for `TiltState.from_moves(...).encode()`. Cases (move lists written as literals in `export.py`, any legal non-terminal lists meeting the condition): `empty`, `p1_mid` (6 moves), `p2_mid` (5 moves), and for `tilt_every > 0` also `pre_tilt` (`plies_until_tilt() == 1`) and `post_tilt` (the last ply tilted).
+  - CLI: `python -m tiltaz.export runs/<run>/ckpt/ckpt_XXXXXXX.pt <out>.onnx` (rows/cols/intervals from the checkpoint; fails if parity > 1e-4) and `python -m tiltaz.export dev --rows R --cols C --tilt N --seed S --out <onnx> --fixture <json>`.
+- Acceptance checks: Hex M11's checks ported, with: `export_dev(7, 7, 4, 0, ...)` twice gives equal cases; every case's `logits` has length 7; `pre_tilt` really has `plies_until_tilt() == 1` and `post_tilt` a non-null `last_tilt`; the ONNX graph's input is `board` `[1, 4, 7, 7]`, outputs `policy_logits` `[1, 7]` and `value` `[1, 1]`; `parity_check` < 1e-4 for an untrained default net on 7×7 (intervals [3, 4, 5]) and 6×7 ([0]); the default 7×7 ONNX file is under 5 MB; `write_manifest` output round-trips with the §2.6 shape.
+- Depends on: M11
+
+### M18: Browser spike · impl: claude · tests: none
+- Build (as Hex SPEC M12, reusing Hex's vendored onnxruntime-web version if Hex M12 is done):
+  - Pin and vendor onnxruntime-web (single-thread WASM files only) into `web/vendor/ort/<VERSION>/` and write `web/vendor/ort/VERSION`.
+  - First version of `web/worker.js` (module worker; ORT imported from the literal versioned path, `wasmPaths` from `import.meta.url`, `numThreads = 1`) handling `load` and `search` per §2.6 with `TiltState.fromMoves`, `MCTS` from `mcts.js` and a net evaluator (encode → `board` tensor → mask full columns → softmax). `createWorkerHandler(deps)` holds the logic so node tests can import the file.
+  - Spike-only request (removed in M29): `{type:"infer", id, rows, cols, tiltEvery, moves}` → `{type:"inferred", id, logits, value}` (raw outputs, no masking).
+  - Dev models and fixtures, exactly: `python -m tiltaz.export dev --rows 7 --cols 7 --tilt 4 --seed 0 --out web/models/tilt_dev.onnx --fixture web/spike/fixture_tilt.json` and `python -m tiltaz.export dev --rows 6 --cols 7 --tilt 0 --seed 0 --out web/models/classic_dev.onnx --fixture web/spike/fixture_classic.json`. `web/models/manifest.json` with one `dev` level per preset (`tilt` intervals from `docs/EXPERIMENT.md` if M10 is done, else `[3, 4, 5]` with default 4).
+  - `web/spike/index.html` + `spike.js`: pick a preset and visit count, load the dev model directly, make a move on an empty board and on a mid-game position just before a tilt, show cold-load time, whole-move time and the chosen move; a **Compare** button checks every fixture case's raw logits and value within 1e-4 (PASS/FAIL per case with the max difference).
+  - Serve `web/` from a subpath (e.g. `python -m http.server` one level up, open `/web/spike/`) and, if possible, a preview deploy like Hex's.
+- Acceptance checks (by hand, recorded in `docs/SPIKE.md`):
+  - A legal move through the real Worker + WASM path on a laptop browser and on a representative phone; Compare shows PASS for both fixtures on both.
+  - A table of cold load and whole-move time at 64, 200, 400 and 800 visits for both presets on laptop and phone, against the budgets (cold load < 5 s on a phone, AI move < 2 s).
+  - `docs/SPIKE.md` ends with `max_sims_tilt = <k>` and `max_sims_classic = <k>`: the largest measured visit count whose phone whole-move time is under 2 s.
+  - **If 7×7 misses the phone budget even at 64 visits:** also time 32 and 16 visits and a smaller net (`blocks 4, channels 48`), mark M18 BLOCKED in STATUS.md, and stop for the user's decision. Farm training (M21) doesn't start until M18 is done.
+- Depends on: M7, M17
+
+### M19a: Farm hub and HTTP client (port of Hex M13a) · impl: junior · tests: junior
+- Port per §2.8 of Hex's `serve_hub`, `HubClient`, `_classify` and the `_fault` test hook (Hex SPEC M13a). **Fallback if Hex M13a isn't done: impl codex, tests codex.**
+- Differences: header `X-Tilt-Token`; default port 8767; `POST /shard/<id>` checks `meta.shard_id`, `meta.run`, `meta.rows`, `meta.cols`, and that every `meta.intervals` value is in the run's `tilt_intervals` (else 400); CLI `python -m tiltaz.farm hub runs/<run> [--port 8767]`.
+- Acceptance checks: Hex M13a's checks ported (happy path first; 403 everywhere with a wrong token; 400 on a bad id or mismatched meta, including a shard with an interval outside `tilt_intervals`; truncated body; incomplete upload through the client; run identity; duplicate/conflict and 8 concurrent pushes; lost response; checkpoint fetch/caching/corruption; `_classify`).
+- Depends on: M12, M13
+
+### M19b: Remote worker over the hub (port of Hex M13b) · impl: junior · tests: junior
+- Port per §2.8 of Hex's remote CLI form of `selfplay` (Hex SPEC M13b): `python -m tiltaz.selfplay --hub URL --run RUN --token-file F --worker NAME --home DIR [--device cpu] [--seed S]`. **Fallback if Hex M13b isn't done: impl codex, tests codex.**
+- Acceptance checks: Hex M13b's checks ported (one shard through `HubClient`; hub down then back; checksum retry; 409 → `rejected/`; 403 on `latest` and on push; incomplete upload retried; no checkpoint switch mid-game, checked via `meta.ckpt_steps`; remote CLI run mismatch, pid file, STOP for this run only), using `configs/tilt_4x4.toml`-sized configs.
+- Depends on: M19a
+
+### M19c: Farm launcher (port of Hex M13c) · impl: junior · tests: junior
+- Port per §2.8 of Hex's `scripts/farmctl.py`, `farm.example.ini` and `docs/FARM.md` (Hex SPEC M13c: `keys`, `check`, `deploy`, `run`, `start`, `stop [--force]`, `status`; pure `start_script` / `stop_script` / `status_script` run via `ssh ... bash -s`). **Fallback if Hex M13c isn't done: impl claude, tests claude.**
+- Differences: home `~/tiltaz-farm`; the cmdline checks look for `-m tiltaz.selfplay`; `docs/FARM.md` notes that Hex and Tilt hubs use different ports and homes, so both can run on the same machines.
+- Acceptance checks: Hex M13c's checks ported (ini parsing and run check; local start–stop–start with 2 workers; no duplicate workers; stale pid; other-run STOP; force-stop safety with an unrelated `sleep 60` and with a matching cmdline). By hand: `farmctl check` and `deploy` to one real host.
+- Depends on: M19b
+
+### M19d: Farm interrupt/restart proof · impl: keith · tests: claude
+- Build: as Hex SPEC M13d (the automated proof is the milestone test; no new script), with `configs/tilt_4x4.toml`. On the real farm: hub and trainer on the GPU box, workers on ≥ 2 other machines via `.venv/bin/python scripts/farmctl.py start tilt_4x4`; check each host's token file and that the worker log's first line names the same run as the hub's `/status`; restart the hub while workers run; `farmctl stop --force` one host mid-run and `farmctl start` it again; kill and restart the trainer; then the committed drain (Hex M13d). Record everything in `docs/FARM.md`.
+- Acceptance checks:
+  - Automated end-to-end on one machine (`tests/milestones/test_M19d.py`), exactly Hex M13d's test adapted per §2.8: hub thread + in-process trainer + 2 `worker_main` threads via `HubClient`; `"incomplete"` and `"drop_after_store"` faults; restart against a planted outbox shard; trainer crash and resume; committed drain; in the reloaded ledger no duplicate ids, every inventory id exactly once, `rejected` empty, `games_ingested` equals the sum of `n_games`, and the committed step advanced.
+  - By hand (recorded in `docs/FARM.md`): the same on the real farm, `farmctl status` showing every worker, and the stop–start cycle.
+- Depends on: M19c
+
+### M20: Arena players and CLI · impl: junior · tests: junior
+- Build: the rest of `tiltaz/arena.py`:
+  - `make_player(spec, run_dir, rules) -> Player`: `"baseline"` → `RolloutEvaluator`, `sims=BASELINE_SIMS`, temperature 0; `"rollout:<k>"` → `RolloutEvaluator`, `sims=k`; `"ckpt:<step>[:sims=<k>][:temp=<t>]"` → `NetEvaluator` on `runs/<run>/ckpt/ckpt_<step:07d>.pt` (default sims 64, temp 0); `"untrained[:sims=<k>]"` → `NetEvaluator` on `make_net` of the run's config after `torch.manual_seed(config seed)`. Bad specs → `ValueError`. A checkpoint whose `rows`/`cols` differ from `rules` → `ValueError`.
+  - `append_result(run_dir, result)` appends to `arena/results.json` atomically (dropping `records` to keep the file small).
+  - CLI: `python -m tiltaz.arena runs/<run> --a SPEC --b SPEC [--interval N | --interval all] [--openings 16] [--seed 0] [--jobs J]`: rules from the run's config; `all` = one match per value in `tilt_intervals`; prints each result (without `records`) and appends it.
+- Acceptance checks:
+  - `make_player` parses every spec form (and rejects `"ckpt:abc"`, `"rollout:0"`, `"foo"`, a missing checkpoint, and a 6×7 checkpoint for 7×7 rules).
+  - `append_result` keeps earlier results; the CLI with `--interval all` on a temp 4×4 run with `tilt_intervals [2, 3]`, `--openings 2` and tiny sims appends exactly 2 results with the right `rules`.
+  - A `ckpt:` player made from a saved untrained tiny checkpoint plays a full match against `rollout:4` without error.
+- Depends on: M8, M11, M14
+
+### M21: Plain Connect Four 6×7 gate = classic preset training · impl: keith · tests: none
+- Build (≤ 1 day of farm time):
+  1. Start the hub and trainer on the GPU box for `configs/c4_6x7.toml` (`docs/FARM.md`), then `farmctl start c4_6x7`.
+  2. Every 3 hours and at the end: `.venv/bin/python scripts/eval_heldout.py --run runs/c4_6x7 --heldout tests/fixtures/c4_heldout.json --sims 200 --latest --append`; once at the start: the same with `--untrained`.
+  3. At the end: `.venv/bin/python -m tiltaz.arena runs/c4_6x7 --a ckpt:<best> --b baseline --openings 16`, and matches between checkpoints spaced across the run.
+  4. Write the gate section of `docs/TRAINING.md`: config, farm time, games, steps, the accuracy curve (`best` and `sign`), and 4–6 candidate checkpoints for the classic levels with their arena numbers.
+- Acceptance checks (by hand):
+  - **Gate:** at `GATE_SIMS = 200`, the best checkpoint's `best` accuracy on `c4_heldout.json` is ≥ 0.90 and at least 0.15 above the untrained net's.
+  - Candidate checkpoints span clearly different strengths (the weakest loses to the strongest most of the time).
+  - **If the time cap runs out before the gate passes:** stop the run, record the numbers, mark M21 BLOCKED in STATUS.md and ask the user; no tilt training starts.
+- Depends on: M16, M18, M19d, M20
+
+### M22: Tiny-board tilt learning smoke test · impl: keith · tests: none
+- Build (single machine, ≤ 4 hours):
+  1. `.venv/bin/python scripts/run_local.py --config configs/tilt_4x4.toml --workers W --minutes 120` (`W` = cores − 2).
+  2. `.venv/bin/python scripts/eval_heldout.py --run runs/tilt_4x4 --heldout tests/fixtures/heldout_4x4_t3.json --sims 32 --latest --append`, and the same with `--untrained`.
+- Acceptance checks (by hand, recorded in `docs/TRAINING.md`):
+  - `best` ≥ 0.85 **and** at least 0.15 above the untrained net.
+  - **If it fails** (after at most one longer run): this suggests a tilt-specific bug (encoding, terminal values across a tilt). Mark M22 BLOCKED in STATUS.md with the numbers and stop; the user decides before M23.
+- Depends on: M21
+
+### M23: Tilt 7×7 farm training · impl: keith · tests: none
+- Build (≤ 2 days of farm time; `configs/tilt_7x7.toml` with the M10 interval set; net size one M18 timed within budget):
+  1. Hub + trainer on the GPU box, `farmctl start tilt_7x7`.
+  2. Every 6 hours and at the end: `.venv/bin/python -m tiltaz.arena runs/tilt_7x7 --a ckpt:<latest>:sims=<max_sims_tilt> --b baseline --interval all --openings 16`.
+  3. At the end, matches between checkpoints spaced across the run (`--interval all`).
+  4. Write the tilt section of `docs/TRAINING.md`: config, farm time, games, steps, win-score curve vs baseline per interval, and 4–6 candidate checkpoints for the tilt levels with their arena numbers.
+- Acceptance checks (by hand):
+  - The best checkpoint at `sims <= max_sims_tilt` scores ≥ 0.90 vs `baseline` at **every** offered interval, **or** `docs/TRAINING.md` says which intervals missed the bar; those are dropped from the offered set only with the user's decision in `_dev/DECISIONS.md`.
+  - Candidates span clearly different strengths. All candidates come from this run, at distinct steps.
+  - If the time cap runs out first: stop, record, mark BLOCKED, ask the user.
+- Depends on: M10, M22
+
+### M24a: Board page (hot-seat play) · impl: claude · tests: junior
+- Build: `web/index.html`, `web/style.css`, `web/ui.js`. Establishes the UI patterns later milestones copy.
+  - Pure helpers exported from `ui.js`: `cellCenter(r, c, size, margin) -> {x, y}` (`x = margin + size*(c + 0.5)`, `y = margin + size*(r + 0.5)`); `boardPixelSize(rows, cols, size, margin) -> {width, height}`; `displayBoard(board, rows, cols, dir) -> Int8Array` (the board for `cw`, `mirrorBoard` for `ccw`); `displayToAction(d, cols, dir)` (identity for `cw`, `mirrorAction` for `ccw`); `countdownText(state) -> string` (`"Tilt in k moves"` for k ≥ 2, `"Tilt after this move"` for k = 1, `""` when tilt is off or the game is over); `statusText(state) -> string` (`"Coral to move"`, `"Teal to move"`, `"Coral wins!"`, `"Teal wins!"`, `"Draw!"`, and `"Draw: both got four!"` when the last ply tilted and `fours` holds both players).
+  - `init(root)`: an SVG board (square cells with round holes; P1 `--p1`, P2 `--p2`) inside a group that later milestones rotate; clickable columns (whole-column hit areas); status line; always-visible countdown; controls: preset select (`tilt` / `classic`), interval select (`tilt` only; the list `[3, 4, 5]` with default 4 until M27 reads the manifest), direction toggle CW/CCW (`tilt` only), **New game**. Changing preset, interval or direction during a game asks for confirmation, then starts a new game; nothing changes mid-game. Hot-seat play through `tilt.js` on the internal CW state; display and clicks go through `displayBoard` / `displayToAction`. Tilts apply instantly (M24b animates them). The board scales to the viewport width (no horizontal scroll at 360 px).
+- Acceptance checks:
+  - Automated (`web/test/M24a.test.js`, helpers only): `cellCenter` spacing is exactly `size`; `boardPixelSize` contains every cell; `displayBoard` is the identity for `cw` and a mirror for `ccw` (twice = identity); `displayToAction` round-trips; `countdownText` for k = 4, 1, tilt off, and a finished game; `statusText` covers all six cases (R4's final state for the double four); importing `ui.js` in node doesn't touch the DOM.
+  - By hand: full hot-seat games on desktop and phone for `tilt` CW, `tilt` CCW and `classic`; the countdown counts down and the board changes at the tilt; changing a setting mid-game asks first.
+- Depends on: M4b
+
+### M24b: Rotate-and-tumble animation · impl: claude · tests: junior
+- Build: `web/anim.js` and its use in `ui.js`.
+  - `planTilt(afterDrop, settleMoves, rows, cols, dir)`: inputs in the internal CW frame (`afterDrop` = the board right after the drop on a tilt ply, `settleMoves` = the state's `lastTilt`); output in the **display** frame: `rotateDeg` (`90` for `cw`, `-90` for `ccw`), `rotated` (`rotateCw(afterDrop)`, mirrored for `ccw`) and `falls` (`settleMoves` as `{fromR, fromC, toR, toC}`, mirrored with `mirrorMoves` for `ccw`). `applyFalls(rotated, falls, rows, cols)` moves each piece from `from` to `to` (clearing first, then placing) and returns the new board.
+  - In `ui.js`, `animateTilt(plan) -> Promise`: show the drop; rotate the board group by `rotateDeg` over `ROTATE_MS` (CSS transform); swap the cells to `plan.rotated` and reset the rotation in the same frame; animate each fall downward taking `FALL_MS_PER_ROW × (toR - fromR)` ms (all columns at once); then render the final board. Input is locked during the animation. With `prefers-reduced-motion`, skip straight to the final board.
+- Acceptance checks:
+  - Automated (`web/test/M24b.test.js`): for every `kind: "tilt"` case in `settle.json` and both directions, `applyFalls(plan.rotated, plan.falls)` equals `displayBoard(settled, dir)`; `rotateDeg` is 90 / -90; for R5 several falls share a column and still land correctly; with no falls, `applyFalls` returns `rotated` unchanged.
+  - By hand on desktop and phone: CW and CCW tilts turn the right way and the pieces fall to where the settled board shows them; no flicker at the hand-off; reduced motion skips the animation.
+- Depends on: M24a
+
+### M25: Search worker, lifecycle and first AI opponent (port of Hex M17) · impl: junior · tests: junior
+- Port per §2.8 of Hex's finished `web/worker.js` (keeping M18's `infer` handler until M29) and `web/search_client.js`, with the §2.6 protocol (Hex SPEC M17). **Fallback if Hex M17 isn't done: impl codex, tests claude.**
+- Tilt additions in `ui.js`: a "vs AI" mode where the human is P1 and the AI plays P2 with the first level of the current preset in `models/manifest.json`. The worker always receives internal CW moves (also in CCW games). A new game or a settings change calls `cancel()` and bumps `gameId`; a result is applied only if its promise resolved non-null **and** its `gameId`/`ply` match the board's current ones; the board is locked while the AI thinks and while a tilt animates; the AI's move is animated like a human's.
+- Acceptance checks: Hex M17's `MessageChannel` tests ported (out-of-order loads, superseded searches, cancel within `yieldEvery`, stale errors, `"no model"`, `"size mismatch"` for a 6×7 search on a 7×7 session, session replacement during an in-flight `run()`), plus: the chosen action is a legal internal column on tilt and classic positions, including one with `plies_until_tilt() == 1`. By hand: a game vs the dev model in CW and CCW; New game mid-think never shows an old move on the new board.
+- Depends on: M18, M24b
+
+### M26: Outlook, column bars and ghost preview · impl: junior · tests: junior
+- Build: in `ui.js`, following M24/M25's patterns:
+  - Helpers: `columnShares(visits) -> number[]` (each visit / total; all zeros if total is 0); `outlookPercent(q, aiIsRootMover) -> integer` = `round(100 * (1 + qAi) / 2)` with `qAi = aiIsRootMover ? q : -q`; `terminalOutlook(outcome, aiPlayer) -> 100 | 50 | 0`; `outlookText(percent, label = "AI's outlook (draw = half)") -> string` like `"AI's outlook (draw = half): 63%"`; `ghostBoard(state, action, dir) -> {board, tilted}`: plays the internal action on a copy and returns the **display** board after the drop and any tilt.
+  - Rendering: on every `progress`/`result` for the current position, draw a bar above each displayed column (height from `columnShares`, `--bar`) and update the outlook line (with a tooltip explaining "draw = half"); at the end of the game the line uses `terminalOutlook`. Bars clear when the position changes.
+  - **Preview tilt** toggle (`tilt` preset only, off by default): when on and `plies_until_tilt() == 1`, hovering a column (desktop) or the first tap on a column (touch; a second tap on the same column plays it) shows the `ghostBoard` result as translucent pieces (`--ghost`).
+- Acceptance checks (`web/test/M26.test.js`):
+  - `columnShares` sums to 1 (within 1e-9) whenever total > 0, and is all zeros for all-zero visits.
+  - `outlookPercent(0.5, true) == 75`, `outlookPercent(0.5, false) == 25`, `outlookPercent(-1, true) == 0`, `outlookPercent(0, true) == 50`; `terminalOutlook` for an AI win, a draw and a loss.
+  - `ghostBoard` on R3's start with action 4 returns R3's settled board (`cw`) and its mirror (`ccw`), with `tilted: true`; on a non-tilt ply it returns the post-drop board with `tilted: false`.
+  - By hand: bars follow the search live; the outlook doesn't flip between turns; the preview shows where pieces will land in both directions.
+- Depends on: M25
+
+### M27: Exhibit flow: self-play demo, Play Against AI, levels, presets · impl: claude · tests: claude
+- Build: in `ui.js`, `web/controller.js` (and `index.html`/`style.css` as needed), following Hex SPEC M19's structure:
+  - **Dev manifest first:** replace `web/models/manifest.json` with a deterministic dev manifest: `tilt` (7×7, `intervals` and `default_interval` from the last lines of `docs/EXPERIMENT.md`) and `classic` (6×7, `[0]`, 0), each with 4 levels pointing at its dev model: `beginner` (sims 8, temperature 1.0), `casual` (32, 0.5), `strong` (100, 0), `max` (200, 0), `eval: {}`. M28b replaces it.
+  - **Demo on load:** the AI plays itself on `tilt` at the default interval, CW, with the strongest level for both sides, column bars, a "Coral's outlook (draw = half)" line, the countdown and full tilt animations, about 500 ms between moves (after any animation), and a new game 3 s after each finish. Visible header button **Play Against AI**.
+  - **Timers:** every pending demo timer is held by the controller and cleared when leaving demo mode, on restart and on any new game; a cleared timer never fires a move.
+  - **Play Against AI:** stops the demo (cancel + clear timers), starts a game with the human as P1 against **Beginner** on the current preset, interval and direction.
+  - **Escalation:** human wins → "You beat <Level>! Try <Next level>?" (Yes / Not now); after beating Max: "You beat the strongest AI!"; AI wins → "Rematch" and "Easier" (not at Beginner); a draw → "Rematch".
+  - **Pickers:** level (the preset's levels in order), preset (`tilt` / `classic`), interval (the preset's `intervals`; hidden for classic), direction CW/CCW (hidden for classic). Changing any of them during a game asks for confirmation, then starts a new game (cancelling any search); nothing changes mid-game. A "Watch AI vs AI" link returns to the demo.
+  - A pure, exported `nextUiState(state, event) -> state` in `controller.js` (modes `demo`, `play`, `prompt`; events `start_play`, `human_won`, `ai_won`, `draw`, `accept_next`, `decline`, `rematch`, `easier`, `pick_level`, `pick_preset`, `pick_interval`, `toggle_dir`, `confirm`, `cancel_change`, `watch_demo`). `createController(deps)` (§2.6) drives everything without the DOM: state, `SearchClient`, board, timers, `render(viewModel)` and `animate(plan) -> Promise`; it exposes `clickColumn(d)` (displayed column), `clickButton(name)`. `ui.js` only renders and forwards.
+- Acceptance checks:
+  - Automated (`nextUiState`): load → `demo` on `tilt`, default interval, `cw`; `start_play` → `play` at `beginner`; `human_won` at `casual` → prompt offering `strong`; `accept_next` → `play` at `strong` with a new `gameId`; `decline` → `play`, same level, no new game; `human_won` at `max` → final message; `ai_won` → `rematch` and `easier`, no `easier` at `beginner`; `draw` → `rematch` only; `pick_interval` / `toggle_dir` / `pick_preset` / `pick_level` mid-game → confirmation pending, then `confirm` → new game with the change, or `cancel_change` → unchanged; switching to `classic` hides interval and direction and uses classic's levels.
+  - Automated (`createController` with a fake client returning scripted internal moves, fake timers, a recording `render` and an `animate` that resolves at once): a scripted human win at `beginner` reaches "Try Casual?"; in a CCW game `clickColumn(d)` plays internal column `cols-1-d` and the fake client receives internal moves; `start_play` during the demo clears every pending timer and cancels the search; `watch_demo` restarts the demo with exactly one pending timer; a demo move on a tilt ply calls `animate` before the next timer is set.
+  - By hand: the full flow on desktop and phone (demo → play → win → escalate; pick a level; change interval and direction mid-game with confirm; switch to classic and back).
+- Depends on: M24b, M26
+
+### M28: Level qualification script · impl: junior · tests: junior
+- Build: `scripts/pick_levels.py`, following Hex SPEC M20's contract (importable functions; fixed openings and seed for every match; gap bar 0.60; baseline report only; export each level from its own checkpoint with parity; hashed names; manifest written last; cleanup only after a successful manifest write; exit codes 0 / 1 / 2), with these differences:
+  - **Input** (`--levels configs/levels_<preset>.toml`): keys `preset` (`"tilt"` or `"classic"`), `run`, `rows`, `cols`, `intervals` (list), `default_interval`, `max_sims` (from `docs/SPIKE.md`'s `max_sims_<preset>`), `openings` (default 16), `seed` (default 0), and tables `[beginner]`, `[casual]`, `[strong]`, `[max]` with `step`, `sims`, `temperature`. `load_levels` raises `ValueError` (exit 2) as Hex's does, plus: `intervals` not a non-empty subset of the run's `tilt_intervals`; `default_interval` not in `intervals`; `classic` with `intervals != [0]` or `tilt` with a 0; `openings > cols ** 2`; a checkpoint's `rows`/`cols` differing from the file's.
+  - **Evaluation:** `openings_list = make_openings(cols, openings, seed)`. Each adjacent pair is evaluated at **each** interval in `intervals` with `a_score` (draws count half); a gap passes if `a_score >= 0.60`. Each level vs `baseline` per interval is report only. Report: `--report` (default `docs/levels_report_<preset>.json`), same shape as Hex's with `interval` in place of `mode`.
+  - **Output** (`--out web/models`): files `<preset>_<level>_<sha8>.onnx`. The manifest step reads the existing `manifest.json` (if any), replaces only `presets[<preset>]` (§2.6) and sets `ort_version` from `--ort-version-file`. Cleanup deletes only `<preset>_*_<sha8>.onnx` files the new manifest doesn't name; never `*_dev.onnx` or the other preset's files.
+- Acceptance checks: Hex M20's checks ported to 4×4 checkpoints (four checkpoints with different `torch.manual_seed`, stubbed `match_fn`; valid run, each exported file matching its own checkpoint and not the others; recorded calls with identical openings and seed, 3 gap calls and 4 baseline calls **per interval**; injected gap failure with `--out` unchanged and the `--allow-fail` path; failed publication keeping the previous release; old-file cleanup; low baseline score not failing), plus: running for `tilt` keeps an existing `classic` entry and its files untouched, and the reverse; `load_levels` rejects each of the new cases above.
+- Depends on: M17, M18, M20
+
+### M28b: Pick and qualify the shipped levels · impl: keith · tests: none
+- Build, for each preset (`classic` from M21's run, `tilt` from M23's):
+  1. From the candidate checkpoints in `docs/TRAINING.md`, write `configs/levels_<preset>.toml` (Beginner: the earliest candidate, low sims e.g. 8, temperature ≥ 0.5; all `sims <= max_sims_<preset>`; for `tilt`, `intervals` and `default_interval` from `docs/EXPERIMENT.md` minus any interval dropped in M23).
+  2. `.venv/bin/python scripts/pick_levels.py --levels configs/levels_<preset>.toml --out web/models --ort-version-file web/vendor/ort/VERSION`.
+  3. If gaps fail, retune (other steps or sims of the same run; same `openings` and `seed`) at most twice.
+  4. Informal playtest of the `tilt` preset on a local server (`python -m http.server` one level above `web/`): 3–5 people, ~3 games each; notes in `docs/LEVELS.md`.
+- Acceptance checks (by hand):
+  - `pick_levels.py` exits 0 for both presets; `web/models/` holds 8 level models and the manifest; the tables (with openings count and seed) and playtest notes are in `docs/LEVELS.md`; commit them.
+  - **If four levels can't qualify for a preset after two retunes:** don't ship that preset's levels; write the failing tables to `docs/LEVELS.md`, mark M28b BLOCKED in STATUS.md, and ask the user (fewer levels, more training, or hold the release).
+- Depends on: M21, M23, M27, M28
+
+### M29: Ship-ready build · impl: junior · tests: junior
+- Build:
+  - `vercel.json` at the repo root, as Hex SPEC M21: static output from `web/` (`"outputDirectory": "web"`, no build command, no framework), `Content-Type: application/wasm` for `*.wasm`, `Cache-Control: public, max-age=31536000, immutable` for `/vendor/ort/:version/(.*)` and `/models/(.*)_([0-9a-f]{8}).onnx`, `Cache-Control: no-cache` for `/models/manifest.json` and every `.html`/`.js`/`.css` file.
+  - Delete `web/spike/`, `web/models/*_dev.onnx` and the spike-only `infer` handler in `web/worker.js` (with its tests, if any).
+  - `docs/DEPLOY.md`: how to deploy (Vercel from the repo; Firebase hosting as the fallback for model files if ever needed), how to release new models (`pick_levels.py`, commit, deploy), and a placeholder section for the AI Playground integration that M30 fills in.
+- Acceptance checks (`tests/milestones/test_M29.py`):
+  - Every file in `manifest.json` exists, is < 5 MB, and its name's 8 hex chars match its sha256; `ort_version` equals `web/vendor/ort/VERSION`, that folder exists, and `web/worker.js` contains `vendor/ort/<VERSION>/`.
+  - The manifest has both presets with exactly 4 levels each (or the levels the user approved in `_dev/DECISIONS.md`); `tilt` has `default_interval` in `intervals`; `classic` has `intervals == [0]`.
+  - No `*_dev.onnx` remains, `web/spike/` is gone, `web/worker.js` doesn't contain `"infer"`; no `web/` HTML/JS/CSS file contains an absolute URL path (`src="/`, `href="/`, `fetch("/`, `from "/`); `vercel.json` parses with the settings above.
+  - By hand: `python -m http.server` one level above `web/` and the full M27 flow works at `/web/`.
+- Depends on: M27, M28b
+
+### M30: Deploy and live verification · impl: keith · tests: none
+- **External dependency (owner: the user):** how the exhibit joins the AI Playground on keithbsmith.com (a link, an iframe, or a subpath rewrite; the same choice as Hex's M22 if made) and access to what that needs. Recorded in `_dev/DECISIONS.md`; Claude asks for it in STATUS.md as soon as M29 starts.
+- Build: deploy the repo to Vercel (production: only the qualified M28b release); do the agreed AI Playground integration; fill in `docs/DEPLOY.md`'s integration section.
+- Acceptance checks (by hand, recorded in `docs/DEPLOY.md`):
+  - On the live URL, reached from the AI Playground, on a phone: cold load < 5 s, AI move < 2 s at Max for both presets; the full M27 flow works (demo on landing, Play Against AI at Beginner, escalation, interval/direction/preset changes start new games); response headers match `vercel.json`.
+  - A desktop browser check of the same flow, including a CCW game and a tilt animation.
+- Depends on: M29
