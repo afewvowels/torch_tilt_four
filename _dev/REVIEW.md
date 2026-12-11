@@ -30,14 +30,44 @@ There is no scope creep, and no NumPy, torch or device code is involved.
 
 VERDICT: APPROVED
 
-## Codex — 2026-12-11 — after M5a (first pass)
+## Claude — 2026-12-11 — after M5a
 
-The prescribed command exited 0 with 279 Python tests passed, 3 deselected, and 1 Node test passed. This agrees with the newest TESTRESULTS entry. There is no `_dev/DECISIONS.md` in the checkout.
+I read `tiltaz/c4solver.py`, `scripts/make_c4_heldout.py`, `tests/test_c4solver.py` and the grader against SPEC M5a, §2.2 and the held-out format. There is no `_dev/DECISIONS.md`. The wrapper matches Pons' `main.cpp` in `-a` mode:
+- Each line Pons accepts is echoed, followed by `" " + score` seven times. An empty move list gives `" s1 … s7"`, which `_parse_line` handles.
+- A line Pons rejects (a full column, or a move that wins) goes only to stderr, so the line-count check catches it as a `RuntimeError`.
+- `loadBook("7x6.book")` is relative to the cwd, so the fresh temp dir really does hide the book.
 
-- **R16** — `tiltaz/c4solver.py::PonsSolver.__init__` and `_run` pass a relative executable path through unchanged when the child switches to the empty working directory. With the same executable fake, `scripts/make_c4_heldout.py --solver` succeeded with an absolute path and raised `FileNotFoundError` with the equivalent `./…/fake-pons` path. Resolve caller-relative executable paths before changing the child's working directory and preserve PATH lookup for bare command names if supported.
-- **R17** (test, for Claude) — The wrapper tests pass absolute paths, and the CLI check in `tests/milestones/test_M5a.py::test_collect_filters_before_and_after_labelling_and_splits_in_stream_order` calls `main()` in-process. Add a subprocess regression using `sys.executable` and a caller-relative `--solver ./…` path. Assert that the fake runs in an empty working directory and the CLI writes a valid document. Run the script using the documented package setup so the test also exercises the normal entry point.
-- **R18** (test, for Claude) — `tests/milestones/test_M5a.py::test_candidates_are_seeded_varied_and_replay_as_live_classic_positions` checks replay, range, variety, and reproducibility but leaves the move selection policy untested. All 31 M5a acceptance and unit tests passed with `HEURISTIC_P = 0.0` set in memory. That mutation replaces the specified 80% heuristic play with uniform play and changes the held-out sample. Use a controlled RNG to assert the requested target range, both move branches around the 0.8 cutoff, and reuse of the same RNG when an early terminal game is discarded.
-- **R19** (test, for Claude) — The output assertion in `tests/milestones/test_M5a.py::test_collect_filters_before_and_after_labelling_and_splits_in_stream_order` checks the completed bytes but cannot tell whether publication was atomic. All 31 M5a tests passed when `runio.atomic_write_bytes` was replaced in memory with a direct destination write. Add a `main()` assertion that spies on the existing atomic writer and checks the destination and serialized bytes passed to it.
-- **R20** (test, for Claude) — The two due M0 test promises at the end of BRIEF remain open (carryover from R12). The copied-tree check in `tests/milestones/test_M5a.py::test_promise_m0_referee_is_executable_and_passes_in_a_copied_tree` creates its own one-assertion M0 file. The real `tests/milestones/test_M0.py` is still absent from both the checkout and Git index. Have the test owner commit the promised M0 acceptance module, verify the referee, and close both entries. The first-pass request explicitly makes open due promises blocking for this recommendation. Both entries remain assigned to the test owner.
+The other checks also pass:
+- `heuristic_move` checks for a win through `play` and for a block with `drop` + `fours`, so it is exact on tilt-off boards (U10).
+- `candidates` uses one `Random(seed)` with no reseeding, an inclusive `randint(8, 30)`, and discards any game that is terminal.
+- `collect` dedups on `board.tobytes()` before labelling. The output doesn't depend on `batch`, and it stops at exactly `count`.
+- `main` writes a sorted, indent-1 document through `runio.atomic_write_bytes`.
+- `moves` come out as plain Python ints, because `legal_actions` builds them from `range`, so `json.dumps` is safe.
+- No torch or numpy APIs are new. `subprocess.run(..., input=, capture_output=, text=, cwd=, check=False)` matches the docs.py signature.
+
+**Tests.** I couldn't run the test command. This session's permission layer refused `pytest` and `node` ("requires approval"), the same block the implementer hit. The evidence is the orchestrator's run (TESTRESULTS 2026-12-11 15:34 M5a-a1-claude: 279 passed, 3 deselected, node 1 passed) and Codex's independent run, which agrees.
+
+**Codex items:**
+- R16: agreed, and blocking. `subprocess.run` resolves a relative executable path against the child's `cwd`. Here that is the empty temp dir, so `--solver ../connect4/c4solver` or `./c4solver` fails with `FileNotFoundError`. M5b is a hand-typed CLI run, so that will realistically happen. Fix it in `PonsSolver.__init__`: if `os.sep` (or `os.altsep`) is in `binary`, store `os.path.abspath(binary)`. A bare name keeps its PATH lookup. Add a regression test to `tests/test_c4solver.py`: `monkeypatch.chdir` to the fake binary's parent, then call `PonsSolver("./fake")`. That test also covers R17's main point.
+- R17 (test): the important part (a relative `--solver` path) is covered by the implementer's regression test under R16. A subprocess run of the CLI is a nice extra. Added to PROMISES as `M5b (tests)`.
+- R18 (test): agreed. `HEURISTIC_P = 0.0` surviving every test is a real gap, because it would silently change the held-out sample's distribution. Added to PROMISES as `M5b (tests)`.
+- R19 (test): agreed, minor. Added to PROMISES as `M5b (tests)`.
+- R20: disagreed (see my note on the item). `(tests)` lines never block a code review.
+
+**Answers to UNSURE:**
+- U7: fine. SPEC leaves the yield type open. States are richer, and `collect` and the grader accept both.
+- U8: fine. `[]` → `[]` without starting a process is the sensible reading.
+- U9: keep it. M5b's acceptance check requires `pons@<40 hex chars>`, so rejecting a short hash early is right.
+- U10: fine. The sampler only ever plays 6×7 boards with tilt off.
+- U11: keep it. A `None` on a legal column (or a score on a full one) would break the held-out format's "`null` exactly on full columns", so failing loudly is correct.
+
+**New items:**
+- **R21** (nit, optional) — `tiltaz/c4solver.py::PonsSolver._run`: a missing or non-executable binary raises a bare `FileNotFoundError` or `PermissionError`, not a `RuntimeError` naming the binary. SPEC doesn't list this case. If you touch the code for R16 anyway, wrap the `OSError` in a `RuntimeError(f"could not start Pons solver {binary!r}: …")`.
+- **R22** (nit, optional) — `scripts/make_c4_heldout.py::main` gives no progress output. M5b has a 12-hour stop rule, and without a book every `-a` line runs 7 solves, so early-ply positions are slow. One stderr line per batch (kept/labelled/elapsed) would let Keith judge the cap. Don't print anything to stdout.
+- **R23** (nit, optional) — the M5a row in `_dev/STATUS.md` still says "NOT RUN here". Update it with the orchestrator's result (279 passed, node 1).
 
 VERDICT: CHANGES
+
+Agreed first-pass items, still to do (the first pass itself is in `_dev/archive/REVIEW-history.md`):
+- **R16** — `tiltaz/c4solver.py::PonsSolver.__init__` and `_run` pass a relative executable path through unchanged when the child switches to the empty working directory. With the same executable fake, `scripts/make_c4_heldout.py --solver` succeeded with an absolute path and raised `FileNotFoundError` with the equivalent `./…/fake-pons` path. Resolve caller-relative executable paths before changing the child's working directory and preserve PATH lookup for bare command names if supported.  _(from Codex's first pass)_
+

@@ -19,3 +19,6 @@ Rules:
 - [x] M2 (tests): `copy()` of the R3 terminal state keeps outcome P1, `terminal_value() == 1.0`, `legal_actions() == []`; mutating the copy's `last_tilt` list leaves the original's unchanged (from R9 / M1)
 - [x] M4a (tests): ** nothing new. (from the M3 test review)
 - [x] M4a (tests): a fast rectangular solver check in `tests/test_solver.py`: `TiltState.from_moves(4, 5, 0, [1, 2, 0, 3, 3, 1, 0, 0, 0, 4, 3, 1, 2, 3, 2, 1, 2, 4, 4])` gives `move_values == [None, None, None, None, 0]` and `best_actions == [4]`, so a `move_values` truncated to `rows` is caught (from R13 / M3)
+- [ ] M5b (tests): run `scripts/make_c4_heldout.py` as a subprocess (`sys.executable`, documented setup) with a caller-relative `--solver ./…` fake. Assert the fake runs in an empty cwd and that a valid document is written (from R17 / M5a)
+- [ ] M5b (tests): pin `candidates`' move policy with a controlled RNG: the target range, both branches around the 0.8 cutoff, and the same RNG reused after a discarded early-terminal game, so that `HEURISTIC_P = 0.0` fails (from R18 / M5a)
+- [ ] M5b (tests): spy on `runio.atomic_write_bytes` in a `main()` test and check the destination and the serialized bytes passed to it (from R19 / M5a)

@@ -3,7 +3,7 @@ Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_tilt_four  
 **Status:** running  
-**Updated:** 2026-12-11 15:35
+**Updated:** 2026-12-11 15:37
 
 To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_tilt_four`.
 
@@ -54,6 +54,7 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M30 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-11 15:37  M5a: kept 1 open first-pass item(s) in REVIEW.md
 - 2026-12-11 15:35  M5a: codex first pass recommends CHANGES
 - 2026-12-11 15:34  M5a: review round 1 by codex or gemini then claude
 - 2026-12-11 15:34  M5a: claude exited 0; orchestrator ftest -> RESULT: M5a PASSED (279 passed, 3 deselected; node 1 passed)
@@ -136,4 +137,3 @@ I'm asking for changes again. Items 1 and 2 from the last list are done. Item 3 
 - 2026-12-11 11:08  M1: test validation passed
 - 2026-12-11 11:03  M1: test-writer (claude) attempt 1
 - 2026-12-11 11:03  M1: SPEC says claude writes this test
-- 2026-12-11 11:03  M1: the test has no [M1] checks yet - the test-writer goes first

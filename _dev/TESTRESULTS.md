@@ -1,6 +1,30 @@
 # TESTRESULTS.md
 Written by the orchestrator, newest first.
 
+## 2026-12-11 15:37 M5a-r1-claude: RESULT: M5a PASSED (279 passed, 3 deselected; node 1 passed)
+```
+........................................................................ [ 25%]
+........................................................................ [ 51%]
+........................................................................ [ 77%]
+...............................................................          [100%]
+279 passed, 3 deselected in 13.52s
+TAP version 13
+# Subtest: smoke: node test runner works
+ok 1 - smoke: node test runner works
+  ---
+  duration_ms: 1.724733
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 73.343209
+```
+
 ## 2026-12-11 15:34 M5a-a1-claude: RESULT: M5a PASSED (279 passed, 3 deselected; node 1 passed)
 ```
 ........................................................................ [ 25%]
