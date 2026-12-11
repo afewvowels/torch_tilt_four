@@ -99,7 +99,7 @@
     },
     "M2": {
       "title": "Encoding, legal mask and mirroring \u00b7 impl: junior \u00b7 tests: junior",
-      "phase": "write_test",
+      "phase": "review_test",
       "attempts": 0,
       "review_rounds": 0,
       "escalations": 0,
@@ -108,17 +108,21 @@
       "lane_notes": [],
       "verdict_misses": 0,
       "step_started": {
-        "phase": "write_test",
+        "phase": "review_test",
         "counters": {
           "attempts": 0,
-          "test_attempts": 0,
+          "test_attempts": 1,
           "test_esc_tries": 0,
           "review_rounds": 0,
           "esc_fixes": 0,
           "escalations": 0,
           "verdict_misses": 0
         }
-      }
+      },
+      "test_attempts": 1,
+      "test_author": "junior",
+      "agent_errors": 0,
+      "test_feedback": "Validation passed (the run as a whole fails before the milestone is built, as it should).\n`tests/milestones/test_M2.py` before M2 is built: exit 2\n==================================== ERRORS ====================================\n_________________ ERROR collecting tests/milestones/test_M2.py _________________\nImportError while importing test module '/home/keith/ai-projects/projects/torch_tilt_four/tests/milestones/test_M2.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n/usr/lib/python3.14/importlib/__init__.py:88: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntests/milestones/test_M2.py:18: in <module>\n    from tiltaz.game import (\nE   ImportError: cannot import name 'augment_mirror' from 'tiltaz.game' (/home/keith/ai-projects/projects/torch_tilt_four/tiltaz/game.py)\n=========================== short test summary info ============================\nERROR tests/milestones/test_M2.py\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 0.17s"
     },
     "M3": {
       "title": "Exact solver for tiny boards \u00b7 impl: junior \u00b7 tests: junior",
@@ -562,6 +566,9 @@
     }
   },
   "events": [
+    "2026-12-11 13:49  M2: test validation passed",
+    "2026-12-11 13:49  M2: LANE: test_writer created `tests/milestones/test_M0.py`, which isn't allowed - removed it",
+    "2026-12-11 13:31  M2: test-writer (junior) attempt 1",
     "2026-12-11 13:31  M2: the test has no [M2] checks yet - the test-writer goes first",
     "2026-12-11 13:31  run started (M2 to M2)",
     "2026-12-11 13:30  M1: _dev compacted for the next milestone: REVIEW + STATUS 23 KB -> 9 KB (history in _dev/archive/)",

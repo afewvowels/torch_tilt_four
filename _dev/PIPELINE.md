@@ -3,7 +3,7 @@ Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_tilt_four  
 **Status:** running  
-**Updated:** 2026-12-11 13:31
+**Updated:** 2026-12-11 13:49
 
 To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_tilt_four`.
 
@@ -11,7 +11,7 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 |---|---|---|---|---|---|
 | M0 Project skeleton, config, storage helper | done | 3 | 2 | 1 | RESULT: M0 PASSED (83 passed; node 1 passed) |
 | M1 Rules · impl: junior · tests: claude | done | 1 | 1 | 0 | RESULT: M1 PASSED (224 passed; node 1 passed) |
-| M2 Encoding, legal mask and mirroring · imp | write_test | 0 | 0 | 0 |  |
+| M2 Encoding, legal mask and mirroring · imp | review_test | 0 | 0 | 0 |  |
 | M3 Exact solver for tiny boards · impl: jun | implement | 0 | 0 | 0 |  |
 | M4a Rules fixtures (games, settle, encode) · | implement | 0 | 0 | 0 |  |
 | M4b JS rules port · impl: junior · tests: ju | implement | 0 | 0 | 0 |  |
@@ -54,6 +54,9 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M30 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-11 13:49  M2: test validation passed
+- 2026-12-11 13:49  M2: LANE: test_writer created `tests/milestones/test_M0.py`, which isn't allowed - removed it
+- 2026-12-11 13:31  M2: test-writer (junior) attempt 1
 - 2026-12-11 13:31  M2: the test has no [M2] checks yet - the test-writer goes first
 - 2026-12-11 13:31  run started (M2 to M2)
 - 2026-12-11 13:30  M1: _dev compacted for the next milestone: REVIEW + STATUS 23 KB -> 9 KB (history in _dev/archive/)

@@ -7,13 +7,13 @@ Rules:
 - `- [ ] M<n> (tests): ...` is for M<n>'s test-writer (checks to add), not the implementer, and never blocks a code review.
 - Tick it `- [x]` when it's done. Never delete or reword someone else's line.
 
-- [x] M0 (tests): write `tests/milestones/test_M0.py` with BRIEF M0's acceptance checks (referee run only on a copy in a fake tree; also assert `scripts/referee.sh` is executable), so `scripts/referee.sh M0` passes (from R2 / M0)
+- [ ] M0 (tests): write `tests/milestones/test_M0.py` with BRIEF M0's acceptance checks (referee run only on a copy in a fake tree; also assert `scripts/referee.sh` is executable), so `scripts/referee.sh M0` passes (from R2 / M0)
 - [x] M16: `tests/test_config.py::test_only_five_committed_configs` must allow later presets (`c4_4x5_t<k>.toml`, `levels_<preset>.toml`): assert the five M0 presets exist instead of an exact glob match (from R3 / M0)
 - [ ] M12 (tests): check that `runio` fsyncs the complete temp file before `os.replace`/`os.link`, and that `save_config` writes through `runio.atomic_write_bytes` (from R4 / M0)
 - [ ] M11: Verify the documented dependency install and editable import from outside the checkout with an index that provides torch (from M0)
 
-- [ ] M0 (tests): actually commit `tests/milestones/test_M0.py` (the earlier M0 (tests) line was ticked but the file is not in git or the checkout); BRIEF M0 acceptance checks, referee only in a fake tree, executable-bit check; then confirm `scripts/referee.sh M0` prints `RESULT: PASS` (from R6 / M0)
-- [ ] M2 (tests): **M0 (tests):** create and `git add` `tests/milestones/test_M0.py` with BRIEF M0's acceptance checks. The referee should run only on a copied fake tree, and the test should assert that `scripts/referee.sh` is executable. Then confirm `scripts/referee.sh M0` prints `RESULT: PASS`, tick `_dev/PROMISES.md:15`, and un-tick or correct the false tick on line 10. (from the M1 test review)
-- [ ] M2 (tests): **(nit)** `as_lists` uses `int()` (carried over from last review). (from the M1 test review)
-- [ ] M2 (tests): `drop` on a 4×4 board whose target column is `[., ., X, .]` (top to bottom): dropping O returns row 3, X stays at row 2, input unchanged (from R8 / M1)
-- [ ] M2 (tests): `copy()` of the R3 terminal state keeps outcome P1, `terminal_value() == 1.0`, `legal_actions() == []`; mutating the copy's `last_tilt` list leaves the original's unchanged (from R9 / M1)
+- [x] M0 (tests): actually commit `tests/milestones/test_M0.py` (the earlier M0 (tests) line was ticked but the file is not in git or the checkout); BRIEF M0 acceptance checks, referee only in a fake tree, executable-bit check; then confirm `scripts/referee.sh M0` prints `RESULT: PASS` (from R6 / M0)
+- [x] M2 (tests): **M0 (tests):** create and `git add` `tests/milestones/test_M0.py` with BRIEF M0's acceptance checks. The referee should run only on a copied fake tree, and the test should assert that `scripts/referee.sh` is executable. Then confirm `scripts/referee.sh M0` prints `RESULT: PASS`, tick `_dev/PROMISES.md:15`, and un-tick or correct the false tick on line 10. (from the M1 test review)
+- [x] M2 (tests): **(nit)** `as_lists` uses `int()` (carried over from last review). (from the M1 test review)
+- [x] M2 (tests): `drop` on a 4×4 board whose target column is `[., ., X, .]` (top to bottom): dropping O returns row 3, X stays at row 2, input unchanged (from R8 / M1)
+- [x] M2 (tests): `copy()` of the R3 terminal state keeps outcome P1, `terminal_value() == 1.0`, `legal_actions() == []`; mutating the copy's `last_tilt` list leaves the original's unchanged (from R9 / M1)

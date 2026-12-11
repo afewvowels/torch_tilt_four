@@ -1,5 +1,5 @@
-# BRIEF for M1
-Written by the orchestrator from SPEC.md for this milestone: the shared rules, then M1's own section. The full SPEC (every milestone) is _dev/SPEC.md; you shouldn't need it.
+# BRIEF for M2
+Written by the orchestrator from SPEC.md for this milestone: the shared rules, then M2's own section. The full SPEC (every milestone) is _dev/SPEC.md; you shouldn't need it.
 
 
 The plan. Follows `_dev/OUTLINE.md` (approved, with the user's answers from `_dev/OUTLINE-NOTES.md` folded in). `_dev/DECISIONS.md` overrides this file.
@@ -232,8 +232,8 @@ Machine-readable last lines (later milestones parse them): `docs/EXPERIMENT.md` 
 
 All milestones:
 - M0: Project skeleton, config, storage helpers, referee · impl: claude · tests: junior (done)
-- M1: Rules · impl: junior · tests: claude (this one)
-- M2: Encoding, legal mask and mirroring · impl: junior · tests: junior (later)
+- M1: Rules · impl: junior · tests: claude (done)
+- M2: Encoding, legal mask and mirroring · impl: junior · tests: junior (this one)
 - M3: Exact solver for tiny boards · impl: junior · tests: junior (later)
 - M4a: Rules fixtures (later)
 - M4b: JS rules port · impl: junior · tests: junior (later)
@@ -275,23 +275,20 @@ All milestones:
 - M29: Ship-ready build · impl: junior · tests: junior (later)
 - M30: Deploy and live verification · impl: keith · tests: none (later)
 
-### M1: Rules · impl: junior · tests: claude
-- Build: `tiltaz/game.py`, rules only (encoding and mirroring come in M2):
-  - Constants from §2.2. `check_rules` per §2.3.
-  - `drop(board, c, player) -> (new_board, row)` (`ValueError` if the column is full or out of range), `rotate_cw`, `settle`, `tilt`, `fours`: pure functions on `np.int8` arrays that never modify their input, exactly per §2.3.
-  - `class TiltState`: `__init__(self, rows=7, cols=7, tilt_every=0)` (calls `check_rules`); fields `rows`, `cols`, `tilt_every`, `board`, `to_move`, `ply`, `moves` (list of ints), `outcome` (`None`, `1`, `-1` or `0`), `last_tilt` (`None` or a list of 4-tuples).
-  - `classmethod from_board(rows, cols, tilt_every, board)`: copies the board; `ValueError` unless values are in {-1, 0, 1}, no piece has an empty cell below it, `count(P1) - count(P2)` is 0 or 1, `fours(board)` is empty and the board isn't full. Sets `ply` = piece count, `to_move` from `ply`, `moves = []`, `outcome = None`, `last_tilt = None`.
-  - `classmethod from_moves(rows, cols, tilt_every, moves)`; `legal_actions()` (ascending non-full columns, `[]` when terminal); `play(c) -> TiltState` (a **new** state, exactly the §2.3 ply order; `ValueError` on an illegal column or a finished game); `plies_until_tilt()`; `is_terminal()`; `terminal_value()`; `copy()`; `key()`; `without_tilt()` (a copy with `tilt_every = 0`, same board/ply/moves; `ValueError` if terminal); `to_text()` (one line per row, cells `.`, `X`, `O` separated by single spaces).
-- Acceptance checks (the test-writer writes the boards as literals, independent of the code):
-  - R1 is geometry only: `rotate_cw(before)` equals `rotated`, `settle(rotated)` and `tilt(before)` both give `(settled, [(2,1,3,1)])`. R2–R6 are state cases: `from_board(start)` has the stated `ply` and `to_move`; after `play(c)` the state has exactly the stated final board, `last_tilt` (settle moves or `None`), `outcome`, `to_move` and `terminal_value()`.
-  - `from_board` with a flat list or a wrongly shaped array raises `ValueError`.
-  - `settle` on hand-written boards with floating pieces (several gaps in one column, an empty column, a full column) keeps each column's top-to-bottom order and lists only moved pieces, in the §2.3 order. `rotate_cw` four times is the identity.
-  - Tilt timing: with `tilt_every = 2` a tilt happens after every second ply (`last_tilt is not None` exactly on even plies while the game is on); with `tilt_every = 3` on plies 3, 6, 9...; `plies_until_tilt()` counts down `N, ..., 1` and resets after a tilt; it is 0 when tilt is off.
-  - `play` doesn't mutate the original; `from_moves` equals playing the moves one by one; `ValueError` for a full column, a column out of range, a finished game, `tilt_every = 1`, `tilt_every = 9`, `tilt_every = 4` with 6×7, `rows = 3`, and each `from_board` violation listed above.
-  - 300 seeded random games across rules (4,4,0), (4,4,2), (5,5,3), (6,7,0), (7,7,4), (7,7,5): every game ends; after every ply `ply == count of pieces`, `to_move` alternates, no piece floats; whenever a ply tilted, the board equals the test's own rotate-and-compact of the post-drop board; the final `outcome` agrees with the test's own four-detector applied per the §2.3 order.
-- Depends on: M0
+### M2: Encoding, legal mask and mirroring · impl: junior · tests: junior
+- Build: add to `game.py`: `TiltState.encode()`, `TiltState.legal_mask()`, `encode_arrays`, `augment_mirror`, `mirror_board`, `mirror_action`, `mirror_moves`, all exactly per §2.3.
+- Acceptance checks:
+  - For P1 and for P2 to move, planes 0/1 equal `board == to_move` / `board == -to_move`. 7×7 with `tilt_every = 4`: at ply 0 plane 2 is all 0.5 and plane 3 all 0.5; at ply 3 plane 2 is all 0.125; right after the tilt at ply 4, plane 2 is all 0.5 again. Tilt off: planes 2 and 3 are all 0.
+  - `legal_mask()` is 1 exactly on `legal_actions()` and all zeros for a finished game. `encode()` equals `encode_arrays(board * to_move, [plies_until_tilt()], [tilt_every])[0]`.
+  - `augment_mirror` twice is the identity and returns new arrays.
+  - **CW/CCW equivalence (independent):** the test implements its own CCW rules (drop; four check; on a tilt ply `np.rot90(board, k=1)` then its own compaction; double four = draw; full = draw). For 200 seeded random games each on (4,4,2), (4,4,3), (7,7,3), (7,7,4), (7,7,5), it plays random displayed columns `d` in the CCW game and `mirror_action(cols, d)` in a `TiltState`: after every ply `mirror_board(state.board)` equals the CCW board, outcomes are equal, and on tilt plies `mirror_moves(cols, state.last_tilt)` equals the test's own CCW settle moves (in the §2.3 order).
+- Depends on: M1
 
-## Test promises due by M1 (from _dev/PROMISES.md)
+## Test promises due by M2 (from _dev/PROMISES.md)
 Checks earlier test reviews asked for. They're the TEST-WRITER's job: add them to this milestone's test file (they may test earlier milestones' code) and tick them `- [x]` in _dev/PROMISES.md. The implementer and the code reviewers ignore this list: it never blocks a code review.
 
 - [ ] M0 (tests): actually commit `tests/milestones/test_M0.py` (the earlier M0 (tests) line was ticked but the file is not in git or the checkout); BRIEF M0 acceptance checks, referee only in a fake tree, executable-bit check; then confirm `scripts/referee.sh M0` prints `RESULT: PASS` (from R6 / M0)
+- [ ] M2 (tests): **M0 (tests):** create and `git add` `tests/milestones/test_M0.py` with BRIEF M0's acceptance checks. The referee should run only on a copied fake tree, and the test should assert that `scripts/referee.sh` is executable. Then confirm `scripts/referee.sh M0` prints `RESULT: PASS`, tick `_dev/PROMISES.md:15`, and un-tick or correct the false tick on line 10. (from the M1 test review)
+- [ ] M2 (tests): **(nit)** `as_lists` uses `int()` (carried over from last review). (from the M1 test review)
+- [ ] M2 (tests): `drop` on a 4×4 board whose target column is `[., ., X, .]` (top to bottom): dropping O returns row 3, X stays at row 2, input unchanged (from R8 / M1)
+- [ ] M2 (tests): `copy()` of the R3 terminal state keeps outcome P1, `terminal_value() == 1.0`, `legal_actions() == []`; mutating the copy's `last_tilt` list leaves the original's unchanged (from R9 / M1)
