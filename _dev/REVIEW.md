@@ -33,3 +33,6 @@ I couldn't run the test command myself. This session's permission layer blocked 
 - **R11** (nit, optional) — `tiltaz/config.py` could import `MIN_SIZE`/`MAX_SIZE`/`MAX_INTERVAL` from `tiltaz.game` instead of keeping private copies (U3). There is no behaviour change, so do it only if that file is touched anyway.
 
 VERDICT: APPROVED
+
+## Test ideas for later — M3 (from the test review, not blocking; for the test owner)
+** nothing new.

@@ -17,3 +17,4 @@ Rules:
 - [x] M2 (tests): **(nit)** `as_lists` uses `int()` (carried over from last review). (from the M1 test review)
 - [x] M2 (tests): `drop` on a 4×4 board whose target column is `[., ., X, .]` (top to bottom): dropping O returns row 3, X stays at row 2, input unchanged (from R8 / M1)
 - [x] M2 (tests): `copy()` of the R3 terminal state keeps outcome P1, `terminal_value() == 1.0`, `legal_actions() == []`; mutating the copy's `last_tilt` list leaves the original's unchanged (from R9 / M1)
+- [ ] M4a (tests): ** nothing new. (from the M3 test review)
