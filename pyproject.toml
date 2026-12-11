@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tiltaz"
+version = "0.1.0"
+description = "AlphaZero-style Tilt Four player (training code)"
+requires-python = ">=3.11"
+
+[tool.setuptools]
+packages = ["tiltaz"]
+
+[tool.pytest.ini_options]
+markers = ["slow: long-running, excluded by default"]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-m 'not slow'"
