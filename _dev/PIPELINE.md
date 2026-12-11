@@ -54,6 +54,7 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M30 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-11 17:44  M4a: claude reviews the new test
 - 2026-12-11 17:44  M4a: test validation passed
 - 2026-12-11 17:41  M4a: test-writer (codex) attempt 1
 - 2026-12-11 17:41  M4a: the test has no [M4a] checks yet - the test-writer goes first
@@ -136,4 +137,3 @@ $ claude -p --max-turns 60 --allowedTools Read,Grep,Glob,Edit(_dev/REVIEW.md),Ed
 
 I'm asking for changes again. Items 1 and 2 from the last list are done. Item 3 was added but its fixture breaks SPEC, so the test is w. Needs you; resume with --retry.
 - 2026-12-11 11:13  M1: test review: CHANGES
-- 2026-12-11 11:13  M1: claude reviews the new test (final say)
