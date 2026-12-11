@@ -54,6 +54,7 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M30 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-11 18:16  M4b: claude reviews the new test
 - 2026-12-11 18:16  M4b: test validation passed
 - 2026-12-11 18:15  M4b: test-writer (codex) attempt 1
 - 2026-12-11 18:15  M4b: the test has no [M4b] checks yet - the test-writer goes first
@@ -133,4 +134,3 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 - 2026-12-11 13:13  M1: LANE: test_writer created `tests/milestones/test_M0.py`, which isn't allowed - removed it
 - 2026-12-11 13:12  M1: test-writer (claude) attempt 3
 - 2026-12-11 13:12  M1: test review: CHANGES
-- 2026-12-11 13:12  M1: claude reviews the new test (final say)
