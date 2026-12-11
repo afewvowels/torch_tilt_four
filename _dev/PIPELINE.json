@@ -77,14 +77,26 @@
     },
     "M1": {
       "title": "Rules \u00b7 impl: junior \u00b7 tests: claude",
-      "phase": "implement",
+      "phase": "write_test",
       "attempts": 0,
       "review_rounds": 0,
       "escalations": 0,
       "last_ftest": "",
-      "base_commit": "",
+      "base_commit": "60eec46191c11128cc04c3d1f727815e6dd1d688",
       "lane_notes": [],
-      "verdict_misses": 0
+      "verdict_misses": 0,
+      "step_started": {
+        "phase": "write_test",
+        "counters": {
+          "attempts": 0,
+          "test_attempts": 0,
+          "test_esc_tries": 0,
+          "review_rounds": 0,
+          "esc_fixes": 0,
+          "escalations": 0,
+          "verdict_misses": 0
+        }
+      }
     },
     "M2": {
       "title": "Encoding, legal mask and mirroring \u00b7 impl: junior \u00b7 tests: junior",
@@ -539,6 +551,8 @@
     }
   },
   "events": [
+    "2026-12-11 11:03  M1: the test has no [M1] checks yet - the test-writer goes first",
+    "2026-12-11 11:03  run started (M1 to M1)",
     "2026-12-11 11:02  M0: _dev compacted for the next milestone: REVIEW + STATUS 15 KB -> 14 KB (history in _dev/archive/)",
     "2026-12-11 11:02  M0: VERDICT APPROVED",
     "2026-12-11 11:02  M0: codex first pass recommends CHANGES",
