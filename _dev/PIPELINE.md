@@ -3,13 +3,13 @@ Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_tilt_four  
 **Status:** running  
-**Updated:** 2026-12-11 10:55
+**Updated:** 2026-12-11 10:56
 
 To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_tilt_four`.
 
 | Milestone | Phase | Attempts | Review rounds | Escalations | Last ftest |
 |---|---|---|---|---|---|
-| M0 Project skeleton, config, storage helper | review | 1 | 1 | 0 | RESULT: M0 PASSED (82 passed; node 1 passed) |
+| M0 Project skeleton, config, storage helper | fix_review | 1 | 1 | 0 | RESULT: M0 PASSED (82 passed; node 1 passed) |
 | M1 Rules · impl: junior · tests: claude | implement | 0 | 0 | 0 |  |
 | M2 Encoding, legal mask and mirroring · imp | implement | 0 | 0 | 0 |  |
 | M3 Exact solver for tiny boards · impl: jun | implement | 0 | 0 | 0 |  |
@@ -54,6 +54,7 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M30 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-11 10:55  M0: VERDICT CHANGES
 - 2026-12-11 10:55  M0: kept 1 open first-pass item(s) in REVIEW.md
 - 2026-12-11 10:54  M0: codex first pass recommends CHANGES
 - 2026-12-11 10:53  M0: review round 1 by codex or gemini then claude
