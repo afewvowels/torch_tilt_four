@@ -3,7 +3,7 @@ Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_tilt_four  
 **Status:** running  
-**Updated:** 2026-12-11 15:29
+**Updated:** 2026-12-11 15:31
 
 To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_tilt_four`.
 
@@ -15,7 +15,7 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M3 Exact solver for tiny boards · impl: jun | done | 1 | 1 | 0 | RESULT: M3 PASSED (248 passed, 3 deselected; node 1 passed) |
 | M4a Rules fixtures (games, settle, encode) · | implement | 0 | 0 | 0 |  |
 | M4b JS rules port · impl: junior · tests: ju | implement | 0 | 0 | 0 |  |
-| M5a Pons wrapper and position sampler · impl | review_test | 0 | 0 | 0 |  |
+| M5a Pons wrapper and position sampler · impl | implement | 0 | 0 | 0 |  |
 | M5b Label the 6×7 held-out set with Pons · i | implement | 0 | 0 | 0 |  |
 | M6a Python serial MCTS and the search fixtur | implement | 0 | 0 | 0 |  |
 | M6b Batched leaf evaluation with virtual los | implement | 0 | 0 | 0 |  |
@@ -54,6 +54,7 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M30 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-11 15:31  M5a: test approved - the implementer starts
 - 2026-12-11 15:29  M5a: claude reviews the new test
 - 2026-12-11 15:29  M5a: test validation passed
 - 2026-12-11 15:27  M5a: test-writer (codex) attempt 1
@@ -136,4 +137,3 @@ I'm asking for changes again. Items 1 and 2 from the last list are done. Item 3 
 - 2026-12-11 11:02  M0: _dev compacted for the next milestone: REVIEW + STATUS 15 KB -> 14 KB (history in _dev/archive/)
 - 2026-12-11 11:02  M0: VERDICT APPROVED
 - 2026-12-11 11:02  M0: codex first pass recommends CHANGES
-- 2026-12-11 11:01  M0: review round 2 by codex or gemini then claude
