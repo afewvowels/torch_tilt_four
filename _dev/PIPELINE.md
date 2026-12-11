@@ -3,7 +3,7 @@ Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_tilt_four  
 **Status:** running  
-**Updated:** 2026-12-11 15:31
+**Updated:** 2026-12-11 15:34
 
 To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_tilt_four`.
 
@@ -15,7 +15,7 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M3 Exact solver for tiny boards · impl: jun | done | 1 | 1 | 0 | RESULT: M3 PASSED (248 passed, 3 deselected; node 1 passed) |
 | M4a Rules fixtures (games, settle, encode) · | implement | 0 | 0 | 0 |  |
 | M4b JS rules port · impl: junior · tests: ju | implement | 0 | 0 | 0 |  |
-| M5a Pons wrapper and position sampler · impl | implement | 0 | 0 | 0 |  |
+| M5a Pons wrapper and position sampler · impl | implement | 1 | 0 | 0 | RESULT: M5a PASSED (279 passed, 3 deselected; node 1 passed) |
 | M5b Label the 6×7 held-out set with Pons · i | implement | 0 | 0 | 0 |  |
 | M6a Python serial MCTS and the search fixtur | implement | 0 | 0 | 0 |  |
 | M6b Batched leaf evaluation with virtual los | implement | 0 | 0 | 0 |  |
@@ -54,6 +54,8 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M30 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-11 15:34  M5a: claude exited 0; orchestrator ftest -> RESULT: M5a PASSED (279 passed, 3 deselected; node 1 passed)
+- 2026-12-11 15:31  M5a: claude attempt 1/3
 - 2026-12-11 15:31  M5a: test approved - the implementer starts
 - 2026-12-11 15:29  M5a: claude reviews the new test
 - 2026-12-11 15:29  M5a: test validation passed
@@ -135,5 +137,3 @@ I'm asking for changes again. Items 1 and 2 from the last list are done. Item 3 
 - 2026-12-11 11:03  M1: the test has no [M1] checks yet - the test-writer goes first
 - 2026-12-11 11:03  run started (M1 to M1)
 - 2026-12-11 11:02  M0: _dev compacted for the next milestone: REVIEW + STATUS 15 KB -> 14 KB (history in _dev/archive/)
-- 2026-12-11 11:02  M0: VERDICT APPROVED
-- 2026-12-11 11:02  M0: codex first pass recommends CHANGES

@@ -6,8 +6,25 @@
 | M0: skeleton, config, storage helpers, referee | Passed | 87 Python tests and 1 Node test passed in the project checkout. The direct referee invocation passed. |
 | M1: Rules | Done (attempt 1) | `tiltaz/game.py` written; grader `tests/milestones/test_M1.py` passes 82/82 unmodified; full command: 224 Python + 1 Node test passed. |
 | M3: Exact solver for tiny boards | Done (attempt 1) | `tiltaz/solver.py` written; grader `tests/milestones/test_M3.py` passes unmodified (12 fast + 3 slow); own unit tests `tests/test_solver.py`; full command: 248 Python + 1 Node test passed; `./scripts/referee.sh M3` -> RESULT: PASS. Slow-test values/timings recorded below. |
+| M5a: Pons wrapper and position sampler | Done (attempt 1), NOT RUN here | `tiltaz/c4solver.py`, `scripts/make_c4_heldout.py`, own tests `tests/test_c4solver.py`. The permission layer blocked every test run this session, so the code was checked by hand against the unmodified grader `tests/milestones/test_M5a.py`. The orchestrator's re-run is the real result. |
 
 ## Changes per milestone
+
+### M5a: Pons wrapper and position sampler (attempt 1, 2026-12-11)
+
+- New `tiltaz/c4solver.py`: `INVALID = -1000`, `PonsSolver(binary, cwd=None)`, `analyze_many(move_lists)`. Each call validates the columns (`ValueError` for anything that isn't an int in 0..6, bool excluded) and encodes them as digits `c+1`. It runs **one** `subprocess.run([binary, "-a"], input=..., text=True, capture_output=True)` with the cwd set to a fresh `tempfile.TemporaryDirectory` per call (or the given `cwd`), so no `7x6.book` is visible. Then it checks, in this order: the exit code, the number of output lines, and per line the token count (echo + 7, or 7 alone for an empty move list, since Pons then prints `" s1 ... s7"`), the echo, and the integer parse. Every failure is a `RuntimeError` naming the cause. `INVALID` becomes `None`. Private helpers: `_encode`, `_parse_line`, `_COLS`.
+- New `scripts/make_c4_heldout.py` (no `__init__.py`; `scripts` is imported as a namespace package through pytest's `pythonpath = ["."]`):
+  - `heuristic_move(state, rng)`: the lowest column where `state.play(c).outcome == mover`. Otherwise, the lowest column where `drop(board, c, -mover)` gives the opponent a four. Otherwise `rng.choice(legal)`.
+  - `candidates(seed)`: one `random.Random(seed)`. For each candidate: `target = randint(8, 30)`, then each move is `heuristic_move` if `rng.random() < 0.8`, else `rng.choice(legal)`. A game that is terminal at the end (including one that ends exactly on the target ply) is discarded. It **yields `TiltState`** objects (6×7, tilt 0).
+  - `collect(solve_fn, count, seed, batch=50)`: fills each batch with candidates whose `board.tobytes()` hasn't been seen (deduplicated before labelling). It labels the batch with one `solve_fn` call, checks each answer (7 entries, `None` exactly on full columns, else `RuntimeError`), drops positions whose legal scores are all equal, and stops at exactly `count`. It accepts either states or move lists from `candidates`. If the stream runs out first, it raises `RuntimeError`.
+  - `heldout_document(positions, commit)` puts even indexes in `select` and odd ones in `gate`. `parse_args`, and `main()` writes `json.dumps(sort_keys=True, indent=1) + "\n"` through `runio.atomic_write_bytes`.
+- New tests in `tests/test_c4solver.py`: an empty move list and a full column through a fake binary, no process for `[]`, an explicit `cwd`, bad column types, an extra score token, a heuristic win-before-block for P2, the candidate ply range, `collect` rejecting `None` on a legal column, real-stream determinism across batch sizes with unique boards and the split, and the CLI's `--commit` validation.
+- Promises due by M5a are both `(tests)` items (the test-writer's job). The grader already covers them (`test_promise_*`). I left them unticked and deferred nothing.
+- API lookups (docs.py): `subprocess.run`, `tempfile.TemporaryDirectory`, `random.Random.randint`. These are all stdlib; no torch or numpy calls are new.
+- **Test run: none.** `pytest`, `node` and even `python3 -m pytest` were all refused with "requires approval". Only `docs.py` could run. I traced each grader case by hand:
+  - The exit-1 message contains "exit code 1", the short output gives "printed 1 lines, expected 2", the wrong echo gives "echoed sequence mismatch", and six scores give "malformed, expected ... integer scores". A non-integer token gives "could not parse integer scores".
+  - In the `collect` stream, the transposition and the duplicate `tied` are dropped before labelling, so the batches are `[[first, tied], [second, third]]`.
+  - `main()` gives `select = [first, third]` and `gate = [second]`.
 
 ### M3: Exact solver for tiny boards (attempt 1, 2026-12-11)
 
@@ -37,6 +54,11 @@ M1 (attempt 1): this session COULD run code. The full command passed here: 224 P
 ## UNSURE
 - U4 (M3): `best_actions` on a finished game returns `[]` (no legal columns, so no maximum). The BRIEF does not say; the grader never calls it on a terminal state. `move_values` on a terminal state likewise returns `[None] * cols`.
 - U5 (M3): the `MAX_CELLS` guard runs before the terminal check in `solve`, so a finished board larger than 20 cells also raises `ValueError` rather than returning its terminal value. The BRIEF states the guard unconditionally ("`ValueError` if `rows * cols > MAX_CELLS`"), so this is the literal reading; flagged in case the reviewer wants terminal states exempt.
+- U7 (M5a): `candidates` yields `TiltState`s, not move lists. The BRIEF leaves the type open and the grader accepts both.
+- U8 (M5a): `analyze_many([])` returns `[]` without starting a process. "One process per call" is read as "at most one".
+- U9 (M5a): `--commit` must be 40 lowercase hex characters, because M5b's test expects `pons@<40 hex>`. A short hash is rejected by argparse.
+- U10 (M5a): `heuristic_move`'s block check uses a plain `drop` + `fours` and ignores tilts. That is exact for the 6×7 tilt-off games it is used on. The win check goes through `play`, so it is exact for any rules.
+- U11 (M5a): `collect` raises `RuntimeError` when `solve_fn` returns `None` on a legal column, or a number on a full one, instead of silently keeping the position. That matches the held-out format's "`null` exactly on full columns".
 - U6 (M3): the memo `_CACHE` persists for the life of the process (module-level, per the BRIEF). Values are cache-invariant because `state.key()` is exact, so cross-test leakage cannot change a result; the grader's cache test and my own tests each call `clear_cache()` where the observable effect matters. No per-test isolation was added because the BRIEF specifies a module-level dict, not a fixture.
 
 
