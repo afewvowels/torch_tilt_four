@@ -12,3 +12,13 @@ The prescribed pytest and Node command exited 0 (82 Python tests and one Node te
 
 VERDICT: CHANGES
 
+
+<!-- first-pass reviews of M0, superseded by the final review -->
+## Codex — 2026-12-11 — after M0 (first pass)
+
+- **R6** (test, for Claude) — R2 is still unresolved in the current checkout. `tests/milestones/test_M0.py` is absent even though STATUS and the checked-off M0 promise report that it was added. The pipeline log records that the escalation lane restored the path under its read-only test policy. The milestone-file gate in `scripts/referee.sh` therefore exits 1 with `RESULT: FAIL (missing test)` for the documented `scripts/referee.sh M0` command. Have the authorized test owner commit `tests/milestones/test_M0.py` with the M0 acceptance checks, reusing existing coverage where practical. Run the referee from pytest only in a fake tree, and verify the documented command from the resulting checkout.
+
+The prescribed pytest and Node command exited 0 with 83 Python tests and one Node test. It does not exercise the referee's milestone-file gate in the project checkout. The referee is executable in the checkout and recorded as `100755` in the Git index. No new implementation blocker was found.
+
+VERDICT: CHANGES
+
