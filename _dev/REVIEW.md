@@ -26,3 +26,17 @@ No torch or numpy APIs are new (`np.zeros`, `np.array`, `np.count_nonzero`).
 **New items:** none.
 
 VERDICT: APPROVED
+
+## Codex — 2026-12-11 — after M4b (first pass)
+
+I compared `web/tilt.js` with SPEC §2.3, §2.6 and M4b and with the Python rules reference. I found no implementation defect in the reviewed paths. The exports match §2.6 (U15). The checkout has no `_dev/DECISIONS.md`, no Python M4b grader, and no open promises due by M4b. The milestone grader is `web/test/M4b.test.js`. The rules module uses standard JavaScript and has no Factorio or Python library APIs.
+
+Each of the three changes below passed the complete Node suite when applied independently in a temporary copy. The implementation in the checkout already has the correct behavior in all three cases.
+
+- **R29 (test, for Claude)** — `web/tilt.js`, `TiltState.legalActions()`. The only direct assertion in `web/test/tilt.test.js` uses a full-board draw, so removing the terminal guard still passes. In the full-column and finished-game test in `web/test/M4b.test.js`, assert `fullColumn.legalActions()` equals `[1, 2, 3]` and `finished.legalActions()` equals `[]`. The winner fixture has empty columns, so this verifies that a terminal state suppresses actions that would otherwise be available.
+- **R30 (test, for Claude)** — `web/tilt.js`, `TiltState.copy()`. The copy checks in `web/test/tilt.test.js` use a live state, so dropping the assignment of `outcome` passes. Copy the R3 non-mover win from the existing R3/R4/R5 test and assert that the copy keeps P1 as the outcome, reports terminal, and returns `+1` from `terminalValue()`. Otherwise a copied terminal position can be treated as live.
+- **R31 (test, for Claude)** — `web/tilt.js`, `TiltState.fromBoard()`. The successful calls in both JS test files leave their input arrays untouched after construction. Storing the caller's array directly passes, despite violating the M1 copy semantics that M4b ports. Extend the valid-board case in the `fromBoard` test in `web/test/tilt.test.js` by changing a cell in the supplied array after construction and asserting that the state's board still contains its original pieces.
+
+The requested test command exited 0 on the checkout. Pytest reported 351 passed and 3 deselected. Node v22.6.0 reported three passing files in test-runner mode. Running the files individually confirmed all 20 subtests passed.
+
+VERDICT: CHANGES
