@@ -99,14 +99,26 @@
     },
     "M2": {
       "title": "Encoding, legal mask and mirroring \u00b7 impl: junior \u00b7 tests: junior",
-      "phase": "implement",
+      "phase": "write_test",
       "attempts": 0,
       "review_rounds": 0,
       "escalations": 0,
       "last_ftest": "",
-      "base_commit": "",
+      "base_commit": "fc9a92689ac945fd2a95602bbde74dac13494d1d",
       "lane_notes": [],
-      "verdict_misses": 0
+      "verdict_misses": 0,
+      "step_started": {
+        "phase": "write_test",
+        "counters": {
+          "attempts": 0,
+          "test_attempts": 0,
+          "test_esc_tries": 0,
+          "review_rounds": 0,
+          "esc_fixes": 0,
+          "escalations": 0,
+          "verdict_misses": 0
+        }
+      }
     },
     "M3": {
       "title": "Exact solver for tiny boards \u00b7 impl: junior \u00b7 tests: junior",
@@ -550,6 +562,8 @@
     }
   },
   "events": [
+    "2026-12-11 13:31  M2: the test has no [M2] checks yet - the test-writer goes first",
+    "2026-12-11 13:31  run started (M2 to M2)",
     "2026-12-11 13:30  M1: _dev compacted for the next milestone: REVIEW + STATUS 23 KB -> 9 KB (history in _dev/archive/)",
     "2026-12-11 13:30  M1: VERDICT APPROVED",
     "2026-12-11 13:29  M1: codex first pass recommends CHANGES",
