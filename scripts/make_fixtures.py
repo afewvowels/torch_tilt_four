@@ -8,19 +8,65 @@ random.Random(1234): running the script twice gives byte-identical files,
 which are committed and re-checked independently by
 tests/milestones/test_M4a.py. Boards are flat row-major lists of length
 rows*cols; M6a will add search.json here.
+
+Output paths resolve from this file's location, so the working directory
+does not matter. `tiltaz` must be importable by the running interpreter:
+the documented setup provides it (§2.1 editable install); see
+_ensure_tiltaz below for the two fallbacks that keep a plain checkout and
+the M4a grader's isolated-tree run working without sys.path hacks in the
+common case.
 """
 
 from __future__ import annotations
 
 import json
+import os
 import random
 import sys
 from pathlib import Path
 
 import numpy as np
 
-from tiltaz import runio
-from tiltaz.game import (
+
+def _ensure_tiltaz():
+    """Make ``tiltaz`` importable when this script runs directly.
+
+    The plain import works whenever the package is installed (§2.1). Two
+    fallbacks, tried only after that import fails:
+
+    * the checkout root next to this script (a plain clone, no install);
+    * the ``PYTHONUSERBASE`` user site-packages dir, when that env var is
+      set and user site is not disabled. Virtual environments turn user
+      site off entirely (site.py sets ENABLE_USER_SITE = False), so the
+      M4a grader's isolated tree -- which copies a fresh tiltaz into a
+      PYTHONUSERBASE user base -- needs the path added here explicitly.
+    """
+    try:
+        import tiltaz  # noqa: F401
+        return
+    except ImportError:
+        pass
+    candidates = []
+    checkout = Path(__file__).resolve().parents[1]
+    if (checkout / "tiltaz").is_dir():
+        candidates.append(str(checkout))
+    user_base = os.environ.get("PYTHONUSERBASE")
+    if user_base and not os.environ.get("PYTHONNOUSERSITE"):
+        user_site = (Path(user_base) / "lib"
+                     / f"python{sys.version_info[0]}.{sys.version_info[1]}"
+                     / "site-packages")
+        if user_site.is_dir():
+            candidates.append(str(user_site))
+    for path in candidates:
+        if path not in sys.path:
+            sys.path.insert(0, path)
+    import tiltaz  # noqa: F401  (ImportError propagates if still missing)
+
+
+_ensure_tiltaz()
+
+from tiltaz import runio  # noqa: E402
+from tiltaz.game import (  # noqa: E402
     TiltState,
     drop,
     mirror_action,
@@ -30,6 +76,8 @@ from tiltaz.game import (
     settle,
     tilt,
 )
+
+REPO = Path(__file__).resolve().parents[1]
 
 SEED = 1234
 GLYPHS = {".": 0, "X": 1, "O": -1}
@@ -357,7 +405,7 @@ MAKERS = (
 
 
 def main():
-    out_dir = Path("tests") / "fixtures"
+    out_dir = REPO / "tests" / "fixtures"
     out_dir.mkdir(parents=True, exist_ok=True)
     for name, make in MAKERS:
         document = make()
