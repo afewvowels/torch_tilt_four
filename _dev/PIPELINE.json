@@ -141,14 +141,26 @@
     },
     "M4a": {
       "title": "Rules fixtures (games, settle, encode) \u00b7 impl: junior \u00b7 tests: junior",
-      "phase": "implement",
+      "phase": "write_test",
       "attempts": 0,
       "review_rounds": 0,
       "escalations": 0,
       "last_ftest": "",
-      "base_commit": "",
+      "base_commit": "392799b6d74728f68738c4b9777bfb132d1af99d",
       "lane_notes": [],
-      "verdict_misses": 0
+      "verdict_misses": 0,
+      "step_started": {
+        "phase": "write_test",
+        "counters": {
+          "attempts": 0,
+          "test_attempts": 0,
+          "test_esc_tries": 0,
+          "review_rounds": 0,
+          "esc_fixes": 0,
+          "escalations": 0,
+          "verdict_misses": 0
+        }
+      }
     },
     "M4b": {
       "title": "JS rules port \u00b7 impl: junior \u00b7 tests: junior",
@@ -588,6 +600,8 @@
     }
   },
   "events": [
+    "2026-12-11 17:41  M4a: the test has no [M4a] checks yet - the test-writer goes first",
+    "2026-12-11 17:41  run started (M4a to M4a)",
     "2026-12-11 15:42  M5a: _dev compacted for the next milestone: REVIEW + STATUS 23 KB -> 16 KB (history in _dev/archive/)",
     "2026-12-11 15:42  M5a: VERDICT APPROVED",
     "2026-12-11 15:40  M5a: codex first pass recommends CHANGES",
@@ -665,9 +679,7 @@
     "2026-12-11 11:13  M1: test review: CHANGES",
     "2026-12-11 11:13  M1: claude reviews the new test (final say)",
     "2026-12-11 11:13  M1: codex first pass recommends CHANGES",
-    "2026-12-11 11:11  M1: codex reviews the new test (first pass)",
-    "2026-12-11 11:11  M1: test validation passed",
-    "2026-12-11 11:10  M1: test-writer (claude) attempt 2"
+    "2026-12-11 11:11  M1: codex reviews the new test (first pass)"
   ],
   "first_pass_turn": 1
 }
