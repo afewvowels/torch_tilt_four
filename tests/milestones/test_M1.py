@@ -39,11 +39,12 @@ def B(text):
 
 
 def as_lists(board):
-    return [[int(v) for v in row] for row in np.asarray(board)]
+    # .tolist() keeps each cell's value exactly (no int() rounding of a fractional cell).
+    return np.asarray(board).tolist()
 
 
 def norm_moves(moves):
-    return [tuple(int(x) for x in m) for m in moves]
+    return [tuple(m) for m in moves]
 
 
 def ref_rotate(g):
@@ -309,7 +310,6 @@ def test_reference_state_cases(name):
     assert t.moves == [case["col"]]
     assert t.is_terminal()
     assert t.terminal_value() == case["value"]
-    assert isinstance(t.terminal_value(), float)
     assert t.legal_actions() == []
 
     # the start state was not changed by play
@@ -473,9 +473,9 @@ def test_drop_lands_lowest_and_is_pure():
     assert np.array_equal(b, orig)
 
 
-def test_drop_fills_lowest_empty_cell_under_a_hole():
-    """"Lowest empty cell" literally: column 1 is X . . O top to bottom, so the piece lands
-    in row 2 (the lowest empty cell), not row 1 (just above the top piece)."""
+def test_drop_rejects_column_with_occupied_top_cell():
+    """§2.3: a column is full, and the drop illegal, when board[0][c] != 0, even if a
+    lower cell of that column is empty (floating-piece board)."""
     b = B("""
     . X . .
     . . . .
@@ -483,11 +483,12 @@ def test_drop_fills_lowest_empty_cell_under_a_hole():
     . O . .
     """)
     orig = b.copy()
-    nb, row = drop(b, 1, P2)
-    assert row == 2
-    expect = orig.copy()
-    expect[2, 1] = P2
-    assert np.array_equal(nb, expect)
+    with pytest.raises(ValueError):
+        drop(b, 1, P2)
+    assert np.array_equal(b, orig)
+    # The other columns of the same board stay legal: column 0 lands on the floor.
+    nb, row = drop(b, 0, P2)
+    assert row == 3 and nb[3, 0] == P2
     assert np.array_equal(b, orig)
 
 

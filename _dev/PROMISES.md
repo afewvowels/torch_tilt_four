@@ -13,3 +13,5 @@ Rules:
 - [ ] M11: Verify the documented dependency install and editable import from outside the checkout with an index that provides torch (from M0)
 
 - [ ] M0 (tests): actually commit `tests/milestones/test_M0.py` (the earlier M0 (tests) line was ticked but the file is not in git or the checkout); BRIEF M0 acceptance checks, referee only in a fake tree, executable-bit check; then confirm `scripts/referee.sh M0` prints `RESULT: PASS` (from R6 / M0)
+- [ ] M2 (tests): **M0 (tests):** create and `git add` `tests/milestones/test_M0.py` with BRIEF M0's acceptance checks. The referee should run only on a copied fake tree, and the test should assert that `scripts/referee.sh` is executable. Then confirm `scripts/referee.sh M0` prints `RESULT: PASS`, tick `_dev/PROMISES.md:15`, and un-tick or correct the false tick on line 10. (from the M1 test review)
+- [ ] M2 (tests): **(nit)** `as_lists` uses `int()` (carried over from last review). (from the M1 test review)

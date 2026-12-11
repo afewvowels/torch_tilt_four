@@ -40,3 +40,7 @@ I couldn't run the test command myself: the permission layer in this session aga
 **New items:** none.
 
 VERDICT: APPROVED
+
+## Test ideas for later — M1 (from the test review, not blocking; for the test owner)
+- **M0 (tests):** create and `git add` `tests/milestones/test_M0.py` with BRIEF M0's acceptance checks. The referee should run only on a copied fake tree, and the test should assert that `scripts/referee.sh` is executable. Then confirm `scripts/referee.sh M0` prints `RESULT: PASS`, tick `_dev/PROMISES.md:15`, and un-tick or correct the false tick on line 10.
+- **(nit)** `as_lists` uses `int()` (carried over from last review).
