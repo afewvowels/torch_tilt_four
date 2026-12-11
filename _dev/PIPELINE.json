@@ -110,7 +110,7 @@
     },
     "M3": {
       "title": "Exact solver for tiny boards \u00b7 impl: junior \u00b7 tests: junior",
-      "phase": "write_test",
+      "phase": "review_test",
       "attempts": 0,
       "review_rounds": 0,
       "escalations": 0,
@@ -119,10 +119,10 @@
       "lane_notes": [],
       "verdict_misses": 0,
       "step_started": {
-        "phase": "write_test",
+        "phase": "review_test",
         "counters": {
           "attempts": 0,
-          "test_attempts": 1,
+          "test_attempts": 2,
           "test_esc_tries": 0,
           "review_rounds": 0,
           "esc_fixes": 0,
@@ -130,10 +130,10 @@
           "verdict_misses": 0
         }
       },
-      "test_attempts": 1,
+      "test_attempts": 2,
       "test_author": "junior",
       "agent_errors": 0,
-      "test_feedback": "The test reviewer asked for changes (this list is final):\neeps_results_the_same` (`test_M3.py:186`) passes if `clear_cache()` does nothing, and also passes with no memo at all. The only other guard is the timing test, which is marked slow and is deselected by default. Count `TiltState.legal_actions` calls rather than `play` calls. SPEC says outright that the solver does \"negamax over `legal_actions()`\", while it never names `play` as the way children are built.\n   - Wrap `TiltState.legal_actions` with `monkeypatch.setattr` and a counter.\n   - Use a non-terminal fixture with real search under it, for example a 9-piece seeded (4,4,0) position or `BLOCKING_START`.\n   - Call `clear_cache()` and solve the fixture: this is the cold count `n0`, and it should be greater than 0.\n   - Solve the same state again, then a fresh equivalent state rebuilt with `from_board`: each count should be less than `n0` (a cache hit).\n   - Call `clear_cache()` and solve again: the count should equal `n0`, and the value should match the first result.\n   - Don't use timing, and don't name the private dict.\n\n2. **`best_actions` and terminal `solve`: KEEP (must fix).**\n   - **`best_actions`:** It is only ever checked against `[0]`, so `return [0]` passes. In `test_solve_and_move_values_match_plain_minimax`, also assert `slv.best_actions(state) == sorted(c for c, v in column_values.items() if v == expected_solve)`. The 300 random positions will naturally include tied best moves. Optionally, also assert that at least one position had two or more best columns.\n   - **Terminal `solve`:** SPEC fixes \"a terminal state returns `int(terminal_value())`\", but the generator throws away terminal states, so this is never tested. Add one test:\n     - `solve(R2 start.play(0)) == -1`\n     - `solve(R3 start.play(4)) == 1` (the R3 state is already built in the promise test)\n     - `solve(R6 start.play(3)) == 0`\n     - each result is an `int` (`type(v) is int`)\n\n3. **Timing and reporting: DROP to optional.** The slow tests are already separated, as SPEC asks. Writing to STATUS.md is the implementer's job, not something the test must do. A nit: the timing test and the two empty-board tests could `print()` the elapsed time and the values (they show up with `-s`), which makes them easy to copy into STATUS.md. That's not required.\n\n**My own checks**\n\n- **Coverage:** every M3 acceptance check has a test, once the two fixes above are in. The test's own minimax uses `TiltState.play` and has no memo, as SPEC requires.\n- **Fairness:** the test uses only names SPEC fixes (`solve`, `move_values`, `best_actions`, `clear_cache`, `MAX_CELLS`). The 60 s budget comes straight from SPEC.\n- **Safety:** it writes no files and doesn't depend on files other tests leave behind.\n- **Speed:** a few seconds for the default run, by Codex's measurement (I didn't run it). The slow tests are deselected.\n- **(nit)** The 4\u00d75 timing test only checks that `value` is in {-1, 0, 1}. It could compare against `memo_minimax` if that stays cheap enough.\n\n**Later:** none.\n\nVERDICT: CHANGES\n\n",
+      "test_feedback": "Validation passed (the run as a whole fails before the milestone is built, as it should).\n`tests/milestones/test_M3.py` before M3 is built: exit 1\n        \"\"\"The M3 solver module. Fails until tiltaz/solver.py is built.\"\"\"\n>       from tiltaz import solver\nE       ImportError: cannot import name 'solver' from 'tiltaz' (/home/keith/ai-projects/projects/torch_tilt_four/tiltaz/__init__.py)\ntests/milestones/test_M3.py:87: ImportError\n=========================== short test summary info ============================\nERROR tests/milestones/test_M3.py::test_r6_start_move_values - ImportError: c...\nERROR tests/milestones/test_M3.py::test_r2_start_column_zero_has_value_one_and_is_best\nERROR tests/milestones/test_M3.py::test_blocking_position_every_non_blocking_column_loses\nERROR tests/milestones/test_M3.py::test_solve_and_move_values_match_plain_minimax[rules0]\nERROR tests/milestones/test_M3.py::test_solve_and_move_values_match_plain_minimax[rules1]\nERROR tests/milestones/test_M3.py::test_solve_and_move_values_match_plain_minimax[rules2]\nERROR tests/milestones/test_M3.py::test_terminal_state_solve_returns_int_terminal_value\nERROR tests/milestones/test_M3.py::test_5x5_raises_value_error - ImportError:...\nERROR tests/milestones/test_M3.py::test_clear_cache_empties_the_cache_and_keeps_results\n3 passed, 3 deselected, 9 errors in 0.15s",
       "test_asked": "eeps_results_the_same` (`test_M3.py:186`) passes if `clear_cache()` does nothing, and also passes with no memo at all. The only other guard is the timing test, which is marked slow and is deselected by default. Count `TiltState.legal_actions` calls rather than `play` calls. SPEC says outright that the solver does \"negamax over `legal_actions()`\", while it never names `play` as the way children are built.\n   - Wrap `TiltState.legal_actions` with `monkeypatch.setattr` and a counter.\n   - Use a non-terminal fixture with real search under it, for example a 9-piece seeded (4,4,0) position or `BLOCKING_START`.\n   - Call `clear_cache()` and solve the fixture: this is the cold count `n0`, and it should be greater than 0.\n   - Solve the same state again, then a fresh equivalent state rebuilt with `from_board`: each count should be less than `n0` (a cache hit).\n   - Call `clear_cache()` and solve again: the count should equal `n0`, and the value should match the first result.\n   - Don't use timing, and don't name the private dict.\n\n2. **`best_actions` and terminal `solve`: KEEP (must fix).**\n   - **`best_actions`:** It is only ever checked against `[0]`, so `return [0]` passes. In `test_solve_and_move_values_match_plain_minimax`, also assert `slv.best_actions(state) == sorted(c for c, v in column_values.items() if v == expected_solve)`. The 300 random positions will naturally include tied best moves. Optionally, also assert that at least one position had two or more best columns.\n   - **Terminal `solve`:** SPEC fixes \"a terminal state returns `int(terminal_value())`\", but the generator throws away terminal states, so this is never tested. Add one test:\n     - `solve(R2 start.play(0)) == -1`\n     - `solve(R3 start.play(4)) == 1` (the R3 state is already built in the promise test)\n     - `solve(R6 start.play(3)) == 0`\n     - each result is an `int` (`type(v) is int`)\n\n3. **Timing and reporting: DROP to optional.** The slow tests are already separated, as SPEC asks. Writing to STATUS.md is the implementer's job, not something the test must do. A nit: the timing test and the two empty-board tests could `print()` the elapsed time and the values (they show up with `-s`), which makes them easy to copy into STATUS.md. That's not required.\n\n**My own checks**\n\n- **Coverage:** every M3 acceptance check has a test, once the two fixes above are in. The test's own minimax uses `TiltState.play` and has no memo, as SPEC requires.\n- **Fairness:** the test uses only names SPEC fixes (`solve`, `move_values`, `best_actions`, `clear_cache`, `MAX_CELLS`). The 60 s budget comes straight from SPEC.\n- **Safety:** it writes no files and doesn't depend on files other tests leave behind.\n- **Speed:** a few seconds for the default run, by Codex's measurement (I didn't run it). The slow tests are deselected.\n- **(nit)** The 4\u00d75 timing test only checks that `value` is in {-1, 0, 1}. It could compare against `memo_minimax` if that stays cheap enough.\n\n**Later:\n\nVERDICT: CHANGES"
     },
     "M4a": {
@@ -567,6 +567,8 @@
     }
   },
   "events": [
+    "2026-12-11 14:54  M3: test validation passed",
+    "2026-12-11 14:33  M3: test-writer (junior) attempt 2",
     "2026-12-11 14:33  M3: test review: CHANGES",
     "2026-12-11 14:33  M3: claude reviews the new test (final say)",
     "2026-12-11 14:33  M3: codex first pass recommends CHANGES",
