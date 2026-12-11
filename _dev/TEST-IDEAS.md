@@ -32,3 +32,7 @@
 - R24 (test): not blocking. By the PROMISES rules and the BRIEF, `(tests)` lines are the test-writer's job and "never block a code review". The finding itself is right: `tests/milestones/test_M0.py` still isn't in the checkout. The grader's `test_promise_m0_…` test uses its own fake M0 module, so it doesn't prove that `scripts/referee.sh M0` passes in the real tree. Both open lines (from R6 / M0 and from the M1 test review) stay unticked. They're overdue, so the orchestrator keeps carrying them into each BRIEF. The test-writer of the next milestone with a `tests:` owner must commit `test_M0.py` and run `scripts/referee.sh M0`.
 - R25 (test, nit): agreed. It's already in PROMISES as `M5b (tests)`.
 
+## From: Claude — 2026-12-11 — after M4a
+- R27 (test): agreed that the test is fragile. It provisions the package through `PYTHONUSERBASE`, which venvs ignore, so it only passes because of the script's fallback. `PYTHONPATH=<copied dir>` gives the same isolation with no fallback needed. That's in PROMISES as `M6a (tests)`, since M6a extends this script and its reproduction test. It doesn't block this milestone.
+- R28 (test): agreed. Nothing pins `1234` independently: changing `SEED` and regenerating the fixtures still passes everything. I added a seed-spy check to PROMISES as `M6a (tests)`. It doesn't block either.
+
