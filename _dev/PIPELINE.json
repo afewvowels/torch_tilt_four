@@ -163,7 +163,7 @@
     },
     "M5a": {
       "title": "Pons wrapper and position sampler \u00b7 impl: claude \u00b7 tests: junior",
-      "phase": "implement",
+      "phase": "review",
       "attempts": 1,
       "review_rounds": 0,
       "escalations": 0,
@@ -172,9 +172,9 @@
       "lane_notes": [],
       "verdict_misses": 0,
       "step_started": {
-        "phase": "implement",
+        "phase": "review",
         "counters": {
-          "attempts": 0,
+          "attempts": 1,
           "test_attempts": 1,
           "test_esc_tries": 0,
           "review_rounds": 0,
