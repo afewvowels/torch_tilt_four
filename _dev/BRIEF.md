@@ -295,5 +295,3 @@ Checks earlier test reviews asked for. They're the TEST-WRITER's job: add them t
 
 - [ ] M0 (tests): actually commit `tests/milestones/test_M0.py` (the earlier M0 (tests) line was ticked but the file is not in git or the checkout); BRIEF M0 acceptance checks, referee only in a fake tree, executable-bit check; then confirm `scripts/referee.sh M0` prints `RESULT: PASS` (from R6 / M0)
 - [ ] M2 (tests): **M0 (tests):** create and `git add` `tests/milestones/test_M0.py` with BRIEF M0's acceptance checks. The referee should run only on a copied fake tree, and the test should assert that `scripts/referee.sh` is executable. Then confirm `scripts/referee.sh M0` prints `RESULT: PASS`, tick `_dev/PROMISES.md:15`, and un-tick or correct the false tick on line 10. (from the M1 test review)
-- [ ] M4a (tests): ** nothing new. (from the M3 test review)
-- [ ] M4a (tests): a fast rectangular solver check in `tests/test_solver.py`: `TiltState.from_moves(4, 5, 0, [1, 2, 0, 3, 3, 1, 0, 0, 0, 4, 3, 1, 2, 3, 2, 1, 2, 4, 4])` gives `move_values == [None, None, None, None, 0]` and `best_actions == [4]`, so a `move_values` truncated to `rows` is caught (from R13 / M3)

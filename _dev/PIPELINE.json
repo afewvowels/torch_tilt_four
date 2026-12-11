@@ -586,6 +586,7 @@
     }
   },
   "events": [
+    "2026-12-11 15:29  M5a: claude reviews the new test",
     "2026-12-11 15:29  M5a: test validation passed",
     "2026-12-11 15:27  M5a: test-writer (codex) attempt 1",
     "2026-12-11 15:27  M5a: the test has no [M5a] checks yet - the test-writer goes first",
@@ -664,8 +665,7 @@
     "2026-12-11 11:02  M0: _dev compacted for the next milestone: REVIEW + STATUS 15 KB -> 14 KB (history in _dev/archive/)",
     "2026-12-11 11:02  M0: VERDICT APPROVED",
     "2026-12-11 11:02  M0: codex first pass recommends CHANGES",
-    "2026-12-11 11:01  M0: review round 2 by codex or gemini then claude",
-    "2026-12-11 11:01  M0: codex exited 0; orchestrator ftest -> RESULT: M0 PASSED (83 passed; node 1 passed)"
+    "2026-12-11 11:01  M0: review round 2 by codex or gemini then claude"
   ],
   "first_pass_turn": 1
 }
