@@ -51,7 +51,7 @@
   "milestones": {
     "M0": {
       "title": "Project skeleton, config, storage helpers, referee \u00b7 impl: claude \u00b7 tests: junior",
-      "phase": "fix_review",
+      "phase": "escalate",
       "attempts": 3,
       "review_rounds": 1,
       "escalations": 0,
@@ -60,7 +60,7 @@
       "lane_notes": [],
       "verdict_misses": 0,
       "step_started": {
-        "phase": "fix_review",
+        "phase": "escalate",
         "counters": {
           "attempts": 3,
           "test_attempts": 0,
@@ -537,6 +537,7 @@
     }
   },
   "events": [
+    "2026-12-11 10:58  M0: junior used 3 attempts without a pass - escalating",
     "2026-12-11 10:58  M0: claude exited 0; orchestrator ftest -> RESULT: M0 FAILED (1 failed, 82 passed)",
     "2026-12-11 10:57  M0: claude attempt 3/3 (fixing review items)",
     "2026-12-11 10:57  M0: claude exited 0; orchestrator ftest -> RESULT: M0 FAILED (1 failed, 82 passed)",

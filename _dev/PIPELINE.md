@@ -9,7 +9,7 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 
 | Milestone | Phase | Attempts | Review rounds | Escalations | Last ftest |
 |---|---|---|---|---|---|
-| M0 Project skeleton, config, storage helper | fix_review | 3 | 1 | 0 | RESULT: M0 FAILED (1 failed, 82 passed) |
+| M0 Project skeleton, config, storage helper | escalate | 3 | 1 | 0 | RESULT: M0 FAILED (1 failed, 82 passed) |
 | M1 Rules · impl: junior · tests: claude | implement | 0 | 0 | 0 |  |
 | M2 Encoding, legal mask and mirroring · imp | implement | 0 | 0 | 0 |  |
 | M3 Exact solver for tiny boards · impl: jun | implement | 0 | 0 | 0 |  |
@@ -54,6 +54,7 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M30 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-11 10:58  M0: junior used 3 attempts without a pass - escalating
 - 2026-12-11 10:58  M0: claude exited 0; orchestrator ftest -> RESULT: M0 FAILED (1 failed, 82 passed)
 - 2026-12-11 10:57  M0: claude attempt 3/3 (fixing review items)
 - 2026-12-11 10:57  M0: claude exited 0; orchestrator ftest -> RESULT: M0 FAILED (1 failed, 82 passed)
