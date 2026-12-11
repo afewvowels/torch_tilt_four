@@ -51,7 +51,7 @@
   "milestones": {
     "M0": {
       "title": "Project skeleton, config, storage helpers, referee \u00b7 impl: claude \u00b7 tests: junior",
-      "phase": "escalate_fix",
+      "phase": "review",
       "attempts": 3,
       "review_rounds": 1,
       "escalations": 1,
@@ -60,13 +60,13 @@
       "lane_notes": [],
       "verdict_misses": 0,
       "step_started": {
-        "phase": "escalate_fix",
+        "phase": "review",
         "counters": {
           "attempts": 3,
           "test_attempts": 0,
           "test_esc_tries": 0,
           "review_rounds": 1,
-          "esc_fixes": 0,
+          "esc_fixes": 1,
           "escalations": 1,
           "verdict_misses": 0
         }
