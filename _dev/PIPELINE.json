@@ -1,8 +1,8 @@
 {
   "mod": "torch_tilt_four",
   "started": "2026-12-11 10:48",
-  "status": "running",
-  "note": "",
+  "status": "paused",
+  "note": "M2: the test-writer and codex couldn't produce a valid test. Last problems: The test reviewer asked for changes (this list is final):\n$ claude -p --max-turns 60 --allowedTools Read,Grep,Glob,Edit(_dev/REVIEW.md),Edit(//home/keith/ai-pro...\n\nThe test itself is fine, but item 3 is still not done, so this goes back to the test-writer.\n\n1. **Item 1, the `augment_mirror` snapsho. Needs you; resume with --retry.",
   "order": [
     "M0",
     "M1",
@@ -83,18 +83,6 @@
       "test_asked": "",
       "owner": "",
       "esc_fixes": 0,
-      "step_started": {
-        "phase": "review",
-        "counters": {
-          "attempts": 1,
-          "test_attempts": 3,
-          "test_esc_tries": 2,
-          "review_rounds": 0,
-          "esc_fixes": 0,
-          "escalations": 0,
-          "verdict_misses": 0
-        }
-      },
       "test_ready": true
     },
     "M2": {
@@ -107,25 +95,13 @@
       "base_commit": "fc9a92689ac945fd2a95602bbde74dac13494d1d",
       "lane_notes": [],
       "verdict_misses": 0,
-      "step_started": {
-        "phase": "write_test",
-        "counters": {
-          "attempts": 0,
-          "test_attempts": 4,
-          "test_esc_tries": 2,
-          "review_rounds": 0,
-          "esc_fixes": 0,
-          "escalations": 0,
-          "verdict_misses": 0
-        }
-      },
-      "test_attempts": 4,
+      "test_attempts": 5,
       "test_author": "codex",
       "agent_errors": 0,
       "test_feedback": "The test reviewer asked for changes (this list is final):\n$ claude -p --max-turns 60 --allowedTools Read,Grep,Glob,Edit(_dev/REVIEW.md),Edit(//home/keith/ai-pro...\n\nThe test itself is fine, but item 3 is still not done, so this goes back to the test-writer.\n\n1. **Item 1, the `augment_mirror` snapshot: done.** The three snapshots are taken at `test_M2.py:437`, the line just before the first `augment_mirror` call. The test then changes both ends of all three returned arrays and compares each input in full against its snapshot (`:450-458`).\n\n2. **Item 2, the legal-mask positions: done.** The test now has a hand-built board with one full column at index 2 and another with full columns at 0 and 2 (`:343-374`). Both boards are written out by hand, as are both expected masks. The comment at `:340` now correctly says column 1 is empty and open.\n\n3. **Item 3, `test_M0.py` missing from disk: NOT done. This blocks approval.**\n   - `git status --short` still shows `AD tests/milestones/test_M0.py`.\n   - `ls tests/milestones/` lists only `test_M1.py` and `test_M2.py`. The file exists only in the staged copy (282 lines), so `scripts/referee.sh M0` cannot pass.\n   - `_dev/PROMISES.md` lines 15 and 16 are still ticked, so both ticks are false.\n   - **Fix:**\n     - Run `git checkout -- tests/milestones/test_M0.py`.\n     - Run `scripts/referee.sh M0` and confirm the last line is `RESULT: PASS`. If it isn't, fix `test_M0.py` until it is.\n     - Keep lines 15 and 16 ticked only after that run passes.\n\n4. **A change since the last review: `ref_rot_ccw` (`:88-90`) now uses `np.rot90(g, k=1).tolist()`. It's correct.** `rot90` with `k=1` turns the board counter-clockwise, which gives the same result as the old formula `new[r][c] = g[c][n-1-r]` on square boards. It also handles non-square boards. Nothing else in the test is plainly wrong:\n   - The expected values are written out by hand.\n   - The only check that compares the code with itself is `encode()` against `encode_arrays()`, which the spec asks for.\n   - It uses only the names fixed in \u00a72.2 and \u00a72.3 and keeps its fixtures in memory.\n   - The validation run fails with the expected import error because M2 isn't built yet.\n\nLater:\n- (none)\n\nVERDICT: CHANGES\n\n",
       "test_asked": "$ claude -p --max-turns 60 --allowedTools Read,Grep,Glob,Edit(_dev/REVIEW.md),Edit(//home/keith/ai-pro...\n\nThe test itself is fine, but item 3 is still not done, so this goes back to the test-writer.\n\n1. **Item 1, the `augment_mirror` snapshot: done.** The three snapshots are taken at `test_M2.py:437`, the line just before the first `augment_mirror` call. The test then changes both ends of all three returned arrays and compares each input in full against its snapshot (`:450-458`).\n\n2. **Item 2, the legal-mask positions: done.** The test now has a hand-built board with one full column at index 2 and another with full columns at 0 and 2 (`:343-374`). Both boards are written out by hand, as are both expected masks. The comment at `:340` now correctly says column 1 is empty and open.\n\n3. **Item 3, `test_M0.py` missing from disk: NOT done. This blocks approval.**\n   - `git status --short` still shows `AD tests/milestones/test_M0.py`.\n   - `ls tests/milestones/` lists only `test_M1.py` and `test_M2.py`. The file exists only in the staged copy (282 lines), so `scripts/referee.sh M0` cannot pass.\n   - `_dev/PROMISES.md` lines 15 and 16 are still ticked, so both ticks are false.\n   - **Fix:**\n     - Run `git checkout -- tests/milestones/test_M0.py`.\n     - Run `scripts/referee.sh M0` and confirm the last line is `RESULT: PASS`. If it isn't, fix `test_M0.py` until it is.\n     - Keep lines 15 and 16 ticked only after that run passes.\n\n4. **A change since the last review: `ref_rot_ccw` (`:88-90`) now uses `np.rot90(g, k=1).tolist()`. It's correct.** `rot90` with `k=1` turns the board counter-clockwise, which gives the same result as the old formula `new[r][c] = g[c][n-1-r]` on square boards. It also handles non-square boards. Nothing else in the test is plainly wrong:\n   - The expected values are written out by hand.\n   - The only check that compares the code with itself is `encode()` against `encode_arrays()`, which the spec asks for.\n   - It uses only the names fixed in \u00a72.2 and \u00a72.3 and keeps its fixtures in memory.\n   - The validation run fails with the expected import error because M2 isn't built yet.\n\nLater:\n\n\nVERDICT: CHANGES",
       "test_escalated": true,
-      "test_esc_tries": 2
+      "test_esc_tries": 3
     },
     "M3": {
       "title": "Exact solver for tiny boards \u00b7 impl: junior \u00b7 tests: junior",
@@ -569,6 +545,7 @@
     }
   },
   "events": [
+    "2026-12-11 14:05  PAUSED: M2: the test-writer and codex couldn't produce a valid test. Last problems: The test reviewer asked for changes (this list is final):\n$ claude -p --max-turns 60 --allowedTools Read,Grep,Glob,Edit(_dev/REVIEW.md),Edit(//home/keith/ai-pro...\n\nThe test itself is fine, but item 3 is still not done, so this goes back to the test-writer.\n\n1. **Item 1, the `augment_mirror` snapsho. Needs you; resume with --retry.",
     "2026-12-11 14:05  M2: test review: CHANGES",
     "2026-12-11 14:05  M2: claude reviews the new test",
     "2026-12-11 14:05  M2: test validation passed",
@@ -647,8 +624,7 @@
     "2026-12-11 11:01  M0: review round 2 by codex or gemini then claude",
     "2026-12-11 11:01  M0: codex exited 0; orchestrator ftest -> RESULT: M0 PASSED (83 passed; node 1 passed)",
     "2026-12-11 11:01  M0: LANE: escalation changed `/home/keith/ai-projects/projects/torch_tilt_four/tests/milestones/test_M0.py` - restored it (tests and WORKFLOW are read only)",
-    "2026-12-11 10:59  M0: codex fixes review items (fix 1)",
-    "2026-12-11 10:59  M0: codex's work fails ftest - it gets another try"
+    "2026-12-11 10:59  M0: codex fixes review items (fix 1)"
   ],
   "first_pass_turn": 1
 }
