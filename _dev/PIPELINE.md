@@ -11,7 +11,7 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 |---|---|---|---|---|---|
 | M0 Project skeleton, config, storage helper | done | 3 | 2 | 1 | RESULT: M0 PASSED (83 passed; node 1 passed) |
 | M1 Rules · impl: junior · tests: claude | done | 1 | 1 | 0 | RESULT: M1 PASSED (224 passed; node 1 passed) |
-| M2 Encoding, legal mask and mirroring · imp | implement | 1 | 0 | 0 | RESULT: M2 PASSED (269 passed; node 1 passed) |
+| M2 Encoding, legal mask and mirroring · imp | review | 1 | 0 | 0 | RESULT: M2 PASSED (269 passed; node 1 passed) |
 | M3 Exact solver for tiny boards · impl: jun | implement | 0 | 0 | 0 |  |
 | M4a Rules fixtures (games, settle, encode) · | implement | 0 | 0 | 0 |  |
 | M4b JS rules port · impl: junior · tests: ju | implement | 0 | 0 | 0 |  |
