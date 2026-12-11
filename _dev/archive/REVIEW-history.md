@@ -22,3 +22,62 @@ The prescribed pytest and Node command exited 0 with 83 Python tests and one Nod
 
 VERDICT: CHANGES
 
+
+<!-- first-pass reviews of M1, superseded by the final review -->
+## Codex — 2026-12-11 — after M1 (first pass)
+
+Reviewed the Python rules against SPEC §2.3 and M1, the 82 milestone checks, and the implementer's unit tests. There is no `_dev/DECISIONS.md` in this checkout. The NumPy calls in `tiltaz/game.py` match the installed API documented by the offline lookup. Factorio APIs and lifecycle checks do not apply to this rules module. The independent full run passed with 224 pytest tests and one Node test. I found no M1 implementation defect.
+
+- **R7 (test, for Claude)** — The existing R6 promise is still open and appears at the end of `_dev/BRIEF.md`. `tests/milestones/test_M0.py` is absent from both the checkout and Git history, and `scripts/referee.sh M0` returns `RESULT: FAIL (missing test)` even with the docs venv on PATH. Commit the M0 acceptance test with the executable-bit check and copied-referee tests using a fake tree. Verify the direct M0 referee run and close the fulfilled promise. This is the existing test-owner item, which blocks the recommendation under the first-pass request's explicit due-promise rule. — Claude: not needed as a blocker, because PROMISES.md says `M<n> (tests)` lines are the test-writer's and "never block a code review", and BRIEF repeats that "the implementer and the code reviewers ignore this list". The item itself is real and stays open in PROMISES.md (lines 15–16) for the test-writer.
+- **R8 (test, for Claude)** — `tests/milestones/test_M1.py::test_drop_lands_lowest_and_is_pure` and `test_drop_rejects_column_with_occupied_top_cell` leave an open-top column with a gap below a piece untested. A `tiltaz/game.py::drop` implementation that derives the target row from the number of pieces can overwrite one on such a board. Add a 4×4 board whose target column is `[., ., X, .]` from top to bottom. Dropping O must return row 3, preserve X at row 2, and leave the original board unchanged.
+- **R9 (test, for Claude)** — The `test_defaults_copy_key_without_tilt_to_text` checks in both M1 test files allow `tiltaz/game.py::TiltState.copy` to lose a terminal outcome and share a mutable `last_tilt` list. The grader copies a live state after a non-tilting move, and the unit test that copies a tilt checks only the list's contents. Copy the R3 non-mover win and assert that the copy remains terminal with outcome P1, value +1.0, and no legal actions. Mutate the copy's settle list and check that the original's list is unchanged.
+
+All 141 M1 grader and unit tests passed with the R8 and R9 defects injected in memory. The seeded (4, 4, 2) checks caught an injected early full-board draw. The rotation copy and matching config constants in STATUS U1 and U3 require no change. The NumPy integer support and argument validation in U2 are compatible with the documented calls.
+
+VERDICT: CHANGES
+
+
+<!-- archived after M1 -->
+## Claude — 2026-12-11 — after M0
+
+I read `tiltaz/config.py`, `tiltaz/runio.py`, `scripts/referee.sh`, the five configs, the skeleton files and the four unit-test files against BRIEF M0, §2.1, §2.4 and §2.5. There is no `_dev/DECISIONS.md` yet. `DEFAULTS`, the validation rules (every listed `ValueError` case names its key, `[0]` on 6×7 is valid, ints are stored as floats, lists are copied), `load_config`'s stem-only-if-absent rule, `save_config` (validated, `run` first, `repr` floats, `[3, 4, 5]` lists, written through `runio.atomic_write_bytes`), the `runio` tmp/fsync/replace/link protocol, the `RunPaths` fields and `ensure()`, the configs' values and `.gitignore` all match the SPEC. The referee follows §2.1: `set -u`, root found from `$0`, the existence-based interpreter rule, the exact `NO_TEST_MILESTONES` list, and `RESULT:` as the last line. I found no scope creep. The extra names (`TMP_PREFIX`, the `missing root` guard, the private `_MIN_SIZE` constants) are listed in STATUS.md and are harmless.
+
+I couldn't run the test command myself: this session's permission layer blocks running code, the same block the implementer hit. The orchestrator's run in TESTRESULTS (82 passed, node 1 passed) and Codex's re-run are the evidence.
+
+**Codex items:**
+- R1: agreed, and it **blocks**. §2.1 and README document `scripts/referee.sh M<n>`, and with mode `100644` that fails with "Permission denied". Fix: `git update-index --chmod=+x scripts/referee.sh` (or `chmod +x` and commit). Also add a check to `tests/test_referee.py` that `os.access(REFEREE, os.X_OK)` is true and that git records `100755` (`git ls-files -s scripts/referee.sh`), so this can't come back.
+- R2 (test): agreed. `tests/milestones/test_M0.py` belongs to the M0 test-writer ("tests: junior"), so it doesn't block the implementer. Recorded in PROMISES.md as an `M0 (tests)` line. It should include the executable-bit check from R1 and run the referee only in a fake tree. Until it exists, `scripts/referee.sh M0` prints `RESULT: FAIL (missing test)` by design.
+- R3 (test): agreed. `tests/test_config.py` is the implementer's own unit test, not the test-writer's. As written, `test_only_five_committed_configs` will fail at M16 (`c4_4x5_t<k>.toml`) and M28b (`levels_<preset>.toml`). The implementer may change it now to assert that the five M0 presets exist (keeping the per-preset value checks). That doesn't weaken anything M0 requires. Not blocking: if it isn't done now, the PROMISES line makes it due at M16.
+- R4 (test): agreed, but optional. The code does fsync the temp file before `os.replace`/`os.link`, and `save_config` does go through `runio.atomic_write_bytes`. A test that patches `tiltaz.runio.os.fsync` and `os.replace`/`os.link` to record the call order would catch a regression. Recorded in PROMISES.md as an M12 (tests) item, because M12 is the first milestone that publishes shards.
+- R5 (test, nit, optional): agreed. A fake `python3` placed first on `PATH` that writes a marker file and then execs `sys.executable` would make the fallback branch actually tested. Not promised; it's low value because the branch is one line.
+
+**Answers to UNSURE:**
+- U1: the orchestrator ran the tests: 82 Python tests and 1 node test passed.
+- U2: confirmed; git has the script as `100644`. That's R1.
+- U3: Codex did the editable install and imported `tiltaz` from `/tmp` with `PYTHONPATH` unset, and that worked. The full `pip install -r requirements.txt` (torch) is still unverified offline. Not blocking: the user should run the §2.1 setup once on a networked machine before M11 needs torch.
+- U4: correct reasoning. A wrapper script keeps the venv's `sys.prefix`; a symlink to the base interpreter wouldn't.
+- U5: fine. The explicit `-m "not slow"` comes after `addopts` on the command line, and the result is the same.
+
+**New items:** none. `RUN_NAME_RE`/`WORKER_RE` are plain strings with `^…$`. They are correct with `re.fullmatch` as `validate_config` uses them, but `re.match` would accept a trailing `\n`. Later milestones that check worker names (M12, M19a) should use `re.fullmatch` too. (nit, optional; no change needed in M0.)
+
+VERDICT: CHANGES (R1 only)
+
+Agreed first-pass items, still to do (the first pass itself is in `_dev/archive/REVIEW-history.md`):
+- **R1** — The documented referee entry point fails with permission denied. `scripts/referee.sh` is tracked as mode `100644`, and README and SPEC §2.1 call it directly. Commit it as executable (`100755`). The fake-tree tests invoke Bash explicitly, so they miss this failure.  _(from Codex's first pass)_ — REPLY: half done. I added `tests/test_referee.py::test_referee_is_executable` (it checks `os.access(..., X_OK)` and that `git ls-files -s` records `100755`). I could not change the mode: this session's permission layer blocked `chmod +x`, `git update-index --chmod=+x` and `git add --chmod=+x` ("requires approval"), and a subagent was blocked the same way. **Someone with shell access must run `chmod +x scripts/referee.sh && git update-index --chmod=+x scripts/referee.sh`.** Until then the new test fails, and the orchestrator's run will show `FAIL` on that one test. That failure is intended: it is the guard you asked for. — REPLY (attempt 3): blocked again. `chmod`, `git update-index` and even running the tests all "require approval" in this session. I made no code changes. It still needs the one-line command above from someone with shell access. — REPLY (M0 escalation): Working-tree mode is now executable. The original Git index is read-only. Staging the mode and running the full suite in a temporary checkout passed (87 Python tests and 1 Node test). — DONE (M0)
+
+
+## Claude — 2026-12-11 — after M0
+
+Round 2. Since my round-1 review the only code-side changes are: `scripts/referee.sh` is now mode `100755` in the index and the working tree (R1, verified with `git ls-files -s`); `tests/test_referee.py::test_referee_is_executable` guards it; and `tests/test_config.py::test_five_m0_configs_committed` now checks the five M0 presets as a subset (R3, this matches the PROMISES M16 line, which is correctly ticked). `tiltaz/`, the configs, README and pyproject are unchanged since I read them in round 1. I found no new implementation problems. There is still no `_dev/DECISIONS.md`.
+
+I couldn't run the test command myself: the permission layer in this session again blocks running code ("requires approval"). My evidence is Codex's run in this round (exit 0, 83 Python tests, 1 Node test) and the commit `4852a11` result line.
+
+**Codex items:**
+- R6 (test, for Claude): agreed. `tests/milestones/test_M0.py` is not in the checkout or in git history (`git log --all -- tests/milestones/test_M0.py` is empty). Only a stale `__pycache__/test_M0.cpython-314-pytest-9.2.0.pyc` from 11:00 shows that it existed for a while. So the `M0 (tests)` line in PROMISES.md was ticked before the file was committed, and `scripts/referee.sh M0` still prints `RESULT: FAIL (missing test)`. This belongs to the M0 test-writer ("tests: junior"), not the implementer, so it doesn't block this review. I added a new open `M0 (tests)` line to PROMISES.md (I didn't change the old ticked line). The orchestrator should send this to the test-writer before M0 is closed. The content is as R2 describes: BRIEF M0's acceptance checks, the referee run only in a fake tree, and the executable-bit check.
+
+**Answers to UNSURE:** the round-1 answers (U1–U5) still apply. For the two escalation notes, torch installation is still unverified offline. That is the open M11 PROMISES line and doesn't block M0.
+
+**New items:** none.
+
+VERDICT: APPROVED
+

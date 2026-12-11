@@ -1,6 +1,54 @@
 # TESTRESULTS.md
 Written by the orchestrator, newest first.
 
+## 2026-12-11 13:30 M1-r1-claude: RESULT: M1 PASSED (224 passed; node 1 passed)
+```
+........................................................................ [ 32%]
+........................................................................ [ 64%]
+........................................................................ [ 96%]
+........                                                                 [100%]
+224 passed in 7.21s
+TAP version 13
+# Subtest: smoke: node test runner works
+ok 1 - smoke: node test runner works
+  ---
+  duration_ms: 1.294921
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 66.562033
+```
+
+## 2026-12-11 13:27 M1-a1-junior: RESULT: M1 PASSED (224 passed; node 1 passed)
+```
+........................................................................ [ 32%]
+........................................................................ [ 64%]
+........................................................................ [ 96%]
+........                                                                 [100%]
+224 passed in 6.33s
+TAP version 13
+# Subtest: smoke: node test runner works
+ok 1 - smoke: node test runner works
+  ---
+  duration_ms: 1.308855
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 67.174411
+```
+
 ## 2026-12-11 11:02 M0-r2-claude: RESULT: M0 PASSED (83 passed; node 1 passed)
 ```
 ........................................................................ [ 86%]
