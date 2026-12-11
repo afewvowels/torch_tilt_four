@@ -110,7 +110,7 @@
     },
     "M3": {
       "title": "Exact solver for tiny boards \u00b7 impl: junior \u00b7 tests: junior",
-      "phase": "write_test",
+      "phase": "review_test",
       "attempts": 0,
       "review_rounds": 0,
       "escalations": 0,
@@ -119,22 +119,24 @@
       "lane_notes": [],
       "verdict_misses": 0,
       "step_started": {
-        "phase": "write_test",
+        "phase": "review_test",
         "counters": {
           "attempts": 0,
-          "test_attempts": 2,
-          "test_esc_tries": 0,
+          "test_attempts": 3,
+          "test_esc_tries": 1,
           "review_rounds": 0,
           "esc_fixes": 0,
           "escalations": 0,
           "verdict_misses": 0
         }
       },
-      "test_attempts": 2,
-      "test_author": "junior",
+      "test_attempts": 3,
+      "test_author": "codex",
       "agent_errors": 0,
-      "test_feedback": "The test reviewer asked for changes (this list is final):\nrep,Glob,Edit(_dev/REVIEW.md),Edit(//home/keith/ai-pro...\n\n**Re-review of `tests/milestones/test_M3.py`**\n\n**Were last round's items done?**\n1. **`clear_cache` / memo: done.** The test wraps `TiltState.legal_actions` with `monkeypatch` and solves `BLOCKING_START`. It records the cold count `n0 > 0`, then checks that the same state and a fresh `from_board` twin each make fewer than `n0` calls. After `clear_cache()` the count must equal `n0` exactly, with the same values. It uses no timing and no private names. `play()` calls `legal_actions()` internally (`game.py:238`), but the count is still the same on every run, so the exact-equality check is safe. A solver with no memo fails it, and so does a `clear_cache()` that does nothing.\n2. **`best_actions`: done.** Lines 185 and 191 check the exact sorted list of columns that reach the maximum, and line 193 asserts that each ruleset produced at least one tie. **Terminal `solve`: done, but it introduced a bug (see below).**\n3. **Timing and reporting: done.** All three slow tests now `print()` their results, and the 4\u00d75 test also compares against `memo_minimax`.\n\n**Codex's points**\n- **5\u00d75 terminal assertion: KEEP (must fix).** SPEC says both \"a terminal state returns `int(terminal_value())`\" and \"`ValueError` if `rows * cols > MAX_CELLS`\", but it doesn't say which check comes first. An implementer who puts the size guard at the top of `solve` follows SPEC correctly and still fails `test_M3.py:202-209` on the 25-cell R3 board. The test is enforcing an order SPEC never fixed, so it's unfair. This came from my own last review, which asked for R3.\n- **Cache and `best_actions` complete: agreed.**\n- **Every acceptance check covered: agreed.** Codex couldn't look up NumPy in the offline docs, but that doesn't matter here: the test only uses `np.array`, `np.int8`, `np.array_equal` and `ndarray.copy/tolist`, which are basic and stable.\n\n**My own checks**\n- **Coverage:** every M3 acceptance check has a test.\n- **Teeth:** constant answers, a missing memo and a no-op `clear_cache` are all caught.\n- **Fairness:** apart from the R3 problem, the test uses only names SPEC fixes.\n- **Safety:** the only file it reads is `test_M1.py`, for the promise check. It writes nothing.\n- **Speed:** the default run takes seconds and the slow tests are deselected.\n\n**Required change (this is the whole list):**\n1. In `test_terminal_state_solve_returns_int_terminal_value`, delete the `r3` line (`test_M3.py:202`) and drop `(r3, 1)` from the loop. Keep the R2 (`-1`) and R6 (`0`) cases with the `type(value) is int` check. Also delete the comment at lines 199\u2013200 that says the terminal rule comes before the size guard, and the parenthetical about a terminal 5\u00d75 at lines 213\u2013215.\n\n**Later:**\n- Once R3 is removed, nothing checks a terminal `+1` (the player who did *not* just move wins through a tilt). Add a 4\u00d74 board of 20 cells or fewer where a tilt wins the game for that player, and assert that `solve` returns `int` `1`.\n\nVERDICT: CHANGES\n\n",
-      "test_asked": "rep,Glob,Edit(_dev/REVIEW.md),Edit(//home/keith/ai-pro...\n\n**Re-review of `tests/milestones/test_M3.py`**\n\n**Were last round's items done?**\n1. **`clear_cache` / memo: done.** The test wraps `TiltState.legal_actions` with `monkeypatch` and solves `BLOCKING_START`. It records the cold count `n0 > 0`, then checks that the same state and a fresh `from_board` twin each make fewer than `n0` calls. After `clear_cache()` the count must equal `n0` exactly, with the same values. It uses no timing and no private names. `play()` calls `legal_actions()` internally (`game.py:238`), but the count is still the same on every run, so the exact-equality check is safe. A solver with no memo fails it, and so does a `clear_cache()` that does nothing.\n2. **`best_actions`: done.** Lines 185 and 191 check the exact sorted list of columns that reach the maximum, and line 193 asserts that each ruleset produced at least one tie. **Terminal `solve`: done, but it introduced a bug (see below).**\n3. **Timing and reporting: done.** All three slow tests now `print()` their results, and the 4\u00d75 test also compares against `memo_minimax`.\n\n**Codex's points**\n- **5\u00d75 terminal assertion: KEEP (must fix).** SPEC says both \"a terminal state returns `int(terminal_value())`\" and \"`ValueError` if `rows * cols > MAX_CELLS`\", but it doesn't say which check comes first. An implementer who puts the size guard at the top of `solve` follows SPEC correctly and still fails `test_M3.py:202-209` on the 25-cell R3 board. The test is enforcing an order SPEC never fixed, so it's unfair. This came from my own last review, which asked for R3.\n- **Cache and `best_actions` complete: agreed.**\n- **Every acceptance check covered: agreed.** Codex couldn't look up NumPy in the offline docs, but that doesn't matter here: the test only uses `np.array`, `np.int8`, `np.array_equal` and `ndarray.copy/tolist`, which are basic and stable.\n\n**My own checks**\n- **Coverage:** every M3 acceptance check has a test.\n- **Teeth:** constant answers, a missing memo and a no-op `clear_cache` are all caught.\n- **Fairness:** apart from the R3 problem, the test uses only names SPEC fixes.\n- **Safety:** the only file it reads is `test_M1.py`, for the promise check. It writes nothing.\n- **Speed:** the default run takes seconds and the slow tests are deselected.\n\n**Required change (this is the whole list):**\n1. In `test_terminal_state_solve_returns_int_terminal_value`, delete the `r3` line (`test_M3.py:202`) and drop `(r3, 1)` from the loop. Keep the R2 (`-1`) and R6 (`0`) cases with the `type(value) is int` check. Also delete the comment at lines 199\u2013200 that says the terminal rule comes before the size guard, and the parenthetical about a terminal 5\u00d75 at lines 213\u2013215.\n\n**Later:**\n\n\nVERDICT: CHANGES"
+      "test_feedback": "Validation passed (the run as a whole fails before the milestone is built, as it should).\n`tests/milestones/test_M3.py` before M3 is built: exit 1\n        \"\"\"The M3 solver module. Fails until tiltaz/solver.py is built.\"\"\"\n>       from tiltaz import solver\nE       ImportError: cannot import name 'solver' from 'tiltaz' (/home/keith/ai-projects/projects/torch_tilt_four/tiltaz/__init__.py)\ntests/milestones/test_M3.py:87: ImportError\n=========================== short test summary info ============================\nERROR tests/milestones/test_M3.py::test_r6_start_move_values - ImportError: c...\nERROR tests/milestones/test_M3.py::test_r2_start_column_zero_has_value_one_and_is_best\nERROR tests/milestones/test_M3.py::test_blocking_position_every_non_blocking_column_loses\nERROR tests/milestones/test_M3.py::test_solve_and_move_values_match_plain_minimax[rules0]\nERROR tests/milestones/test_M3.py::test_solve_and_move_values_match_plain_minimax[rules1]\nERROR tests/milestones/test_M3.py::test_solve_and_move_values_match_plain_minimax[rules2]\nERROR tests/milestones/test_M3.py::test_terminal_state_solve_returns_int_terminal_value\nERROR tests/milestones/test_M3.py::test_5x5_raises_value_error - ImportError:...\nERROR tests/milestones/test_M3.py::test_clear_cache_empties_the_cache_and_keeps_results\n3 passed, 3 deselected, 9 errors in 0.14s",
+      "test_asked": "rep,Glob,Edit(_dev/REVIEW.md),Edit(//home/keith/ai-pro...\n\n**Re-review of `tests/milestones/test_M3.py`**\n\n**Were last round's items done?**\n1. **`clear_cache` / memo: done.** The test wraps `TiltState.legal_actions` with `monkeypatch` and solves `BLOCKING_START`. It records the cold count `n0 > 0`, then checks that the same state and a fresh `from_board` twin each make fewer than `n0` calls. After `clear_cache()` the count must equal `n0` exactly, with the same values. It uses no timing and no private names. `play()` calls `legal_actions()` internally (`game.py:238`), but the count is still the same on every run, so the exact-equality check is safe. A solver with no memo fails it, and so does a `clear_cache()` that does nothing.\n2. **`best_actions`: done.** Lines 185 and 191 check the exact sorted list of columns that reach the maximum, and line 193 asserts that each ruleset produced at least one tie. **Terminal `solve`: done, but it introduced a bug (see below).**\n3. **Timing and reporting: done.** All three slow tests now `print()` their results, and the 4\u00d75 test also compares against `memo_minimax`.\n\n**Codex's points**\n- **5\u00d75 terminal assertion: KEEP (must fix).** SPEC says both \"a terminal state returns `int(terminal_value())`\" and \"`ValueError` if `rows * cols > MAX_CELLS`\", but it doesn't say which check comes first. An implementer who puts the size guard at the top of `solve` follows SPEC correctly and still fails `test_M3.py:202-209` on the 25-cell R3 board. The test is enforcing an order SPEC never fixed, so it's unfair. This came from my own last review, which asked for R3.\n- **Cache and `best_actions` complete: agreed.**\n- **Every acceptance check covered: agreed.** Codex couldn't look up NumPy in the offline docs, but that doesn't matter here: the test only uses `np.array`, `np.int8`, `np.array_equal` and `ndarray.copy/tolist`, which are basic and stable.\n\n**My own checks**\n- **Coverage:** every M3 acceptance check has a test.\n- **Teeth:** constant answers, a missing memo and a no-op `clear_cache` are all caught.\n- **Fairness:** apart from the R3 problem, the test uses only names SPEC fixes.\n- **Safety:** the only file it reads is `test_M1.py`, for the promise check. It writes nothing.\n- **Speed:** the default run takes seconds and the slow tests are deselected.\n\n**Required change (this is the whole list):**\n1. In `test_terminal_state_solve_returns_int_terminal_value`, delete the `r3` line (`test_M3.py:202`) and drop `(r3, 1)` from the loop. Keep the R2 (`-1`) and R6 (`0`) cases with the `type(value) is int` check. Also delete the comment at lines 199\u2013200 that says the terminal rule comes before the size guard, and the parenthetical about a terminal 5\u00d75 at lines 213\u2013215.\n\n**Later:**\n\n\nVERDICT: CHANGES",
+      "test_escalated": true,
+      "test_esc_tries": 1
     },
     "M4a": {
       "title": "Rules fixtures (games, settle, encode) \u00b7 impl: junior \u00b7 tests: junior",
@@ -567,6 +569,9 @@
     }
   },
   "events": [
+    "2026-12-11 14:56  M3: test validation passed",
+    "2026-12-11 14:55  M3: test-writer (codex) attempt 3",
+    "2026-12-11 14:55  M3: test-writer used 2 tries - escalating to codex",
     "2026-12-11 14:55  M3: test review: CHANGES",
     "2026-12-11 14:54  M3: claude reviews the new test (final say)",
     "2026-12-11 14:54  M3: codex first pass recommends CHANGES",
@@ -643,10 +648,7 @@
     "2026-12-11 10:57  M0: claude exited 0; orchestrator ftest -> RESULT: M0 FAILED (1 failed, 82 passed)",
     "2026-12-11 10:56  M0: claude attempt 2/3 (fixing review items)",
     "2026-12-11 10:55  M0: VERDICT CHANGES",
-    "2026-12-11 10:55  M0: kept 1 open first-pass item(s) in REVIEW.md",
-    "2026-12-11 10:54  M0: codex first pass recommends CHANGES",
-    "2026-12-11 10:53  M0: review round 1 by codex or gemini then claude",
-    "2026-12-11 10:53  M0: claude exited 0; orchestrator ftest -> RESULT: M0 PASSED (82 passed; node 1 passed)"
+    "2026-12-11 10:55  M0: kept 1 open first-pass item(s) in REVIEW.md"
   ],
   "first_pass_turn": 1
 }

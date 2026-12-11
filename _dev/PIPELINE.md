@@ -3,7 +3,7 @@ Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_tilt_four  
 **Status:** running  
-**Updated:** 2026-12-11 14:55
+**Updated:** 2026-12-11 14:56
 
 To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_tilt_four`.
 
@@ -12,7 +12,7 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M0 Project skeleton, config, storage helper | done | 3 | 2 | 1 | RESULT: M0 PASSED (83 passed; node 1 passed) |
 | M1 Rules · impl: junior · tests: claude | done | 1 | 1 | 0 | RESULT: M1 PASSED (224 passed; node 1 passed) |
 | M2 Encoding, legal mask and mirroring · imp | implement | 0 | 0 | 0 |  |
-| M3 Exact solver for tiny boards · impl: jun | write_test | 0 | 0 | 0 |  |
+| M3 Exact solver for tiny boards · impl: jun | review_test | 0 | 0 | 0 |  |
 | M4a Rules fixtures (games, settle, encode) · | implement | 0 | 0 | 0 |  |
 | M4b JS rules port · impl: junior · tests: ju | implement | 0 | 0 | 0 |  |
 | M5a Pons wrapper and position sampler · impl | implement | 0 | 0 | 0 |  |
@@ -54,6 +54,9 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M30 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-11 14:56  M3: test validation passed
+- 2026-12-11 14:55  M3: test-writer (codex) attempt 3
+- 2026-12-11 14:55  M3: test-writer used 2 tries - escalating to codex
 - 2026-12-11 14:55  M3: test review: CHANGES
 - 2026-12-11 14:54  M3: claude reviews the new test (final say)
 - 2026-12-11 14:54  M3: codex first pass recommends CHANGES
@@ -134,6 +137,3 @@ I'm asking for changes again. Items 1 and 2 from the last list are done. Item 3 
 - 2026-12-11 10:56  M0: claude attempt 2/3 (fixing review items)
 - 2026-12-11 10:55  M0: VERDICT CHANGES
 - 2026-12-11 10:55  M0: kept 1 open first-pass item(s) in REVIEW.md
-- 2026-12-11 10:54  M0: codex first pass recommends CHANGES
-- 2026-12-11 10:53  M0: review round 1 by codex or gemini then claude
-- 2026-12-11 10:53  M0: claude exited 0; orchestrator ftest -> RESULT: M0 PASSED (82 passed; node 1 passed)
