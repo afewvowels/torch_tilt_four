@@ -1,8 +1,8 @@
 {
   "mod": "torch_tilt_four",
   "started": "2026-12-11 10:48",
-  "status": "paused",
-  "note": "M1: the test-writer and claude couldn't produce a valid test. Last problems: The test reviewer asked for changes (this list is final):\n$ claude -p --max-turns 60 --allowedTools Read,Grep,Glob,Edit(_dev/REVIEW.md),Edit(//home/keith/ai-pro...\n\nI'm asking for changes again. Items 1 and 2 from the last list are done. Item 3 was added but its fixture breaks SPEC, so the test is w. Needs you; resume with --retry.",
+  "status": "running",
+  "note": "",
   "order": [
     "M0",
     "M1",
@@ -65,7 +65,7 @@
     },
     "M1": {
       "title": "Rules \u00b7 impl: junior \u00b7 tests: claude",
-      "phase": "write_test",
+      "phase": "review_test",
       "attempts": 0,
       "review_rounds": 0,
       "escalations": 0,
@@ -73,14 +73,28 @@
       "base_commit": "60eec46191c11128cc04c3d1f727815e6dd1d688",
       "lane_notes": [],
       "verdict_misses": 0,
-      "test_escalated": true,
-      "test_by_tag": true,
-      "test_attempts": 3,
-      "test_esc_tries": 3,
+      "test_escalated": false,
+      "test_by_tag": false,
+      "test_attempts": 1,
+      "test_esc_tries": 0,
       "test_author": "claude",
       "agent_errors": 0,
-      "test_feedback": "The test reviewer asked for changes (this list is final):\n$ claude -p --max-turns 60 --allowedTools Read,Grep,Glob,Edit(_dev/REVIEW.md),Edit(//home/keith/ai-pro...\n\nI'm asking for changes again. Items 1 and 2 from the last list are done. Item 3 was added but its fixture breaks SPEC, so the test is wrong. Item 4 was not done.\n\n**Status of the last list**\n1. **Writes into returned boards: done.** Both writes are now guarded by `board.flags.writeable` (`test_M1.py:735` and `test_M1.py:787`). The checks on the old board's contents still run when the board is read-only.\n2. **Bounded runtime: done.** Both loops are capped at board capacity (`test_M1.py:638` and `test_M1.py:882`). Each asserts `is_terminal()` afterward, at lines 660 and 887. The 300-game model loop at line 824 was already bounded.\n3. **Drop with a hole: added, but the expected value is wrong (I keep Codex's point).** At `test_M1.py:479` the fixture puts X in row 0 of column 1. BRIEF line 66 says a drop is \"Illegal if the column is full (`board[0][c] != 0`)\". So a correct implementation must raise `ValueError`, and the test expects it to return row 2. That fails every correct implementation. The fault is mine: my last review suggested `[X, ., ., O]`.\n4. **M0 promise: not done (I keep Codex's point).** `tests/milestones/test_M0.py` is still missing from the checkout and from git history. The `PROMISES.md` line (from R6 / M0) is still open, it is assigned to this test-writer, and it is due. It doesn't affect M1 grading, but by the rules in `PROMISES.md` an open entry that is due blocks.\n\n**Must fix**\n1. In `test_drop_fills_lowest_empty_cell_under_a_hole` (`test_M1.py:476`), move the X down one row so column 1 reads `. X . O` from top to bottom:\n   ```\n   . . . .\n   . X . .\n   . . . .\n   . O . .\n   ```\n   - Keep `row == 2`, `expect[2, 1] = P2` and the check that the input board is unchanged.\n   - The test still has teeth: an implementation that drops \"just above the top piece\" puts the piece in row 0, not row 2.\n   - Update the docstring to say `. X . O`.\n2. Commit `tests/milestones/test_M0.py`. It must:\n   - cover BRIEF M0's acceptance checks;\n   - run the referee only on a copy in a fake tree;\n   - assert that `scripts/referee.sh` is executable.\n\n   Then confirm that `scripts/referee.sh M0` prints `RESULT: PASS`, and tick the R6 line in `PROMISES.md`.\n\n**Nothing else plainly wrong.** I re-read the rest of the drop tests and the fours tests and found no other expected value that breaks SPEC. Nothing depends on timing, and nothing writes outside the test's own file.\n\n**API note:** `flags.writeable` and `np.array_equal` are unconfirmed. The offline docs return NOT FOUND for every NumPy name, including `numpy.ndarray` and `numpy.array_equal`, so they seem not to index NumPy at all. Both calls are long-standing NumPy APIs, and I'm not blocking on them.\n\nNo files were edited.\n\nVERDICT: CHANGES\n\n",
-      "test_asked": "$ claude -p --max-turns 60 --allowedTools Read,Grep,Glob,Edit(_dev/REVIEW.md),Edit(//home/keith/ai-pro...\n\nI'm asking for changes again. Items 1 and 2 from the last list are done. Item 3 was added but its fixture breaks SPEC, so the test is wrong. Item 4 was not done.\n\n**Status of the last list**\n1. **Writes into returned boards: done.** Both writes are now guarded by `board.flags.writeable` (`test_M1.py:735` and `test_M1.py:787`). The checks on the old board's contents still run when the board is read-only.\n2. **Bounded runtime: done.** Both loops are capped at board capacity (`test_M1.py:638` and `test_M1.py:882`). Each asserts `is_terminal()` afterward, at lines 660 and 887. The 300-game model loop at line 824 was already bounded.\n3. **Drop with a hole: added, but the expected value is wrong (I keep Codex's point).** At `test_M1.py:479` the fixture puts X in row 0 of column 1. BRIEF line 66 says a drop is \"Illegal if the column is full (`board[0][c] != 0`)\". So a correct implementation must raise `ValueError`, and the test expects it to return row 2. That fails every correct implementation. The fault is mine: my last review suggested `[X, ., ., O]`.\n4. **M0 promise: not done (I keep Codex's point).** `tests/milestones/test_M0.py` is still missing from the checkout and from git history. The `PROMISES.md` line (from R6 / M0) is still open, it is assigned to this test-writer, and it is due. It doesn't affect M1 grading, but by the rules in `PROMISES.md` an open entry that is due blocks.\n\n**Must fix**\n1. In `test_drop_fills_lowest_empty_cell_under_a_hole` (`test_M1.py:476`), move the X down one row so column 1 reads `. X . O` from top to bottom:\n   ```\n   . . . .\n   . X . .\n   . . . .\n   . O . .\n   ```\n   - Keep `row == 2`, `expect[2, 1] = P2` and the check that the input board is unchanged.\n   - The test still has teeth: an implementation that drops \"just above the top piece\" puts the piece in row 0, not row 2.\n   - Update the docstring to say `. X . O`.\n2. Commit `tests/milestones/test_M0.py`. It must:\n   - cover BRIEF M0's acceptance checks;\n   - run the referee only on a copy in a fake tree;\n   - assert that `scripts/referee.sh` is executable.\n\n   Then confirm that `scripts/referee.sh M0` prints `RESULT: PASS`, and tick the R6 line in `PROMISES.md`.\n\n**Nothing else plainly wrong.** I re-read the rest of the drop tests and the fours tests and found no other expected value that breaks SPEC. Nothing depends on timing, and nothing writes outside the test's own file.\n\n**API note:** `flags.writeable` and `np.array_equal` are unconfirmed. The offline docs return NOT FOUND for every NumPy name, including `numpy.ndarray` and `numpy.array_equal`, so they seem not to index NumPy at all. Both calls are long-standing NumPy APIs, and I'm not blocking on them.\n\nNo files were edited.\n\nVERDICT: CHANGES\n\n"
+      "test_feedback": "",
+      "test_asked": "",
+      "owner": "",
+      "esc_fixes": 0,
+      "step_started": {
+        "phase": "review_test",
+        "counters": {
+          "attempts": 0,
+          "test_attempts": 1,
+          "test_esc_tries": 0,
+          "review_rounds": 0,
+          "esc_fixes": 0,
+          "escalations": 0,
+          "verdict_misses": 0
+        }
+      }
     },
     "M2": {
       "title": "Encoding, legal mask and mirroring \u00b7 impl: junior \u00b7 tests: junior",
@@ -535,6 +549,9 @@
     }
   },
   "events": [
+    "2026-12-11 13:07  M1: its test was written but never approved - reviewing it before the build starts",
+    "2026-12-11 13:07  run started (M1 to M1)",
+    "2026-12-11 13:07  M1: --retry: counters reset, starting again with the junior",
     "2026-12-11 11:13  PAUSED: M1: the test-writer and claude couldn't produce a valid test. Last problems: The test reviewer asked for changes (this list is final):\n$ claude -p --max-turns 60 --allowedTools Read,Grep,Glob,Edit(_dev/REVIEW.md),Edit(//home/keith/ai-pro...\n\nI'm asking for changes again. Items 1 and 2 from the last list are done. Item 3 was added but its fixture breaks SPEC, so the test is w. Needs you; resume with --retry.",
     "2026-12-11 11:13  M1: test review: CHANGES",
     "2026-12-11 11:13  M1: claude reviews the new test (final say)",
