@@ -1,7 +1,7 @@
 {
   "mod": "torch_tilt_four",
   "started": "2026-12-11 10:48",
-  "status": "running",
+  "status": "idle",
   "note": "",
   "order": [
     "M0",
@@ -59,18 +59,6 @@
       "base_commit": "48921a3246d95d8380df6b083178b59c8cfb1a1f",
       "lane_notes": [],
       "verdict_misses": 0,
-      "step_started": {
-        "phase": "review",
-        "counters": {
-          "attempts": 3,
-          "test_attempts": 0,
-          "test_esc_tries": 0,
-          "review_rounds": 1,
-          "esc_fixes": 1,
-          "escalations": 1,
-          "verdict_misses": 0
-        }
-      },
       "agent_errors": 0,
       "owner": "codex",
       "esc_fixes": 1
@@ -539,6 +527,7 @@
     }
   },
   "events": [
+    "2026-12-11 11:03  finished the requested range (M0 to M0)",
     "2026-12-11 11:02  M0: _dev compacted for the next milestone: REVIEW + STATUS 15 KB -> 14 KB (history in _dev/archive/)",
     "2026-12-11 11:02  M0: VERDICT APPROVED",
     "2026-12-11 11:02  M0: codex first pass recommends CHANGES",
