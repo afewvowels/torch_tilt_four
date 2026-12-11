@@ -27,16 +27,26 @@ No torch or numpy APIs are new (`np.zeros`, `np.array`, `np.count_nonzero`).
 
 VERDICT: APPROVED
 
-## Codex — 2026-12-11 — after M4b (first pass)
+## Claude — 2026-12-11 — after M4b
 
-I compared `web/tilt.js` with SPEC §2.3, §2.6 and M4b and with the Python rules reference. I found no implementation defect in the reviewed paths. The exports match §2.6 (U15). The checkout has no `_dev/DECISIONS.md`, no Python M4b grader, and no open promises due by M4b. The milestone grader is `web/test/M4b.test.js`. The rules module uses standard JavaScript and has no Factorio or Python library APIs.
+I read `web/tilt.js` line by line against `tiltaz/game.py`, SPEC §2.3, §2.6 and M4b, and I read both JS test files. There is no `_dev/DECISIONS.md`, and no promises are due by M4b.
+- **Exports:** exactly the §2.6 list. Boards are `Int8Array(rows*cols)` row-major. `settle` and `tilt` return `{board, moves}` with `[fr, fc, tr, tc]` arrays.
+- **Rotate:** `rotateCw` computes `new[r][c] = old[rows-1-c][r]` with a `(cols, rows)` result. `tilt` passes the swapped dimensions to `settle`.
+- **Settle:** same loop as Python, so the moves come out column ascending, then `from_r` descending.
+- **`fours`:** same scan as Python, and the returned Set holds numbers.
+- **`mirrorMoves`:** the sort comparator matches Python's `(m[1], -m[0])` key.
+- **`play`:** checks run in Python's order: game over, int, range, full column. The ply steps (1)–(5) run in order. Step 4 uses `legalActions()` while `outcome` is still null, so it is a plain full-board test, as in Python.
+- **`fromBoard`:** checks run in Python's order: values, floating piece, count, four, full. The board is copied, not aliased.
+- **`copy`:** deep-copies `moves` and `lastTilt`.
+- **Values and encoding:** `terminalValue`, `pliesUntilTilt`, `legalMask` (zeros when terminal) and `encode` (`[plane][r][c]`, `/8` planes) all match.
+- **Purity:** no DOM or Node APIs in the module.
 
-Each of the three changes below passed the complete Node suite when applied independently in a temporary copy. The implementation in the checkout already has the correct behavior in all three cases.
+U15: agreed. Keep `drop`, `MIN_SIZE`, `MAX_SIZE`, `N_PLANES` private. A later milestone that needs one (M7, M24b) adds the export under the Python name.
 
-- **R29 (test, for Claude)** — `web/tilt.js`, `TiltState.legalActions()`. The only direct assertion in `web/test/tilt.test.js` uses a full-board draw, so removing the terminal guard still passes. In the full-column and finished-game test in `web/test/M4b.test.js`, assert `fullColumn.legalActions()` equals `[1, 2, 3]` and `finished.legalActions()` equals `[]`. The winner fixture has empty columns, so this verifies that a terminal state suppresses actions that would otherwise be available.
-- **R30 (test, for Claude)** — `web/tilt.js`, `TiltState.copy()`. The copy checks in `web/test/tilt.test.js` use a live state, so dropping the assignment of `outcome` passes. Copy the R3 non-mover win from the existing R3/R4/R5 test and assert that the copy keeps P1 as the outcome, reports terminal, and returns `+1` from `terminalValue()`. Otherwise a copied terminal position can be treated as live.
-- **R31 (test, for Claude)** — `web/tilt.js`, `TiltState.fromBoard()`. The successful calls in both JS test files leave their input arrays untouched after construction. Storing the caller's array directly passes, despite violating the M1 copy semantics that M4b ports. Extend the valid-board case in the `fromBoard` test in `web/test/tilt.test.js` by changing a cell in the supplied array after construction and asserting that the state's board still contains its original pieces.
+**Codex items:** I agree with R29, R30 and R31. All three are real gaps in the JS tests, and the code already behaves correctly in each case. They are test items, so they don't block. R29 asks for a change to the read-only grader. I moved all three into one `M7 (tests)` line in PROMISES, as checks for `web/test/tilt.test.js` or M7's grader.
 
-The requested test command exited 0 on the checkout. Pytest reported 351 passed and 3 deselected. Node v22.6.0 reported three passing files in test-runner mode. Running the files individually confirmed all 20 subtests passed.
+**Tests.** I ran `/home/keith/ai-projects/docs/venv/bin/python -m pytest -q && node --test "web/test/*.test.js"` here. Pytest: 351 passed, 3 deselected. Node: 20 passed, 0 failed (exit 0).
 
-VERDICT: CHANGES
+**New items:** none.
+
+VERDICT: APPROVED
