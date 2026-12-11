@@ -2,7 +2,7 @@
 Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_tilt_four  
-**Status:** running  
+**Status:** idle  
 **Updated:** 2026-12-11 15:42
 
 To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_tilt_four`.
@@ -54,6 +54,7 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M30 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-11 15:42  finished the requested range (M5a to M5a)
 - 2026-12-11 15:42  M5a: _dev compacted for the next milestone: REVIEW + STATUS 23 KB -> 16 KB (history in _dev/archive/)
 - 2026-12-11 15:42  M5a: VERDICT APPROVED
 - 2026-12-11 15:40  M5a: codex first pass recommends CHANGES
@@ -136,4 +137,3 @@ I'm asking for changes again. Items 1 and 2 from the last list are done. Item 3 
 - 2026-12-11 11:13  M1: codex first pass recommends CHANGES
 - 2026-12-11 11:11  M1: codex reviews the new test (first pass)
 - 2026-12-11 11:11  M1: test validation passed
-- 2026-12-11 11:10  M1: test-writer (claude) attempt 2
