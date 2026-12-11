@@ -2,8 +2,8 @@
 Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_tilt_four  
-**Status:** stopped: Ctrl+C  
-**Updated:** 2026-12-11 17:53
+**Status:** running  
+**Updated:** 2026-12-11 17:59
 
 To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_tilt_four`.
 
@@ -13,7 +13,7 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M1 Rules · impl: junior · tests: claude | done | 1 | 1 | 0 | RESULT: M1 PASSED (224 passed; node 1 passed) |
 | M2 Encoding, legal mask and mirroring · imp | implement | 0 | 0 | 0 |  |
 | M3 Exact solver for tiny boards · impl: jun | done | 1 | 1 | 0 | RESULT: M3 PASSED (248 passed, 3 deselected; node 1 passed) |
-| M4a Rules fixtures (games, settle, encode) · | implement | 1 | 0 | 0 |  |
+| M4a Rules fixtures (games, settle, encode) · | implement | 0 | 0 | 0 |  |
 | M4b JS rules port · impl: junior · tests: ju | implement | 0 | 0 | 0 |  |
 | M5a Pons wrapper and position sampler · impl | done | 2 | 2 | 0 | RESULT: M5a PASSED (283 passed, 3 deselected; node 1 passed) |
 | M5b Label the 6×7 held-out set with Pons · i | implement | 0 | 0 | 0 |  |
@@ -54,6 +54,8 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M30 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-11 17:59  M4a: the last implement step was interrupted - redoing it; it doesn't count as a new try (its work is kept)
+- 2026-12-11 17:59  run started (M4a to M4a)
 - 2026-12-11 17:53  stopped with Ctrl+C (run again to resume)
 - 2026-12-11 17:45  M4a: junior attempt 1/3
 - 2026-12-11 17:45  M4a: test approved - the implementer starts
@@ -132,5 +134,3 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 - 2026-12-11 13:09  M1: claude reviews the new test (final say)
 - 2026-12-11 13:09  M1: codex first pass recommends CHANGES
 - 2026-12-11 13:07  M1: codex reviews the new test (first pass)
-- 2026-12-11 13:07  M1: its test was written but never approved - reviewing it before the build starts
-- 2026-12-11 13:07  run started (M1 to M1)
