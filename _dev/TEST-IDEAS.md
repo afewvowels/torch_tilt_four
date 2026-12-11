@@ -23,3 +23,12 @@
 - R12 (test, for Claude): this is a real problem but not a blocker for this review (see my note on the item). The test-writer still owes `tests/milestones/test_M0.py` (PROMISES lines 15–16). Those lines stay open. I didn't add a duplicate.
 - R13 (test, for Claude): agreed, worth adding. The code is right today. Added to PROMISES.md as `M4a (tests)`.
 
+## From: Claude — 2026-12-11 — after M5a
+- R17 (test): the important part (a relative `--solver` path) is covered by the implementer's regression test under R16. A subprocess run of the CLI is a nice extra. Added to PROMISES as `M5b (tests)`.
+- R18 (test): agreed. `HEURISTIC_P = 0.0` surviving every test is a real gap, because it would silently change the held-out sample's distribution. Added to PROMISES as `M5b (tests)`.
+- R19 (test): agreed, minor. Added to PROMISES as `M5b (tests)`.
+
+## From: Claude — 2026-12-11 — after M5a
+- R24 (test): not blocking. By the PROMISES rules and the BRIEF, `(tests)` lines are the test-writer's job and "never block a code review". The finding itself is right: `tests/milestones/test_M0.py` still isn't in the checkout. The grader's `test_promise_m0_…` test uses its own fake M0 module, so it doesn't prove that `scripts/referee.sh M0` passes in the real tree. Both open lines (from R6 / M0 and from the M1 test review) stay unticked. They're overdue, so the orchestrator keeps carrying them into each BRIEF. The test-writer of the next milestone with a `tests:` owner must commit `test_M0.py` and run `scripts/referee.sh M0`.
+- R25 (test, nit): agreed. It's already in PROMISES as `M5b (tests)`.
+

@@ -3,7 +3,7 @@ Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_tilt_four  
 **Status:** running  
-**Updated:** 2026-12-11 15:42
+**Updated:** 2026-12-11 18:14
 
 To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_tilt_four`.
 
@@ -13,7 +13,7 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M1 Rules · impl: junior · tests: claude | done | 1 | 1 | 0 | RESULT: M1 PASSED (224 passed; node 1 passed) |
 | M2 Encoding, legal mask and mirroring · imp | implement | 0 | 0 | 0 |  |
 | M3 Exact solver for tiny boards · impl: jun | done | 1 | 1 | 0 | RESULT: M3 PASSED (248 passed, 3 deselected; node 1 passed) |
-| M4a Rules fixtures (games, settle, encode) · | implement | 0 | 0 | 0 |  |
+| M4a Rules fixtures (games, settle, encode) · | done | 1 | 1 | 0 | RESULT: M4a PASSED (351 passed, 3 deselected; node 1 passed) |
 | M4b JS rules port · impl: junior · tests: ju | implement | 0 | 0 | 0 |  |
 | M5a Pons wrapper and position sampler · impl | done | 2 | 2 | 0 | RESULT: M5a PASSED (283 passed, 3 deselected; node 1 passed) |
 | M5b Label the 6×7 held-out set with Pons · i | implement | 0 | 0 | 0 |  |
@@ -54,6 +54,22 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M30 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-11 18:14  M4a: _dev compacted for the next milestone: REVIEW + STATUS 25 KB -> 11 KB (history in _dev/archive/)
+- 2026-12-11 18:14  M4a: VERDICT APPROVED
+- 2026-12-11 18:12  M4a: codex first pass recommends CHANGES
+- 2026-12-11 18:11  M4a: review round 1 by codex or gemini then claude
+- 2026-12-11 18:11  M4a: junior exited 0; orchestrator ftest -> RESULT: M4a PASSED (351 passed, 3 deselected; node 1 passed)
+- 2026-12-11 17:59  M4a: junior attempt 1/3
+- 2026-12-11 17:59  M4a: the last implement step was interrupted - redoing it; it doesn't count as a new try (its work is kept)
+- 2026-12-11 17:59  run started (M4a to M4a)
+- 2026-12-11 17:53  stopped with Ctrl+C (run again to resume)
+- 2026-12-11 17:45  M4a: junior attempt 1/3
+- 2026-12-11 17:45  M4a: test approved - the implementer starts
+- 2026-12-11 17:44  M4a: claude reviews the new test
+- 2026-12-11 17:44  M4a: test validation passed
+- 2026-12-11 17:41  M4a: test-writer (codex) attempt 1
+- 2026-12-11 17:41  M4a: the test has no [M4a] checks yet - the test-writer goes first
+- 2026-12-11 17:41  run started (M4a to M4a)
 - 2026-12-11 15:42  M5a: _dev compacted for the next milestone: REVIEW + STATUS 23 KB -> 16 KB (history in _dev/archive/)
 - 2026-12-11 15:42  M5a: VERDICT APPROVED
 - 2026-12-11 15:40  M5a: codex first pass recommends CHANGES
@@ -118,22 +134,3 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 - 2026-12-11 13:11  M1: codex reviews the new test (first pass)
 - 2026-12-11 13:11  M1: test validation passed
 - 2026-12-11 13:11  M1: LANE: test_writer created `tests/milestones/test_M0.py`, which isn't allowed - removed it
-- 2026-12-11 13:09  M1: test-writer (claude) attempt 2
-- 2026-12-11 13:09  M1: SPEC says claude writes this test
-- 2026-12-11 13:09  M1: test review: CHANGES
-- 2026-12-11 13:09  M1: claude reviews the new test (final say)
-- 2026-12-11 13:09  M1: codex first pass recommends CHANGES
-- 2026-12-11 13:07  M1: codex reviews the new test (first pass)
-- 2026-12-11 13:07  M1: its test was written but never approved - reviewing it before the build starts
-- 2026-12-11 13:07  run started (M1 to M1)
-- 2026-12-11 13:07  M1: --retry: counters reset, starting again with the junior
-- 2026-12-11 11:13  PAUSED: M1: the test-writer and claude couldn't produce a valid test. Last problems: The test reviewer asked for changes (this list is final):
-$ claude -p --max-turns 60 --allowedTools Read,Grep,Glob,Edit(_dev/REVIEW.md),Edit(//home/keith/ai-pro...
-
-I'm asking for changes again. Items 1 and 2 from the last list are done. Item 3 was added but its fixture breaks SPEC, so the test is w. Needs you; resume with --retry.
-- 2026-12-11 11:13  M1: test review: CHANGES
-- 2026-12-11 11:13  M1: claude reviews the new test (final say)
-- 2026-12-11 11:13  M1: codex first pass recommends CHANGES
-- 2026-12-11 11:11  M1: codex reviews the new test (first pass)
-- 2026-12-11 11:11  M1: test validation passed
-- 2026-12-11 11:10  M1: test-writer (claude) attempt 2
