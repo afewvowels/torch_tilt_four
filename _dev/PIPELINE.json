@@ -1,7 +1,7 @@
 {
   "mod": "torch_tilt_four",
   "started": "2026-12-11 10:48",
-  "status": "running",
+  "status": "idle",
   "note": "",
   "order": [
     "M0",
@@ -118,18 +118,6 @@
       "base_commit": "fc9a92689ac945fd2a95602bbde74dac13494d1d",
       "lane_notes": [],
       "verdict_misses": 0,
-      "step_started": {
-        "phase": "review",
-        "counters": {
-          "attempts": 1,
-          "test_attempts": 3,
-          "test_esc_tries": 1,
-          "review_rounds": 0,
-          "esc_fixes": 0,
-          "escalations": 0,
-          "verdict_misses": 0
-        }
-      },
       "test_attempts": 3,
       "test_author": "codex",
       "agent_errors": 0,
@@ -570,6 +558,7 @@
     }
   },
   "events": [
+    "2026-12-11 15:17  finished the requested range (M3 to M3)",
     "2026-12-11 15:17  M3: _dev compacted for the next milestone: REVIEW + STATUS 17 KB -> 9 KB (history in _dev/archive/)",
     "2026-12-11 15:17  M3: VERDICT APPROVED",
     "2026-12-11 15:16  M3: codex first pass recommends CHANGES",
@@ -648,8 +637,7 @@
     "2026-12-11 11:01  M0: codex exited 0; orchestrator ftest -> RESULT: M0 PASSED (83 passed; node 1 passed)",
     "2026-12-11 11:01  M0: LANE: escalation changed `/home/keith/ai-projects/projects/torch_tilt_four/tests/milestones/test_M0.py` - restored it (tests and WORKFLOW are read only)",
     "2026-12-11 10:59  M0: codex fixes review items (fix 1)",
-    "2026-12-11 10:59  M0: codex's work fails ftest - it gets another try",
-    "2026-12-11 10:59  M0: codex exited 0; orchestrator ftest -> RESULT: M0 FAILED (1 failed, 82 passed)"
+    "2026-12-11 10:59  M0: codex's work fails ftest - it gets another try"
   ],
   "first_pass_turn": 1
 }
