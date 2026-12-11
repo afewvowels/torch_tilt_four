@@ -36,3 +36,14 @@ VERDICT: APPROVED
 
 ## Test ideas for later — M3 (from the test review, not blocking; for the test owner)
 ** nothing new.
+
+## Codex — 2026-12-11 — after M3 (first pass)
+
+- **R12** (test, for Claude) — The R6/R7 promise listed at the end of `_dev/BRIEF.md` is still open. Neither the checkout nor Git history contains `tests/milestones/test_M0.py`, and `scripts/referee.sh M0` exits 1 at its milestone-file gate with `RESULT: FAIL (missing test)`. The script is already executable and `tests/test_referee.py::test_referee_is_executable` covers the mode. Have the authorized test owner commit the M0 acceptance test, using a copied referee in a fake tree for subprocess checks, verify the documented M0 command, and close the two open entries for this work. The first-pass request makes the due promise blocking for this recommendation.
+- **R13** (test, for Claude) — `tests/milestones/test_M3.py::test_solve_and_move_values_match_plain_minimax` and the per-column checks in `tests/test_solver.py` cover only square boards. `test_timing_4x5_six_piece_positions_solve_under_60s` calls only `solve`. All 24 fast M3 grader and solver tests passed with an in-memory mutation that truncated `tiltaz/solver.py::move_values` to `state.rows`. This can drop a legal fifth column from exported 4×5 labels and from `best_actions`. Add a fast rectangular check in `tests/test_solver.py`. On `TiltState.from_moves(4, 5, 0, [1, 2, 0, 3, 3, 1, 0, 0, 0, 4, 3, 1, 2, 3, 2, 1, 2, 4, 4])`, column 4 is the sole legal move and it draws. Assert `move_values == [None, None, None, None, 0]` and `best_actions == [4]`.
+
+The current solver matches the M3 recurrence, including a tilt win for the next player. Its cache key includes the board dimensions and tilt interval. The size guard applies to finished boards, and terminal positions give an all-`None` move vector and an empty best-action list. There is no `_dev/DECISIONS.md` in this checkout. The new solver uses standard Python and the existing `TiltState` API. The NumPy calls used by the new tests match the offline NumPy 2.5.5 docs.
+
+The requested command passed with 248 Python tests and 1 Node test. All 3 slow M3 checks passed separately. The ten cold 4×5 solves took 0.436–1.990 seconds each, and both empty 4×4 boards evaluated to draws.
+
+VERDICT: CHANGES
