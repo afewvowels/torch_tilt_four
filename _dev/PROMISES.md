@@ -1,0 +1,15 @@
+# PROMISES.md
+Work pushed to a later milestone, so nobody forgets it. The orchestrator copies the entries due by the current
+milestone into BRIEF.md, and reviewers treat an open entry that is due as a blocking item.
+
+Rules:
+- Anyone who defers something adds a line: `- [ ] M<n>: what to do (from R12 / M3)`. M<n> = the milestone it's due in.
+- `- [ ] M<n> (tests): ...` is for M<n>'s test-writer (checks to add), not the implementer, and never blocks a code review.
+- Tick it `- [x]` when it's done. Never delete or reword someone else's line.
+
+- [x] M0 (tests): write `tests/milestones/test_M0.py` with BRIEF M0's acceptance checks (referee run only on a copy in a fake tree; also assert `scripts/referee.sh` is executable), so `scripts/referee.sh M0` passes (from R2 / M0)
+- [x] M16: `tests/test_config.py::test_only_five_committed_configs` must allow later presets (`c4_4x5_t<k>.toml`, `levels_<preset>.toml`): assert the five M0 presets exist instead of an exact glob match (from R3 / M0)
+- [ ] M12 (tests): check that `runio` fsyncs the complete temp file before `os.replace`/`os.link`, and that `save_config` writes through `runio.atomic_write_bytes` (from R4 / M0)
+- [ ] M11: Verify the documented dependency install and editable import from outside the checkout with an index that provides torch (from M0)
+
+- [ ] M0 (tests): actually commit `tests/milestones/test_M0.py` (the earlier M0 (tests) line was ticked but the file is not in git or the checkout); BRIEF M0 acceptance checks, referee only in a fake tree, executable-bit check; then confirm `scripts/referee.sh M0` prints `RESULT: PASS` (from R6 / M0)

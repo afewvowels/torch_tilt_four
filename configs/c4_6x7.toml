@@ -1,0 +1,4 @@
+# Classic 6x7 preset and solver gate (M21).
+rows = 6
+cols = 7
+tilt_intervals = [0]

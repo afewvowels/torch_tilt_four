@@ -1,0 +1,11 @@
+# Plain Connect Four learning proof (M16).
+rows = 4
+cols = 5
+tilt_intervals = [0]
+blocks = 2
+channels = 32
+sims_selfplay = 64
+batch_size = 128
+window_games = 2000
+min_buffer_games = 20
+ckpt_every = 200

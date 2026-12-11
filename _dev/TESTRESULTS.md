@@ -1,0 +1,156 @@
+# TESTRESULTS.md
+Written by the orchestrator, newest first.
+
+## 2026-12-11 11:02 M0-r2-claude: RESULT: M0 PASSED (83 passed; node 1 passed)
+```
+........................................................................ [ 86%]
+...........                                                              [100%]
+83 passed in 6.35s
+TAP version 13
+# Subtest: smoke: node test runner works
+ok 1 - smoke: node test runner works
+  ---
+  duration_ms: 1.739746
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 85.454671
+```
+
+## 2026-12-11 11:01 M0-e1f1-codex: RESULT: M0 PASSED (83 passed; node 1 passed)
+```
+........................................................................ [ 86%]
+...........                                                              [100%]
+83 passed in 5.93s
+TAP version 13
+# Subtest: smoke: node test runner works
+ok 1 - smoke: node test runner works
+  ---
+  duration_ms: 1.503358
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 96.197269
+```
+
+## 2026-12-11 10:59 M0-e1-codex: RESULT: M0 FAILED (1 failed, 82 passed)
+```
+................................................................F....... [ 86%]
+...........                                                              [100%]
+=================================== FAILURES ===================================
+__________________________ test_referee_is_executable __________________________
+    def test_referee_is_executable():
+        # README and SPEC §2.1 call `scripts/referee.sh M<n>` directly (R1 / M0).
+        assert os.access(REFEREE, os.X_OK), "scripts/referee.sh lacks its executable bit"
+        if shutil.which("git") is None or not (REPO / ".git").exists():
+            pytest.skip("not a git checkout")
+        p = subprocess.run(["git", "-C", str(REPO), "ls-files", "-s", "scripts/referee.sh"],
+                           capture_output=True, text=True, timeout=60)
+        assert p.returncode == 0, p.stderr
+>       assert p.stdout.split()[0] == "100755", f"git records {p.stdout.strip()!r}"
+E       AssertionError: git records '100644 96e1d7f32265535d8b99fd90c21a5a61bc49363a 0\tscripts/referee.sh'
+E       assert '100644' == '100755'
+E         
+E         - 100755
+E         + 100644
+tests/test_referee.py:180: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_referee.py::test_referee_is_executable - AssertionError: gi...
+1 failed, 82 passed in 5.56s
+```
+
+## 2026-12-11 10:58 M0-a3-claude-fix: RESULT: M0 FAILED (1 failed, 82 passed)
+```
+................................................................F....... [ 86%]
+...........                                                              [100%]
+=================================== FAILURES ===================================
+__________________________ test_referee_is_executable __________________________
+    def test_referee_is_executable():
+        # README and SPEC §2.1 call `scripts/referee.sh M<n>` directly (R1 / M0).
+>       assert os.access(REFEREE, os.X_OK), "scripts/referee.sh lacks its executable bit"
+E       AssertionError: scripts/referee.sh lacks its executable bit
+E       assert False
+E        +  where False = <built-in function access>(PosixPath('/home/keith/ai-projects/projects/torch_tilt_four/scripts/referee.sh'), 1)
+E        +    where <built-in function access> = os.access
+E        +    and   1 = os.X_OK
+tests/test_referee.py:174: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_referee.py::test_referee_is_executable - AssertionError: sc...
+1 failed, 82 passed in 5.67s
+```
+
+## 2026-12-11 10:57 M0-a2-claude-fix: RESULT: M0 FAILED (1 failed, 82 passed)
+```
+................................................................F....... [ 86%]
+...........                                                              [100%]
+=================================== FAILURES ===================================
+__________________________ test_referee_is_executable __________________________
+    def test_referee_is_executable():
+        # README and SPEC §2.1 call `scripts/referee.sh M<n>` directly (R1 / M0).
+>       assert os.access(REFEREE, os.X_OK), "scripts/referee.sh lacks its executable bit"
+E       AssertionError: scripts/referee.sh lacks its executable bit
+E       assert False
+E        +  where False = <built-in function access>(PosixPath('/home/keith/ai-projects/projects/torch_tilt_four/scripts/referee.sh'), 1)
+E        +    where <built-in function access> = os.access
+E        +    and   1 = os.X_OK
+tests/test_referee.py:174: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_referee.py::test_referee_is_executable - AssertionError: sc...
+1 failed, 82 passed in 5.77s
+```
+
+## 2026-12-11 10:55 M0-r1-claude: RESULT: M0 PASSED (82 passed; node 1 passed)
+```
+........................................................................ [ 87%]
+..........                                                               [100%]
+82 passed in 5.49s
+TAP version 13
+# Subtest: smoke: node test runner works
+ok 1 - smoke: node test runner works
+  ---
+  duration_ms: 1.291849
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 69.671766
+```
+
+## 2026-12-11 10:53 M0-a1-claude: RESULT: M0 PASSED (82 passed; node 1 passed)
+```
+........................................................................ [ 87%]
+..........                                                               [100%]
+82 passed in 6.02s
+TAP version 13
+# Subtest: smoke: node test runner works
+ok 1 - smoke: node test runner works
+  ---
+  duration_ms: 1.31391
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 70.063893
+```

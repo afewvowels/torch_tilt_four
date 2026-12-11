@@ -1,0 +1,11 @@
+# Tiny tilt smoke test (M22); no other milestone may run it under runs/tilt_4x4.
+rows = 4
+cols = 4
+tilt_intervals = [3]
+blocks = 2
+channels = 32
+sims_selfplay = 64
+batch_size = 128
+window_games = 2000
+min_buffer_games = 20
+ckpt_every = 200

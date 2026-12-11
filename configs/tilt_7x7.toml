@@ -1,0 +1,4 @@
+# Tilt 7x7 preset (M23); M10 replaces tilt_intervals with the chosen set.
+rows = 7
+cols = 7
+tilt_intervals = [4]
