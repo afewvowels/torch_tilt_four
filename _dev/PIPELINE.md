@@ -54,6 +54,7 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M30 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-11 13:15  M1: test approved - the implementer starts
 - 2026-12-11 13:15  M1: 2 test idea(s) from the review became promises for M2's test-writer
 - 2026-12-11 13:14  M1: claude reviews the new test (final say)
 - 2026-12-11 13:14  M1: codex first pass recommends CHANGES

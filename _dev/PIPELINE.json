@@ -84,7 +84,7 @@
       "owner": "",
       "esc_fixes": 0,
       "step_started": {
-        "phase": "review_test",
+        "phase": "implement",
         "counters": {
           "attempts": 0,
           "test_attempts": 3,
@@ -550,6 +550,7 @@
     }
   },
   "events": [
+    "2026-12-11 13:15  M1: test approved - the implementer starts",
     "2026-12-11 13:15  M1: 2 test idea(s) from the review became promises for M2's test-writer",
     "2026-12-11 13:14  M1: claude reviews the new test (final say)",
     "2026-12-11 13:14  M1: codex first pass recommends CHANGES",
