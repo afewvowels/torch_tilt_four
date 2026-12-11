@@ -172,7 +172,7 @@
     },
     "M4b": {
       "title": "JS rules port \u00b7 impl: junior \u00b7 tests: junior",
-      "phase": "review_test",
+      "phase": "implement",
       "attempts": 0,
       "review_rounds": 0,
       "escalations": 0,
@@ -181,7 +181,7 @@
       "lane_notes": [],
       "verdict_misses": 0,
       "step_started": {
-        "phase": "review_test",
+        "phase": "implement",
         "counters": {
           "attempts": 0,
           "test_attempts": 1,
@@ -195,7 +195,9 @@
       "test_attempts": 1,
       "test_author": "codex",
       "agent_errors": 0,
-      "test_feedback": "Validation passed (the run as a whole fails before the milestone is built, as it should).\n`web/test/M4b.test.js` before M4b is built: exit 1\n  failureType: 'testCodeFailure'\n  exitCode: 1\n  signal: ~\n  error: 'test failed'\n  code: 'ERR_TEST_FAILURE'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 0\n# fail 1\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 59.156481"
+      "test_feedback": "Validation passed (the run as a whole fails before the milestone is built, as it should).\n`web/test/M4b.test.js` before M4b is built: exit 1\n  failureType: 'testCodeFailure'\n  exitCode: 1\n  signal: ~\n  error: 'test failed'\n  code: 'ERR_TEST_FAILURE'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 0\n# fail 1\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 59.156481",
+      "test_ready": true,
+      "test_asked": ""
     },
     "M5a": {
       "title": "Pons wrapper and position sampler \u00b7 impl: claude \u00b7 tests: junior",
@@ -624,6 +626,7 @@
     }
   },
   "events": [
+    "2026-12-11 18:17  M4b: test approved - the implementer starts",
     "2026-12-11 18:16  M4b: claude reviews the new test",
     "2026-12-11 18:16  M4b: test validation passed",
     "2026-12-11 18:15  M4b: test-writer (codex) attempt 1",
@@ -702,8 +705,7 @@
     "2026-12-11 13:14  M1: codex reviews the new test (first pass)",
     "2026-12-11 13:13  M1: test validation passed",
     "2026-12-11 13:13  M1: LANE: test_writer created `tests/milestones/test_M0.py`, which isn't allowed - removed it",
-    "2026-12-11 13:12  M1: test-writer (claude) attempt 3",
-    "2026-12-11 13:12  M1: test review: CHANGES"
+    "2026-12-11 13:12  M1: test-writer (claude) attempt 3"
   ],
   "first_pass_turn": 1
 }

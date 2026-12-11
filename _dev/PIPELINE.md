@@ -3,7 +3,7 @@ Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_tilt_four  
 **Status:** running  
-**Updated:** 2026-12-11 18:16
+**Updated:** 2026-12-11 18:17
 
 To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_tilt_four`.
 
@@ -14,7 +14,7 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M2 Encoding, legal mask and mirroring · imp | implement | 0 | 0 | 0 |  |
 | M3 Exact solver for tiny boards · impl: jun | done | 1 | 1 | 0 | RESULT: M3 PASSED (248 passed, 3 deselected; node 1 passed) |
 | M4a Rules fixtures (games, settle, encode) · | done | 1 | 1 | 0 | RESULT: M4a PASSED (351 passed, 3 deselected; node 1 passed) |
-| M4b JS rules port · impl: junior · tests: ju | review_test | 0 | 0 | 0 |  |
+| M4b JS rules port · impl: junior · tests: ju | implement | 0 | 0 | 0 |  |
 | M5a Pons wrapper and position sampler · impl | done | 2 | 2 | 0 | RESULT: M5a PASSED (283 passed, 3 deselected; node 1 passed) |
 | M5b Label the 6×7 held-out set with Pons · i | implement | 0 | 0 | 0 |  |
 | M6a Python serial MCTS and the search fixtur | implement | 0 | 0 | 0 |  |
@@ -54,6 +54,7 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M30 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-11 18:17  M4b: test approved - the implementer starts
 - 2026-12-11 18:16  M4b: claude reviews the new test
 - 2026-12-11 18:16  M4b: test validation passed
 - 2026-12-11 18:15  M4b: test-writer (codex) attempt 1
@@ -133,4 +134,3 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 - 2026-12-11 13:13  M1: test validation passed
 - 2026-12-11 13:13  M1: LANE: test_writer created `tests/milestones/test_M0.py`, which isn't allowed - removed it
 - 2026-12-11 13:12  M1: test-writer (claude) attempt 3
-- 2026-12-11 13:12  M1: test review: CHANGES
