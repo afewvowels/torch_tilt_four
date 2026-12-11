@@ -1,6 +1,31 @@
 # TESTRESULTS.md
 Written by the orchestrator, newest first.
 
+## 2026-12-11 18:11 M4a-a1-junior: RESULT: M4a PASSED (351 passed, 3 deselected; node 1 passed)
+```
+........................................................................ [ 20%]
+........................................................................ [ 41%]
+........................................................................ [ 61%]
+........................................................................ [ 82%]
+...............................................................          [100%]
+351 passed, 3 deselected in 22.24s
+TAP version 13
+# Subtest: smoke: node test runner works
+ok 1 - smoke: node test runner works
+  ---
+  duration_ms: 1.712743
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 93.530462
+```
+
 ## 2026-12-11 15:41 M5a-r2-claude: RESULT: M5a PASSED (283 passed, 3 deselected; node 1 passed)
 ```
 ........................................................................ [ 25%]
