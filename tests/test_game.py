@@ -1,8 +1,8 @@
-"""Unit tests for tiltaz.game (M1): the Tilt Four rules per SPEC §2.3.
+"""Unit tests for tiltaz.game (M1 rules + M2 encoding/mask/mirroring): per SPEC §2.3.
 
-Independent of the milestone grader: every board literal here is hand-derived
+Independent of the milestone graders: every board literal here is hand-derived
 from the BRIEF reference cases or built cell by cell, and the random-game
-cross-check below uses a small pure-Python rules model written for this file.
+cross-checks below use small pure-Python rules models written for this file.
 """
 
 import random
@@ -19,9 +19,14 @@ from tiltaz.game import (
     P1,
     P2,
     TiltState,
+    augment_mirror,
     check_rules,
     drop,
+    encode_arrays,
     fours,
+    mirror_action,
+    mirror_board,
+    mirror_moves,
     rotate_cw,
     settle,
     tilt,
@@ -562,3 +567,322 @@ def test_random_games_match_reference_model(rules):
         assert s.legal_actions() == []
         expected_value = 0.0 if outcome == 0 else (1.0 if outcome == s.to_move else -1.0)
         assert s.terminal_value() == expected_value
+
+
+# --------------------------------------------------------------------------------------
+# M2: encode() — planes 0/1 follow the side to move, planes 2/3 are the tilt constants
+# --------------------------------------------------------------------------------------
+def _expected_planes(board_lists, to_move, ply, tilt_every):
+    """Pure-Python expected encoding for one sample (§2.3 formulae, no tiltaz)."""
+    rows = len(board_lists)
+    cols = len(board_lists[0])
+    planes = np.zeros((N_PLANES, rows, cols), dtype=np.float32)
+    for r in range(rows):
+        for c in range(cols):
+            v = board_lists[r][c]
+            planes[0, r, c] = 1.0 if v == to_move else 0.0
+            planes[1, r, c] = 1.0 if v == -to_move else 0.0
+    if tilt_every > 0:
+        planes[2].fill((tilt_every - ply % tilt_every) / 8.0)
+        planes[3].fill(tilt_every / 8.0)
+    return planes
+
+
+def test_encode_matches_the_spec_formulae_every_ply_of_a_tilt_game():
+    # Deterministic 5x5 tilt_every=4 game (no four ever appears before the plies end):
+    # columns 0-3 fill the bottom row, ply 4 tilts them into column 0, then column 4.
+    s = TiltState(5, 5, 4)
+    for ply, col in enumerate([0, 1, 2, 3, 4, 4, 4, 4]):
+        snap = lists(s.board)
+        enc = s.encode()
+        assert isinstance(enc, np.ndarray)
+        assert enc.shape == (N_PLANES, 5, 5) and enc.dtype == np.float32
+        np.testing.assert_array_equal(
+            enc, _expected_planes(snap, s.to_move, ply, s.tilt_every)
+        )
+        # encode() never touches the state
+        assert lists(s.board) == snap and s.ply == ply and not s.is_terminal()
+        s = s.play(col)
+
+
+def test_encode_tilt_off_has_zero_constant_planes():
+    s = TiltState(6, 7, 0)
+    for col in (3, 3, 4):
+        s = s.play(col)
+    enc = s.encode()
+    assert enc.shape == (N_PLANES, 6, 7) and enc.dtype == np.float32
+    assert np.all(enc[2] == 0.0) and np.all(enc[3] == 0.0)
+    assert s.plies_until_tilt() == 0
+    np.testing.assert_array_equal(
+        enc, _expected_planes(lists(s.board), s.to_move, s.ply, 0)
+    )
+
+
+def test_encode_plane_2_counts_down_and_resets_on_the_tilt_ply():
+    # 7x7, tilt_every=4: 4/8 -> 3/8 -> 2/8 -> 1/8, then back to 4/8 right after
+    # the tilt that ply 4 triggers (hand-computed from §2.3).
+    s = TiltState(7, 7, 4)
+    expected_plane2 = [0.5, 0.375, 0.25, 0.125, 0.5]
+    for ply in range(5):
+        enc = s.encode()
+        assert np.all(enc[2] == expected_plane2[ply]), f"ply {ply}"
+        assert np.all(enc[3] == 0.5)
+        if ply < 4:
+            s = s.play(ply)  # columns 0, 1, 2, 3; the fourth makes ply 4 a tilt ply
+    assert s.ply == 4 and s.last_tilt is not None and not s.is_terminal()
+
+
+# --------------------------------------------------------------------------------------
+# M2: encode() == encode_arrays(...)[0]; encode_arrays batch behaviour
+# --------------------------------------------------------------------------------------
+def _consistency_states():
+    empty = TiltState(7, 7, 4)
+    tilted = TiltState(7, 7, 4)
+    for col in (0, 1, 2, 3):
+        tilted = tilted.play(col)
+    plain = TiltState(6, 7, 0)
+    for col in (3, 3, 4):
+        plain = plain.play(col)
+    won = TiltState.from_moves(4, 4, 0, [0, 1, 0, 1, 0, 1, 0])  # P1 vertical four, ply 7
+    # R6-style full-board draw: 15 pieces from the reference case, then the last drop.
+    start = B("""
+    X O X .
+    X O X O
+    O X O X
+    O X O X
+    """)
+    drawn = TiltState.from_board(4, 4, 0, start).play(3)
+    assert won.is_terminal() and drawn.is_terminal()
+    return [("empty", empty), ("tilted", tilted), ("plain", plain), ("won", won), ("drawn", drawn)]
+
+
+def test_encode_equals_encode_arrays_for_every_state_kind():
+    for name, s in _consistency_states():
+        got = encode_arrays(
+            np.asarray(s.board * s.to_move, dtype=np.int8)[np.newaxis],
+            np.array([s.plies_until_tilt()], dtype=np.int8),
+            np.array([s.tilt_every], dtype=np.int8),
+        )
+        assert got.shape == (1, N_PLANES, s.rows, s.cols) and got.dtype == np.float32
+        np.testing.assert_array_equal(got[0], s.encode())
+
+
+def test_encode_arrays_hand_built_batch():
+    # T = 2: one tilt-on sample (interval 4, until 2 -> planes 0.25 / 0.5) and one
+    # tilt-off sample (interval 0, until 0 -> both planes 0). rel built by hand.
+    rel = np.array(
+        [
+            [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [1, -1, 0, 0]],  # to_move's pieces: +1
+            [[-1, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]],  # opponent: -1
+        ],
+        dtype=np.int8,
+    )
+    until = np.array([2, 0], dtype=np.int8)
+    interval = np.array([4, 0], dtype=np.int8)
+    got = encode_arrays(rel, until, interval)
+    assert got.shape == (2, N_PLANES, 4, 4) and got.dtype == np.float32
+    exp = np.zeros((2, N_PLANES, 4, 4), dtype=np.float32)
+    for t in range(2):
+        exp[t, 0] = rel[t] == 1
+        exp[t, 1] = rel[t] == -1
+        exp[t, 2].fill(until[t] / 8)
+        exp[t, 3].fill(interval[t] / 8)
+    np.testing.assert_array_equal(got, exp)
+    assert np.all(got[0, 2] == 0.25) and np.all(got[0, 3] == 0.5)
+    assert np.all(got[1, 2] == 0.0) and np.all(got[1, 3] == 0.0)
+    assert np.array_equal(got[0, 0][3], [1, 0, 0, 0]) and np.array_equal(got[0, 1][3], [0, 1, 0, 0])
+
+
+def test_encode_arrays_rejects_bad_shapes():
+    rel = np.zeros((2, 4, 4), dtype=np.int8)
+    with pytest.raises(ValueError):
+        encode_arrays(np.zeros((4, 4), dtype=np.int8), [0, 0], [0, 0])  # rel not 3-D
+    with pytest.raises(ValueError):
+        encode_arrays(rel, np.array([0]), np.array([0, 0]))  # until too short
+    with pytest.raises(ValueError):
+        encode_arrays(rel, np.array([0, 0]), np.array([0, 0, 0]))  # interval too long
+
+
+# --------------------------------------------------------------------------------------
+# M2: legal_mask()
+# --------------------------------------------------------------------------------------
+def test_legal_mask_is_one_exactly_on_open_columns():
+    s = TiltState(4, 4, 0)
+    for _ in range(4):
+        s = s.play(2)  # column 2 full (top O), columns 0/1/3 open
+    mask = s.legal_mask()
+    assert isinstance(mask, np.ndarray) and mask.dtype == np.uint8 and mask.shape == (4,)
+    assert np.array_equal(mask, np.array([1, 1, 0, 1], dtype=np.uint8))
+    assert [c for c in range(4) if mask[c] == 1] == s.legal_actions() == [0, 1, 3]
+
+    s = s.play(0).play(0).play(0).play(0)  # column 0 now full too (top O after 4 drops)
+    mask = s.legal_mask()
+    assert np.array_equal(mask, np.array([0, 1, 0, 1], dtype=np.uint8))
+    assert [c for c in range(4) if mask[c] == 1] == s.legal_actions() == [1, 3]
+
+    # non-square classic preset: mask length follows cols
+    mask = TiltState(6, 7, 0).legal_mask()
+    assert mask.dtype == np.uint8 and mask.shape == (7,)
+    assert np.array_equal(mask, np.ones(7, dtype=np.uint8))
+
+
+def test_legal_mask_is_all_zeros_when_the_game_is_over():
+    won = TiltState.from_moves(4, 4, 0, [0, 1, 0, 1, 0, 1, 0])
+    assert won.outcome == P1
+    assert np.array_equal(won.legal_mask(), np.zeros(4, dtype=np.uint8))
+    start = B("""
+    X O X .
+    X O X O
+    O X O X
+    O X O X
+    """)
+    drawn = TiltState.from_board(4, 4, 0, start).play(3)
+    assert drawn.outcome == 0
+    assert np.array_equal(drawn.legal_mask(), np.zeros(4, dtype=np.uint8))
+
+
+def test_legal_mask_agrees_with_legal_actions_in_random_games():
+    for rules in [(4, 4, 2), (7, 7, 4), (6, 7, 0)]:
+        rows, cols, n = rules
+        for game in range(5):
+            rng = random.Random(f"m2-mask-{rules}-{game}")
+            s = TiltState(rows, cols, n)
+            while not s.is_terminal():
+                mask = s.legal_mask()
+                assert mask.dtype == np.uint8 and mask.shape == (cols,)
+                assert [c for c in range(cols) if mask[c] == 1] == s.legal_actions()
+                s = s.play(rng.choice(s.legal_actions()))
+            assert np.array_equal(s.legal_mask(), np.zeros(cols, dtype=np.uint8))
+
+
+# --------------------------------------------------------------------------------------
+# M2: augment_mirror
+# --------------------------------------------------------------------------------------
+def test_augment_mirror_flips_planes_policy_and_mask():
+    planes = np.arange(N_PLANES * 2 * 3, dtype=np.float32).reshape(N_PLANES, 2, 3)
+    pi = np.array([0.1, 0.2, 0.7], dtype=np.float32)
+    mask = np.array([1, 0, 1], dtype=np.uint8)
+    snap = (planes.copy(), pi.copy(), mask.copy())
+    pl, pil, ml = augment_mirror(planes, pi, mask)
+    assert pl is not planes and pil is not pi and ml is not mask
+    np.testing.assert_array_equal(pl, planes[..., ::-1])
+    np.testing.assert_array_equal(pil, pi[::-1])
+    np.testing.assert_array_equal(ml, mask[::-1])
+    np.testing.assert_array_equal(pil, np.array([0.7, 0.2, 0.1], dtype=np.float32))
+    np.testing.assert_array_equal(ml, np.array([1, 0, 1], dtype=np.uint8))
+    assert ml.dtype == np.uint8 and pil.dtype == np.float32 and pl.dtype == np.float32
+    # flipping twice restores the originals exactly
+    pl2, pil2, ml2 = augment_mirror(pl, pil, ml)
+    np.testing.assert_array_equal(pl2, snap[0])
+    np.testing.assert_array_equal(pil2, snap[1])
+    np.testing.assert_array_equal(ml2, snap[2])
+    # mutating the results never touches the inputs (they must be new arrays)
+    pl[0, 0, 0] = 999.0
+    pil[0] = -1.0
+    ml[0] = 1 - ml[0]
+    np.testing.assert_array_equal(planes, snap[0])
+    np.testing.assert_array_equal(pi, snap[1])
+    np.testing.assert_array_equal(mask, snap[2])
+
+
+# --------------------------------------------------------------------------------------
+# M2: mirror helpers
+# --------------------------------------------------------------------------------------
+def test_mirror_board_reverses_columns_is_pure_and_an_involution():
+    b = B("""
+    X O .
+    . . X
+    """)
+    orig = b.copy()
+    m = mirror_board(b)
+    assert m.dtype == np.int8 and m.shape == (2, 3)
+    np.testing.assert_array_equal(m, B("""
+    . O X
+    X . .
+    """))
+    np.testing.assert_array_equal(b, orig)
+    np.testing.assert_array_equal(mirror_board(m), b)
+    rng = random.Random(12)
+    for _ in range(20):
+        rows, cols = rng.randint(4, 9), rng.randint(4, 9)
+        arr = np.array([[rng.choice((1, -1, 0)) for _ in range(cols)] for _ in range(rows)], dtype=np.int8)
+        np.testing.assert_array_equal(mirror_board(arr), arr[:, ::-1])
+
+
+def test_mirror_action_is_cols_minus_1_minus_a_and_an_involution():
+    for cols in range(MIN_SIZE, MAX_SIZE + 1):
+        for a in range(cols):
+            assert mirror_action(cols, a) == cols - 1 - a
+            assert mirror_action(cols, mirror_action(cols, a)) == a
+
+
+def test_mirror_moves_mirrors_and_resorts_into_settle_order():
+    # §2.3 order: column ascending, then from_r descending. Worked example on a
+    # 6-wide board: two columns with two falling pieces each; mirroring reverses
+    # the column groups, so the re-sort swaps their order.
+    src = [(2, 1, 5, 1), (0, 1, 3, 1), (1, 4, 5, 4), (0, 4, 2, 4)]
+    assert mirror_moves(6, src) == [(1, 1, 5, 1), (0, 1, 2, 1), (2, 4, 5, 4), (0, 4, 3, 4)]
+    assert src == [(2, 1, 5, 1), (0, 1, 3, 1), (1, 4, 5, 4), (0, 4, 2, 4)]  # input untouched
+    assert mirror_moves(4, [(2, 1, 3, 1)]) == [(2, 2, 3, 2)]  # single move (R1, mirrored)
+    assert mirror_moves(5, []) == []  # a tilt where nothing moved
+    # odd width: columns 0 and 4 of a 5-wide board trade places and keep from_r order
+    assert mirror_moves(5, [(0, 0, 1, 0), (0, 4, 2, 4)]) == [(0, 0, 2, 0), (0, 4, 1, 4)]
+
+
+# --------------------------------------------------------------------------------------
+# M2: CW/CCW equivalence — the displayed CCW game is the internal CW game mirrored
+# --------------------------------------------------------------------------------------
+def ref_rot_ccw(g):
+    """Counter-clockwise rotation: the inverse of §2.3's rotate_cw. For a square
+    n x n grid, new[r][c] = old[c][n-1-r] (checked against ref_rotate below)."""
+    n = len(g)
+    return [[g[c][n - 1 - r] for c in range(n)] for r in range(n)]
+
+
+@pytest.mark.parametrize("rules", [(4, 4, 2), (4, 4, 3), (7, 7, 3), (7, 7, 4), (7, 7, 5)])
+def test_ccw_display_games_match_the_internal_cw_state(rules):
+    """Play random DISPLAYED columns d in an independent CCW model; play
+    mirror_action(cols, d) internally. After every ply: mirror_board(state.board)
+    equals the CCW board, outcomes are equal, and on tilt plies
+    mirror_moves(cols, state.last_tilt) equals the CCW model's settle moves."""
+    rows, cols, n = rules
+    assert rows == cols
+    # the CCW helper really is the inverse of the §2.3 CW rotation
+    sample = [[(r + c) % 3 - 1 for c in range(5)] for r in range(5)]
+    assert ref_rot_ccw(sample) == ref_rotate(ref_rotate(ref_rotate(sample)))
+    for game in range(20):
+        rng = random.Random(f"m2-ccw-{rules}-{game}")
+        s = TiltState(rows, cols, n)
+        g = [[0] * cols for _ in range(rows)]  # displayed CCW board (test-owned)
+        mover = P1
+        outcome = None
+        tilts = 0
+        for ply in range(1, rows * cols + 1):
+            d = rng.choice([c for c in range(cols) if g[0][c] == 0])
+            # --- displayed CCW step (independent model) ---
+            g, _row = ref_drop(g, d, mover)
+            disp_moves = None
+            if mover in ref_fours(g):
+                outcome = mover
+            elif n > 0 and ply % n == 0:
+                g, disp_moves = ref_settle(ref_rot_ccw(g))
+                found = ref_fours(g)
+                outcome = 0 if len(found) == 2 else (found.pop() if found else None)
+            if outcome is None and all(v != 0 for row in g for v in row):
+                outcome = 0
+            # --- internal CW step ---
+            s = s.play(mirror_action(cols, d))
+            where = f"{rules} game {game} ply {ply}"
+            assert lists(mirror_board(s.board)) == g, where
+            assert s.outcome == outcome, where
+            assert [c for c in range(cols) if s.legal_mask()[c] == 1] == s.legal_actions(), where
+            if disp_moves is None:
+                assert s.last_tilt is None, where
+            else:
+                assert [tuple(m) for m in mirror_moves(cols, s.last_tilt)] == disp_moves, where
+                tilts += 1
+            if outcome is not None:
+                break
+            mover = -mover
+        assert s.is_terminal() and outcome in (P1, P2, 0)
+        assert tilts > 0, f"{rules} game {game} saw no tilt"

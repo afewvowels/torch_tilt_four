@@ -7,7 +7,8 @@ a tilt: every `tilt_every` plies the board turns 90 degrees clockwise
 
 P1 = 1 moves first, P2 = -1, EMPTY = 0. An action is a column 0..cols-1; the
 policy and mask vectors have length cols. The rules only know CW: a CCW game
-is the same internal game shown mirrored (mirroring lives in M2 and the UI).
+is the same internal game shown mirrored (`mirror_board`, `mirror_action`,
+`mirror_moves`; the UI and tests use them, the net never does).
 
 Pure functions (`drop`, `rotate_cw`, `settle`, `tilt`, `fours`) never modify
 their input; `TiltState.play` returns a new state and leaves the old one alone.
@@ -24,7 +25,7 @@ EMPTY = 0
 MIN_SIZE = 4
 MAX_SIZE = 9
 MAX_INTERVAL = 8
-N_PLANES = 4  # encoding planes; the encoding itself comes in M2.
+N_PLANES = 4  # encoding planes; `encode` / `encode_arrays` build them (M2).
 
 
 def _check_dim(name, v):
@@ -133,6 +134,82 @@ def fours(board) -> set:
     return found
 
 
+def mirror_board(board):
+    """The display mirror of `board`: columns reversed, `board[:, ::-1]`.
+
+    The rules only know CW; a CCW game is the same internal game shown
+    mirrored. Pure: the input is never modified; the result is a new
+    C-contiguous array.
+    """
+    return board[:, ::-1].copy()
+
+
+def mirror_action(cols, a):
+    """Displayed column `a` -> internal column `cols - 1 - a`.
+
+    The mirror is an involution: mirror_action(cols, mirror_action(cols, a))
+    == a for every column.
+    """
+    return cols - 1 - a
+
+
+def mirror_moves(cols, moves):
+    """Mirror settle moves for the display and re-sort them into the §2.3
+    order: column ascending, then from_r descending (lowest piece first).
+
+    Each move (from_r, from_c, to_r, to_c) becomes (from_r, cols-1-from_c,
+    to_r, cols-1-to_c). Returns a new list of tuples; the input is never
+    modified.
+    """
+    mirrored = [(fr, cols - 1 - fc, tr, cols - 1 - tc) for fr, fc, tr, tc in moves]
+    mirrored.sort(key=lambda m: (m[1], -m[0]))
+    return mirrored
+
+
+def encode_arrays(rel, until, interval):
+    """Build the §2.3 encoding for a batch of positions.
+
+    `rel` is int8 (T, rows, cols) with rel = board * to_move; `until` is
+    int8 (T,) with the plies_until_tilt of each position; `interval` is
+    int8 (T,) with each position's tilt_every. Returns float32
+    (T, N_PLANES, rows, cols): plane 0 = rel == 1, plane 1 = rel == -1,
+    plane 2 = all until / 8, plane 3 = all interval / 8 (planes 2-3 are
+    all 0 when tilt is off, because then until and interval are 0).
+    """
+    rel = np.asarray(rel)
+    until = np.asarray(until)
+    interval = np.asarray(interval)
+    if rel.ndim != 3:
+        raise ValueError(f"rel must be 3-D (T, rows, cols), got ndim={rel.ndim}")
+    t, rows, cols = rel.shape
+    if until.shape != (t,) or interval.shape != (t,):
+        raise ValueError(
+            f"until and interval must have shape ({t},), "
+            f"got {until.shape} and {interval.shape}"
+        )
+    out = np.zeros((t, N_PLANES, rows, cols), dtype=np.float32)
+    out[:, 0] = rel == 1
+    out[:, 1] = rel == -1
+    out[:, 2] = (until.astype(np.float32) / 8.0)[:, None, None]
+    out[:, 3] = (interval.astype(np.float32) / 8.0)[:, None, None]
+    return out
+
+
+def augment_mirror(planes, pi, mask):
+    """Flip ONE sample left-right (§2.3): planes[..., ::-1], pi[::-1],
+    mask[::-1], returned as new arrays (the inputs are never modified, and
+    mutating the results never touches them).
+
+    Only for tilt-off samples: for a tilt-on sample it would turn a CW game
+    into a CCW one.
+    """
+    return (
+        planes[..., ::-1].copy(),
+        pi[::-1].copy(),
+        mask[::-1].copy(),
+    )
+
+
 class TiltState:
     """One position of a Tilt Four game. Immutable under `play`: it returns a
     new state and leaves this one unchanged.
@@ -200,6 +277,30 @@ class TiltState:
         if self.is_terminal():
             return []
         return [c for c in range(self.cols) if self.board[0, c] == EMPTY]
+
+    def legal_mask(self) -> np.ndarray:
+        """uint8 (cols,): 1 exactly on the open columns (`board[0][c] == 0`),
+        all zeros when the game is over.
+        """
+        if self.is_terminal():
+            return np.zeros(self.cols, dtype=np.uint8)
+        return (self.board[0] == EMPTY).astype(np.uint8)
+
+    def encode(self) -> np.ndarray:
+        """float32 (N_PLANES, rows, cols), §2.3: plane 0 = board == to_move,
+        plane 1 = board == -to_move, plane 2 = all plies_until_tilt() / 8,
+        plane 3 = all tilt_every / 8 (planes 2-3 all 0 when tilt is off).
+
+        Built through `encode_arrays`, so `encode()` equals
+        `encode_arrays(board * to_move, [plies_until_tilt()], [tilt_every])[0]`
+        by construction.
+        """
+        rel = (self.board * self.to_move)[np.newaxis]
+        return encode_arrays(
+            rel,
+            np.array([self.plies_until_tilt()], dtype=np.int8),
+            np.array([self.tilt_every], dtype=np.int8),
+        )[0]
 
     def play(self, c):
         """Play column `c`; returns a new state (this one is unchanged).
