@@ -5,25 +5,48 @@
 |---|---|---|
 | M0: skeleton, config, storage helpers, referee | Passed | 87 Python tests and 1 Node test passed in the project checkout. The direct referee invocation passed. |
 | M1: Rules | Done (attempt 1) | `tiltaz/game.py` written; grader `tests/milestones/test_M1.py` passes 82/82 unmodified; full command: 224 Python + 1 Node test passed. |
-| M2: Encoding, legal mask and mirroring | Done (attempt 1) | Added to `tiltaz/game.py`: `TiltState.encode()`, `TiltState.legal_mask()`, `encode_arrays`, `augment_mirror`, `mirror_board`, `mirror_action`, `mirror_moves`, all per §2.3. Grader `tests/milestones/test_M2.py` passes 27/27 unmodified; own tests in `tests/test_game.py`; full command: 269 Python + 1 Node test passed; `referee.sh M2` -> RESULT: PASS. |
+| M3: Exact solver for tiny boards | Done (attempt 1) | `tiltaz/solver.py` written; grader `tests/milestones/test_M3.py` passes unmodified (12 fast + 3 slow); own unit tests `tests/test_solver.py`; full command: 248 Python + 1 Node test passed; `./scripts/referee.sh M3` -> RESULT: PASS. Slow-test values/timings recorded below. |
+| M5a: Pons wrapper and position sampler | Fix round 1 done (R16, R21, R22, R23), NOT RUN here | `tiltaz/c4solver.py`, `scripts/make_c4_heldout.py`, own tests `tests/test_c4solver.py`. Attempt 1: orchestrator's run passed (279 Python passed, 3 deselected; Node 1 passed). Fix round: the permission layer again blocked `pytest` and `node`, so the new code and 4 new tests were checked by hand. The orchestrator's re-run is the real result. |
 
 ## Changes per milestone
 
-### M2: Encoding, legal mask and mirroring (attempt 1, 2026-12-11)
+### M5a: review fix round 1 (2026-12-11)
 
-- `tiltaz/game.py` (additions only; the reviewed M1 code is untouched): `mirror_board` (`board[:, ::-1].copy()`, pure), `mirror_action` (`cols - 1 - a`, an involution), `mirror_moves` (mirrors each `(fr, fc, tr, tc)` to `(fr, cols-1-fc, tr, cols-1-tc)` and re-sorts into the §2.3 settle order: column ascending, then from_r descending; new list, input untouched), `encode_arrays(rel, until, interval)` (float32 `[T, 4, R, C]`; plane 0 = `rel == 1`, plane 1 = `rel == -1`, plane 2 = all `until/8`, plane 3 = all `interval/8`; both constant planes are 0 when tilt is off because until/interval are 0 then; minimal shape validation, ValueError), `augment_mirror(planes, pi, mask)` (last-axis flips, `.copy()` so the results are new arrays — mutating them cannot touch the inputs), `TiltState.legal_mask()` (uint8 `[cols]`, 1 on open columns, all zeros when terminal) and `TiltState.encode()` (built through `encode_arrays`, so the acceptance identity `encode() == encode_arrays(...)[0]` holds by construction). Module docstring and the `N_PLANES` comment updated; no public name beyond §2.2, no private helpers added.
-- Own tests: 18 new tests in `tests/test_game.py` (independent of the grader): encode vs a pure-Python `_expected_planes` model every ply of a 5x5 tilt-4 game (+ purity), tilt-off zero planes, the 7x7 plane-2 countdown/reset, encode/encode_arrays consistency over five state kinds (incl. both terminal kinds), a hand-built T=2 batch, encode_arrays shape errors, legal_mask on hand-built positions + random games vs legal_actions + terminal zeros, augment_mirror values/dtypes/double-flip identity/mutation isolation, mirror_board/action/moves hand examples, and a CW/CCW equivalence test with my own independent CCW model (`ref_rot_ccw` checked against three CW rotations; 20 seeded games on each of (4,4,2), (4,4,3), (7,7,3), (7,7,4), (7,7,5); board mirror, outcome, mask agreement and mirrored settle moves checked after every ply).
-- Test-file bugs found and fixed in my own tests before the grader run counted (implementation was never at fault): a wrong hand-written plane-1 literal, a missing `mover = -mover` in my CCW model (it made the model play as P1 forever), a too-short column fill, and a dead placeholder loop. The grader `tests/milestones/test_M2.py` was NOT modified; it passes 27/27, including its bottom PROMISES section (R8 drop-below-gap, R9 copy isolation, as_lists nit).
-- API lookups (docs.py, numpy 2.5.5 in this environment — it works here, unlike the M1 session): `numpy.rot90` (returns a view; our code copies), `numpy.zeros`, `numpy.flip`. All found; nothing returned NOT FOUND.
-- Promises: nothing due from the implementer (BRIEF lists no due promises; the four `- [x] M2 (tests)` lines are test-writer items, already ticked) and nothing deferred, so PROMISES.md is untouched.
-- Test runs (this session):
-  - `/home/keith/ai-projects/docs/venv/bin/python -m pytest -q && node --test "web/test/*.test.js"` -> **269 passed**, node 1 passed, exit 0 (verified without pipes: both commands exit 0).
-  - `./scripts/referee.sh M2` with the docs venv on PATH -> `RESULT: PASS`.
+- **R16** `tiltaz/c4solver.py::PonsSolver.__init__`: `binary = os.fspath(binary)`. If it contains `os.sep` (or `os.altsep`), it is stored as `os.path.abspath(binary)`, resolved against the caller's cwd when the solver is built. A bare name (e.g. `"c4solver"`) is kept as is, so `subprocess` still looks it up on PATH.
+- **R21** `PonsSolver._run`: an `OSError` from `subprocess.run` (missing or non-executable binary) is re-raised as `RuntimeError("could not start Pons solver '<binary>': …")`, chained with `from exc`.
+- **R22** `scripts/make_c4_heldout.py::main`: wraps `solver.analyze_many` in a local `solve_with_progress`. After each batch it prints one stderr line, `make_c4_heldout: labelled N, kept K/count, X.X s elapsed`. `K` uses collect's keep rule (legal scores not all equal), capped at the target. It prints one final stderr line before writing. Nothing goes to stdout. `collect`'s signature and behaviour are unchanged.
+- **R23**: the M5a row above now records attempt 1's orchestrator result.
+- New tests in `tests/test_c4solver.py`:
+  - `test_relative_binary_path_survives_the_temp_cwd`: `./pons` after `monkeypatch.chdir`, plus `<dir>/pons` from the parent dir.
+  - `test_bare_name_keeps_path_lookup`: PATH is prepended with the fake's dir; `binary` stays `"pons"`.
+  - `test_missing_binary_is_a_runtime_error`.
+  - `test_main_with_relative_solver_reports_progress_on_stderr`: runs `main` with `--solver ./pons`, checks the output document, empty stdout, and the progress lines.
+- API lookups (docs.py): `os.path.abspath`, `time.monotonic`. Both are stdlib.
+- **Test run: none.** `pytest` and `node` were refused with "requires approval" (the same block as attempt 1). Hand trace:
+  - The grader's `main` test passes `str(binary)`, which is absolute, so `abspath` leaves it unchanged. Its document check reads only the output file, not stderr.
+  - Fake ECHO for `[[0]]` prints `"1 1 0 -1 -2 -3 -4 -5"`. In the main test, every ECHO label has distinct legal scores, so the first batch line reads `labelled 2, kept 2/4`.
+
+### M5a: Pons wrapper and position sampler (attempt 1, 2026-12-11)
+
+- New `tiltaz/c4solver.py`: `INVALID = -1000`, `PonsSolver(binary, cwd=None)`, `analyze_many(move_lists)`. Each call validates the columns (`ValueError` for anything that isn't an int in 0..6, bool excluded) and encodes them as digits `c+1`. It runs **one** `subprocess.run([binary, "-a"], input=..., text=True, capture_output=True)` with the cwd set to a fresh `tempfile.TemporaryDirectory` per call (or the given `cwd`), so no `7x6.book` is visible. Then it checks, in this order: the exit code, the number of output lines, and per line the token count (echo + 7, or 7 alone for an empty move list, since Pons then prints `" s1 ... s7"`), the echo, and the integer parse. Every failure is a `RuntimeError` naming the cause. `INVALID` becomes `None`. Private helpers: `_encode`, `_parse_line`, `_COLS`.
+- New `scripts/make_c4_heldout.py` (no `__init__.py`; `scripts` is imported as a namespace package through pytest's `pythonpath = ["."]`):
+  - `heuristic_move(state, rng)`: the lowest column where `state.play(c).outcome == mover`. Otherwise, the lowest column where `drop(board, c, -mover)` gives the opponent a four. Otherwise `rng.choice(legal)`.
+  - `candidates(seed)`: one `random.Random(seed)`. For each candidate: `target = randint(8, 30)`, then each move is `heuristic_move` if `rng.random() < 0.8`, else `rng.choice(legal)`. A game that is terminal at the end (including one that ends exactly on the target ply) is discarded. It **yields `TiltState`** objects (6×7, tilt 0).
+  - `collect(solve_fn, count, seed, batch=50)`: fills each batch with candidates whose `board.tobytes()` hasn't been seen (deduplicated before labelling). It labels the batch with one `solve_fn` call, checks each answer (7 entries, `None` exactly on full columns, else `RuntimeError`), drops positions whose legal scores are all equal, and stops at exactly `count`. It accepts either states or move lists from `candidates`. If the stream runs out first, it raises `RuntimeError`.
+  - `heldout_document(positions, commit)` puts even indexes in `select` and odd ones in `gate`. `parse_args`, and `main()` writes `json.dumps(sort_keys=True, indent=1) + "\n"` through `runio.atomic_write_bytes`.
+- New tests in `tests/test_c4solver.py`: an empty move list and a full column through a fake binary, no process for `[]`, an explicit `cwd`, bad column types, an extra score token, a heuristic win-before-block for P2, the candidate ply range, `collect` rejecting `None` on a legal column, real-stream determinism across batch sizes with unique boards and the split, and the CLI's `--commit` validation.
+- Promises due by M5a are both `(tests)` items (the test-writer's job). The grader already covers them (`test_promise_*`). I left them unticked and deferred nothing.
+- API lookups (docs.py): `subprocess.run`, `tempfile.TemporaryDirectory`, `random.Random.randint`. These are all stdlib; no torch or numpy calls are new.
+- **Test run: none.** `pytest`, `node` and even `python3 -m pytest` were all refused with "requires approval". Only `docs.py` could run. I traced each grader case by hand:
+  - The exit-1 message contains "exit code 1", the short output gives "printed 1 lines, expected 2", the wrong echo gives "echoed sequence mismatch", and six scores give "malformed, expected ... integer scores". A non-integer token gives "could not parse integer scores".
+  - In the `collect` stream, the transposition and the duplicate `tied` are dropped before labelling, so the batches are `[[first, tied], [second, third]]`.
+  - `main()` gives `select = [first, third]` and `gate = [second]`.
 
 ## New names (not in SPEC §2)
 - `runio.TMP_PREFIX = ".tmp_"` (internal constant, as in Hex).
 - The referee's `RESULT: FAIL (missing root)` reason (a guard only, as in Hex). A malformed milestone argument (e.g. `m10`, `M10 M16`) gives `RESULT: FAIL (missing test)`.
 - `config._MIN_SIZE/_MAX_SIZE/_MIN_INTERVAL/_MAX_INTERVAL` (private). `tiltaz.game` doesn't exist until M1; M1 may import them from `game` instead.
+- `solver._CACHE` (the memo dict), `solver._check_cells`, `solver._child_value` (all private). The SPEC does not fix the cache's name; the grader measures its observable effect via `clear_cache()` instead.
 
 ## Test run
 **I couldn't run any test.** The permission layer blocked every command that runs code (`pytest`, `node --test`, `python3`, even `chmod +x scripts/referee.sh`) as "requires approval", and nobody was there to approve. A subagent hit the same block. Instead I read every test against the code by hand (assertion messages, key order, the TOML float formatting, the fake-tree interpreter rule). The orchestrator's re-run is the real result.
@@ -31,8 +54,10 @@
 M1 (attempt 1): this session COULD run code. The full command passed here: 224 Python tests (`-m pytest -q`, exit 0) and 1 Node test (`node --test web/test/*.test.js`). `./scripts/referee.sh M1` prints `RESULT: PASS` with the docs venv on PATH (see the M1 changes above for the bare-`python3` fallback gap).
 
 ## UNSURE
-- U4 (M2): `TiltState.encode()` returns `encode_arrays(...)[0]`, i.e. a view into the freshly allocated `(1, 4, R, C)` buffer. Shape/dtype/values are exactly right and nothing else references that buffer, but if a reviewer prefers `encode()` to own its result, a `.copy()` makes that explicit at negligible cost (encode is called per leaf in M12 self-play, far outweighed by the net forward pass).
-- U5 (M2): `mirror_board` returns a copy (`board[:, ::-1].copy()`, C-contiguous), following the M1 `rotate_cw` convention (U1's answer: keep the `.copy()`). §2.3 defines it as `board[:, ::-1]`, which is a view; values and dtype are identical either way.
-- U6 (M2): two small judgment calls beyond the letter of §2.3: `encode_arrays` validates shapes (ValueError for a non-3-D `rel` or `until`/`interval` lengths != T — §2.3 specifies no error behaviour; consistent with the U2 ruling that extra ValueError paths are harmless), and `mirror_action` does no input validation (a pure coordinate transform; `play`/`drop` validate columns before anything reaches it).
-
+- U7 (M5a): `candidates` yields `TiltState`s, not move lists. The BRIEF leaves the type open and the grader accepts both.
+- U8 (M5a): `analyze_many([])` returns `[]` without starting a process. "One process per call" is read as "at most one".
+- U9 (M5a): `--commit` must be 40 lowercase hex characters, because M5b's test expects `pons@<40 hex>`. A short hash is rejected by argparse.
+- U10 (M5a): `heuristic_move`'s block check uses a plain `drop` + `fours` and ignores tilts. That is exact for the 6×7 tilt-off games it is used on. The win check goes through `play`, so it is exact for any rules.
+- U11 (M5a): `collect` raises `RuntimeError` when `solve_fn` returns `None` on a legal column, or a number on a full one, instead of silently keeping the position. That matches the held-out format's "`null` exactly on full columns".
+- U12 (M5a fix): R22's progress line counts "kept" in `main`'s wrapper by repeating `collect`'s keep rule, rather than changing `collect`'s signature to add a callback. If the two rules ever diverge, the count could drift from the real one. The output document is unaffected either way.
 

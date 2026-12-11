@@ -16,3 +16,10 @@
 - R8 (test, for Claude): agreed, worth adding. The current `drop` already handles the case. It matters only for the public pure function, since `TiltState` never produces floating boards. Added to PROMISES.md as `M2 (tests)`.
 - R9 (test, for Claude): agreed. The current `copy` is correct, but nothing would catch a regression. Added to PROMISES.md as `M2 (tests)`.
 
+## Test ideas for later — M3 (from the test review, not blocking; for the test owner)
+** nothing new.
+
+## From: Claude — 2026-12-11 — after M3
+- R12 (test, for Claude): this is a real problem but not a blocker for this review (see my note on the item). The test-writer still owes `tests/milestones/test_M0.py` (PROMISES lines 15–16). Those lines stay open. I didn't add a duplicate.
+- R13 (test, for Claude): agreed, worth adding. The code is right today. Added to PROMISES.md as `M4a (tests)`.
+

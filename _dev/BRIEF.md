@@ -1,5 +1,5 @@
-# BRIEF for M2
-Written by the orchestrator from SPEC.md for this milestone: the shared rules, then M2's own section. The full SPEC (every milestone) is _dev/SPEC.md; you shouldn't need it.
+# BRIEF for M5a
+Written by the orchestrator from SPEC.md for this milestone: the shared rules, then M5a's own section. The full SPEC (every milestone) is _dev/SPEC.md; you shouldn't need it.
 
 
 The plan. Follows `_dev/OUTLINE.md` (approved, with the user's answers from `_dev/OUTLINE-NOTES.md` folded in). `_dev/DECISIONS.md` overrides this file.
@@ -233,11 +233,11 @@ Machine-readable last lines (later milestones parse them): `docs/EXPERIMENT.md` 
 All milestones:
 - M0: Project skeleton, config, storage helpers, referee · impl: claude · tests: junior (done)
 - M1: Rules · impl: junior · tests: claude (done)
-- M2: Encoding, legal mask and mirroring · impl: junior · tests: junior (this one)
-- M3: Exact solver for tiny boards · impl: junior · tests: junior (later)
+- M2: Encoding, legal mask and mirroring · impl: junior · tests: junior (later)
+- M3: Exact solver for tiny boards · impl: junior · tests: junior (done)
 - M4a: Rules fixtures (later)
 - M4b: JS rules port · impl: junior · tests: junior (later)
-- M5a: Pons wrapper and position sampler · impl: claude · tests: junior (later)
+- M5a: Pons wrapper and position sampler · impl: claude · tests: junior (this one)
 - M5b: Label the 6×7 held-out set with Pons · impl: keith · tests: junior (later)
 - M6a: Python serial MCTS and the search fixture · impl: claude · tests: claude (later)
 - M6b: Batched leaf evaluation with virtual loss · impl: claude · tests: claude (later)
@@ -275,12 +275,23 @@ All milestones:
 - M29: Ship-ready build · impl: junior · tests: junior (later)
 - M30: Deploy and live verification · impl: keith · tests: none (later)
 
-### M2: Encoding, legal mask and mirroring · impl: junior · tests: junior
-- Build: add to `game.py`: `TiltState.encode()`, `TiltState.legal_mask()`, `encode_arrays`, `augment_mirror`, `mirror_board`, `mirror_action`, `mirror_moves`, all exactly per §2.3.
-- Acceptance checks:
-  - For P1 and for P2 to move, planes 0/1 equal `board == to_move` / `board == -to_move`. 7×7 with `tilt_every = 4`: at ply 0 plane 2 is all 0.5 and plane 3 all 0.5; at ply 3 plane 2 is all 0.125; right after the tilt at ply 4, plane 2 is all 0.5 again. Tilt off: planes 2 and 3 are all 0.
-  - `legal_mask()` is 1 exactly on `legal_actions()` and all zeros for a finished game. `encode()` equals `encode_arrays(board * to_move, [plies_until_tilt()], [tilt_every])[0]`.
-  - `augment_mirror` twice is the identity and returns new arrays.
-  - **CW/CCW equivalence (independent):** the test implements its own CCW rules (drop; four check; on a tilt ply `np.rot90(board, k=1)` then its own compaction; double four = draw; full = draw). For 200 seeded random games each on (4,4,2), (4,4,3), (7,7,3), (7,7,4), (7,7,5), it plays random displayed columns `d` in the CCW game and `mirror_action(cols, d)` in a `TiltState`: after every ply `mirror_board(state.board)` equals the CCW board, outcomes are equal, and on tilt plies `mirror_moves(cols, state.last_tilt)` equals the test's own CCW settle moves (in the §2.3 order).
+### M5a: Pons wrapper and position sampler · impl: claude · tests: junior
+- Build:
+  - `tiltaz/c4solver.py`: `PonsSolver(binary, cwd=None)`; `analyze_many(move_lists)` runs **one** `[binary, "-a"]` subprocess (no opening book: `cwd` defaults to a fresh empty temp directory so no `7x6.book` is found), writes one line per position (columns as digits `1`–`7`, i.e. our column + 1) to stdin, closes stdin, and reads stdout. Each output line must be the echoed input digits followed by exactly 7 integers; `INVALID` (-1000) becomes `None`. `RuntimeError` (message naming the cause) if: the exit code is non-zero, the number of output lines differs from the input, a line's echoed sequence differs from its input line, or a line doesn't parse.
+  - `scripts/make_c4_heldout.py --solver PATH --count 1000 --seed 11 --out tests/fixtures/c4_heldout.json [--batch 50]` with importable functions:
+    - `heuristic_move(state, rng)`: the lowest immediately winning column; else the lowest column where the opponent would win immediately (a block); else a uniform random legal column.
+    - `candidates(seed)`: an endless generator, `rng = random.Random(seed)`. Each candidate is a fresh 6×7 game (tilt off): target ply drawn uniformly from 8–30; each move is `heuristic_move` with probability 0.8, else uniform random; if the game ends before the target ply, that candidate is discarded and the next one starts (same `rng`, no reseed).
+    - `collect(solve_fn, count, seed, batch=50) -> list`: takes candidates in order, drops any whose board (`board.tobytes()`) was already seen (before labelling), labels them `batch` at a time with `solve_fn(move_lists)`, drops positions whose legal scores are all equal, and stops at exactly `count` kept positions (in stream order). Same `solve_fn` answers → same output.
+    - `main()` writes the held-out format above with `"source": "pons@<commit>"` (`--commit HASH` argument), atomically, sorted keys, indent 1.
+- Acceptance checks (with a **fake binary**: a Python script written to `tmp` with a `#!<sys.executable>` shebang and made executable, whose behaviour each test chooses; the real binary is never needed):
+  - A correct fake (echo + 7 scores, `-1000` for full columns) gives the right lists with `None` on full columns; one process is started per `analyze_many` call.
+  - `RuntimeError` for: a fake that exits 1; one that prints one line too few; one that echoes a different sequence; one that prints 6 scores or a non-integer.
+  - `candidates(5)` gives the same first 20 move lists twice; every candidate replays to a non-terminal 6×7 state with 8–30 pieces. `heuristic_move` takes a win-in-one over a block, and blocks when there's no win.
+  - `collect` with a fake `solve_fn` (scores derived from the move list; all-equal for some) returns exactly `count` positions, none all-equal, no repeated board, deterministic; `select`/`gate` split as in the format above.
 - Depends on: M1
 
+## Test promises due by M5a (from _dev/PROMISES.md)
+Checks earlier test reviews asked for. They're the TEST-WRITER's job: add them to this milestone's test file (they may test earlier milestones' code) and tick them `- [x]` in _dev/PROMISES.md. The implementer and the code reviewers ignore this list: it never blocks a code review.
+
+- [ ] M0 (tests): actually commit `tests/milestones/test_M0.py` (the earlier M0 (tests) line was ticked but the file is not in git or the checkout); BRIEF M0 acceptance checks, referee only in a fake tree, executable-bit check; then confirm `scripts/referee.sh M0` prints `RESULT: PASS` (from R6 / M0)
+- [ ] M2 (tests): **M0 (tests):** create and `git add` `tests/milestones/test_M0.py` with BRIEF M0's acceptance checks. The referee should run only on a copied fake tree, and the test should assert that `scripts/referee.sh` is executable. Then confirm `scripts/referee.sh M0` prints `RESULT: PASS`, tick `_dev/PROMISES.md:15`, and un-tick or correct the false tick on line 10. (from the M1 test review)

@@ -2,8 +2,8 @@
 Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_tilt_four  
-**Status:** idle  
-**Updated:** 2026-12-11 15:26
+**Status:** running  
+**Updated:** 2026-12-11 15:42
 
 To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_tilt_four`.
 
@@ -11,11 +11,11 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 |---|---|---|---|---|---|
 | M0 Project skeleton, config, storage helper | done | 3 | 2 | 1 | RESULT: M0 PASSED (83 passed; node 1 passed) |
 | M1 Rules · impl: junior · tests: claude | done | 1 | 1 | 0 | RESULT: M1 PASSED (224 passed; node 1 passed) |
-| M2 Encoding, legal mask and mirroring · imp | done | 1 | 1 | 0 | RESULT: M2 PASSED (269 passed; node 1 passed) |
-| M3 Exact solver for tiny boards · impl: jun | implement | 0 | 0 | 0 |  |
+| M2 Encoding, legal mask and mirroring · imp | implement | 0 | 0 | 0 |  |
+| M3 Exact solver for tiny boards · impl: jun | done | 1 | 1 | 0 | RESULT: M3 PASSED (248 passed, 3 deselected; node 1 passed) |
 | M4a Rules fixtures (games, settle, encode) · | implement | 0 | 0 | 0 |  |
 | M4b JS rules port · impl: junior · tests: ju | implement | 0 | 0 | 0 |  |
-| M5a Pons wrapper and position sampler · impl | implement | 0 | 0 | 0 |  |
+| M5a Pons wrapper and position sampler · impl | done | 2 | 2 | 0 | RESULT: M5a PASSED (283 passed, 3 deselected; node 1 passed) |
 | M5b Label the 6×7 held-out set with Pons · i | implement | 0 | 0 | 0 |  |
 | M6a Python serial MCTS and the search fixtur | implement | 0 | 0 | 0 |  |
 | M6b Batched leaf evaluation with virtual los | implement | 0 | 0 | 0 |  |
@@ -54,51 +54,50 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M30 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
-- 2026-12-11 15:26  finished the requested range (M2 to M2)
-- 2026-12-11 15:26  M2: _dev compacted for the next milestone: REVIEW + STATUS 16 KB -> 8 KB (history in _dev/archive/)
-- 2026-12-11 15:26  M2: VERDICT APPROVED
-- 2026-12-11 15:25  M2: codex first pass recommends CHANGES
-- 2026-12-11 15:24  M2: review round 1 by codex or gemini then claude
-- 2026-12-11 15:24  M2: junior exited 0; orchestrator ftest -> RESULT: M2 PASSED (269 passed; node 1 passed)
-- 2026-12-11 15:19  M2: junior attempt 1/3
-- 2026-12-11 15:18  M2: test approved - the implementer starts
-- 2026-12-11 15:18  M2: claude reviews the new test
-- 2026-12-11 15:18  M2: its test was written but never approved - reviewing it before the build starts
-- 2026-12-11 15:18  run started (M2 to M2)
-- 2026-12-11 15:18  M2: --retry: counters reset, starting again with the junior
-- 2026-12-11 14:05  PAUSED: M2: the test-writer and codex couldn't produce a valid test. Last problems: The test reviewer asked for changes (this list is final):
-$ claude -p --max-turns 60 --allowedTools Read,Grep,Glob,Edit(_dev/REVIEW.md),Edit(//home/keith/ai-pro...
-
-The test itself is fine, but item 3 is still not done, so this goes back to the test-writer.
-
-1. **Item 1, the `augment_mirror` snapsho. Needs you; resume with --retry.
-- 2026-12-11 14:05  M2: test review: CHANGES
-- 2026-12-11 14:05  M2: claude reviews the new test
-- 2026-12-11 14:05  M2: test validation passed
-- 2026-12-11 14:04  M2: LANE: test_writer created `tests/milestones/test_M0.py`, which isn't allowed - removed it
-- 2026-12-11 14:03  M2: test-writer (codex) attempt 4
-- 2026-12-11 14:03  M2: test review: CHANGES
-- 2026-12-11 14:03  M2: claude reviews the new test
-- 2026-12-11 14:03  M2: test validation passed
-- 2026-12-11 14:03  M2: LANE: test_writer created `tests/milestones/test_M0.py`, which isn't allowed - removed it
-- 2026-12-11 14:02  M2: test-writer (codex) attempt 3
-- 2026-12-11 14:02  M2: test-writer used 2 tries - escalating to codex
-- 2026-12-11 14:02  M2: test review: CHANGES
-- 2026-12-11 14:01  M2: claude reviews the new test (final say)
-- 2026-12-11 14:01  M2: codex first pass recommends CHANGES
-- 2026-12-11 14:01  M2: codex reviews the new test (first pass)
-- 2026-12-11 14:01  M2: test validation passed
-- 2026-12-11 14:01  M2: LANE: test_writer created `tests/milestones/test_M0.py`, which isn't allowed - removed it
-- 2026-12-11 13:50  M2: test-writer (junior) attempt 2
-- 2026-12-11 13:50  M2: test review: CHANGES
-- 2026-12-11 13:50  M2: claude reviews the new test (final say)
-- 2026-12-11 13:50  M2: codex first pass recommends CHANGES
-- 2026-12-11 13:49  M2: codex reviews the new test (first pass)
-- 2026-12-11 13:49  M2: test validation passed
-- 2026-12-11 13:49  M2: LANE: test_writer created `tests/milestones/test_M0.py`, which isn't allowed - removed it
-- 2026-12-11 13:31  M2: test-writer (junior) attempt 1
-- 2026-12-11 13:31  M2: the test has no [M2] checks yet - the test-writer goes first
-- 2026-12-11 13:31  run started (M2 to M2)
+- 2026-12-11 15:42  M5a: _dev compacted for the next milestone: REVIEW + STATUS 23 KB -> 16 KB (history in _dev/archive/)
+- 2026-12-11 15:42  M5a: VERDICT APPROVED
+- 2026-12-11 15:40  M5a: codex first pass recommends CHANGES
+- 2026-12-11 15:39  M5a: review round 2 by codex or gemini then claude
+- 2026-12-11 15:39  M5a: claude exited 0; orchestrator ftest -> RESULT: M5a PASSED (283 passed, 3 deselected; node 1 passed)
+- 2026-12-11 15:37  M5a: claude attempt 2/3 (fixing review items)
+- 2026-12-11 15:37  M5a: VERDICT CHANGES
+- 2026-12-11 15:37  M5a: kept 1 open first-pass item(s) in REVIEW.md
+- 2026-12-11 15:35  M5a: codex first pass recommends CHANGES
+- 2026-12-11 15:34  M5a: review round 1 by codex or gemini then claude
+- 2026-12-11 15:34  M5a: claude exited 0; orchestrator ftest -> RESULT: M5a PASSED (279 passed, 3 deselected; node 1 passed)
+- 2026-12-11 15:31  M5a: claude attempt 1/3
+- 2026-12-11 15:31  M5a: test approved - the implementer starts
+- 2026-12-11 15:29  M5a: claude reviews the new test
+- 2026-12-11 15:29  M5a: test validation passed
+- 2026-12-11 15:27  M5a: test-writer (codex) attempt 1
+- 2026-12-11 15:27  M5a: the test has no [M5a] checks yet - the test-writer goes first
+- 2026-12-11 15:27  run started (M5a to M5a)
+- 2026-12-11 15:17  M3: _dev compacted for the next milestone: REVIEW + STATUS 17 KB -> 9 KB (history in _dev/archive/)
+- 2026-12-11 15:17  M3: VERDICT APPROVED
+- 2026-12-11 15:16  M3: codex first pass recommends CHANGES
+- 2026-12-11 15:14  M3: review round 1 by codex or gemini then claude
+- 2026-12-11 15:14  M3: junior exited 0; orchestrator ftest -> RESULT: M3 PASSED (248 passed, 3 deselected; node 1 passed)
+- 2026-12-11 14:57  M3: junior attempt 1/3
+- 2026-12-11 14:57  M3: test approved - the implementer starts
+- 2026-12-11 14:57  M3: 1 test idea(s) from the review became promises for M4a's test-writer
+- 2026-12-11 14:56  M3: claude reviews the new test
+- 2026-12-11 14:56  M3: test validation passed
+- 2026-12-11 14:55  M3: test-writer (codex) attempt 3
+- 2026-12-11 14:55  M3: test-writer used 2 tries - escalating to codex
+- 2026-12-11 14:55  M3: test review: CHANGES
+- 2026-12-11 14:54  M3: claude reviews the new test (final say)
+- 2026-12-11 14:54  M3: codex first pass recommends CHANGES
+- 2026-12-11 14:54  M3: codex reviews the new test (first pass)
+- 2026-12-11 14:54  M3: test validation passed
+- 2026-12-11 14:33  M3: test-writer (junior) attempt 2
+- 2026-12-11 14:33  M3: test review: CHANGES
+- 2026-12-11 14:33  M3: claude reviews the new test (final say)
+- 2026-12-11 14:33  M3: codex first pass recommends CHANGES
+- 2026-12-11 14:32  M3: codex reviews the new test (first pass)
+- 2026-12-11 14:32  M3: test validation passed
+- 2026-12-11 14:06  M3: test-writer (junior) attempt 1
+- 2026-12-11 14:05  M3: the test has no [M3] checks yet - the test-writer goes first
+- 2026-12-11 14:05  run started (M3 to M3)
 - 2026-12-11 13:30  M1: _dev compacted for the next milestone: REVIEW + STATUS 23 KB -> 9 KB (history in _dev/archive/)
 - 2026-12-11 13:30  M1: VERDICT APPROVED
 - 2026-12-11 13:29  M1: codex first pass recommends CHANGES
@@ -138,7 +137,3 @@ I'm asking for changes again. Items 1 and 2 from the last list are done. Item 3 
 - 2026-12-11 11:11  M1: codex reviews the new test (first pass)
 - 2026-12-11 11:11  M1: test validation passed
 - 2026-12-11 11:10  M1: test-writer (claude) attempt 2
-- 2026-12-11 11:10  M1: test review: CHANGES
-- 2026-12-11 11:09  M1: claude reviews the new test (final say)
-- 2026-12-11 11:09  M1: codex first pass recommends CHANGES
-- 2026-12-11 11:08  M1: codex reviews the new test (first pass)

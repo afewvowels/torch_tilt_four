@@ -1,18 +1,18 @@
 # TESTRESULTS.md
 Written by the orchestrator, newest first.
 
-## 2026-12-11 15:26 M2-r1-claude: RESULT: M2 PASSED (269 passed; node 1 passed)
+## 2026-12-11 15:41 M5a-r2-claude: RESULT: M5a PASSED (283 passed, 3 deselected; node 1 passed)
 ```
-........................................................................ [ 26%]
-........................................................................ [ 53%]
-........................................................................ [ 80%]
-.....................................................                    [100%]
-269 passed in 8.46s
+........................................................................ [ 25%]
+........................................................................ [ 50%]
+........................................................................ [ 76%]
+...................................................................      [100%]
+283 passed, 3 deselected in 13.62s
 TAP version 13
 # Subtest: smoke: node test runner works
 ok 1 - smoke: node test runner works
   ---
-  duration_ms: 1.324169
+  duration_ms: 1.411306
   ...
 1..1
 # tests 1
@@ -22,21 +22,21 @@ ok 1 - smoke: node test runner works
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 73.219264
+# duration_ms 72.058308
 ```
 
-## 2026-12-11 15:24 M2-a1-junior: RESULT: M2 PASSED (269 passed; node 1 passed)
+## 2026-12-11 15:39 M5a-a2-claude-fix: RESULT: M5a PASSED (283 passed, 3 deselected; node 1 passed)
 ```
-........................................................................ [ 26%]
-........................................................................ [ 53%]
-........................................................................ [ 80%]
-.....................................................                    [100%]
-269 passed in 8.49s
+........................................................................ [ 25%]
+........................................................................ [ 50%]
+........................................................................ [ 76%]
+...................................................................      [100%]
+283 passed, 3 deselected in 13.28s
 TAP version 13
 # Subtest: smoke: node test runner works
 ok 1 - smoke: node test runner works
   ---
-  duration_ms: 1.321819
+  duration_ms: 1.313957
   ...
 1..1
 # tests 1
@@ -46,7 +46,103 @@ ok 1 - smoke: node test runner works
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 71.130433
+# duration_ms 71.491486
+```
+
+## 2026-12-11 15:37 M5a-r1-claude: RESULT: M5a PASSED (279 passed, 3 deselected; node 1 passed)
+```
+........................................................................ [ 25%]
+........................................................................ [ 51%]
+........................................................................ [ 77%]
+...............................................................          [100%]
+279 passed, 3 deselected in 13.52s
+TAP version 13
+# Subtest: smoke: node test runner works
+ok 1 - smoke: node test runner works
+  ---
+  duration_ms: 1.724733
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 73.343209
+```
+
+## 2026-12-11 15:34 M5a-a1-claude: RESULT: M5a PASSED (279 passed, 3 deselected; node 1 passed)
+```
+........................................................................ [ 25%]
+........................................................................ [ 51%]
+........................................................................ [ 77%]
+...............................................................          [100%]
+279 passed, 3 deselected in 13.25s
+TAP version 13
+# Subtest: smoke: node test runner works
+ok 1 - smoke: node test runner works
+  ---
+  duration_ms: 1.313492
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 71.85212
+```
+
+## 2026-12-11 15:17 M3-r1-claude: RESULT: M3 PASSED (248 passed, 3 deselected; node 1 passed)
+```
+........................................................................ [ 29%]
+........................................................................ [ 58%]
+........................................................................ [ 87%]
+................................                                         [100%]
+248 passed, 3 deselected in 9.81s
+TAP version 13
+# Subtest: smoke: node test runner works
+ok 1 - smoke: node test runner works
+  ---
+  duration_ms: 1.319232
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 72.704511
+```
+
+## 2026-12-11 15:14 M3-a1-junior: RESULT: M3 PASSED (248 passed, 3 deselected; node 1 passed)
+```
+........................................................................ [ 29%]
+........................................................................ [ 58%]
+........................................................................ [ 87%]
+................................                                         [100%]
+248 passed, 3 deselected in 9.92s
+TAP version 13
+# Subtest: smoke: node test runner works
+ok 1 - smoke: node test runner works
+  ---
+  duration_ms: 1.355535
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 72.677706
 ```
 
 ## 2026-12-11 13:30 M1-r1-claude: RESULT: M1 PASSED (224 passed; node 1 passed)
