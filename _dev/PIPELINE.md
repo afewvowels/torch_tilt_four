@@ -13,7 +13,7 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M1 Rules · impl: junior · tests: claude | done | 1 | 1 | 0 | RESULT: M1 PASSED (224 passed; node 1 passed) |
 | M2 Encoding, legal mask and mirroring · imp | implement | 0 | 0 | 0 |  |
 | M3 Exact solver for tiny boards · impl: jun | done | 1 | 1 | 0 | RESULT: M3 PASSED (248 passed, 3 deselected; node 1 passed) |
-| M4a Rules fixtures (games, settle, encode) · | implement | 1 | 0 | 0 | RESULT: M4a PASSED (351 passed, 3 deselected; node 1 passed) |
+| M4a Rules fixtures (games, settle, encode) · | review | 1 | 0 | 0 | RESULT: M4a PASSED (351 passed, 3 deselected; node 1 passed) |
 | M4b JS rules port · impl: junior · tests: ju | implement | 0 | 0 | 0 |  |
 | M5a Pons wrapper and position sampler · impl | done | 2 | 2 | 0 | RESULT: M5a PASSED (283 passed, 3 deselected; node 1 passed) |
 | M5b Label the 6×7 held-out set with Pons · i | implement | 0 | 0 | 0 |  |
