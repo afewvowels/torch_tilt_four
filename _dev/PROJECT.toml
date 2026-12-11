@@ -1,0 +1,3 @@
+kind = "PyTorch + JavaScript project"
+test = '{py} -m pytest -q && node --test "web/test/*.test.js"'
+docs = ["py"]
