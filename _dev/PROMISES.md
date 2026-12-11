@@ -7,3 +7,7 @@ Rules:
 - `- [ ] M<n> (tests): ...` is for M<n>'s test-writer (checks to add), not the implementer, and never blocks a code review.
 - Tick it `- [x]` when it's done. Never delete or reword someone else's line.
 
+- [ ] M0 (tests): write `tests/milestones/test_M0.py` with BRIEF M0's acceptance checks (referee run only on a copy in a fake tree; also assert `scripts/referee.sh` is executable), so `scripts/referee.sh M0` passes (from R2 / M0)
+- [ ] M16: `tests/test_config.py::test_only_five_committed_configs` must allow later presets (`c4_4x5_t<k>.toml`, `levels_<preset>.toml`): assert the five M0 presets exist instead of an exact glob match (from R3 / M0)
+- [ ] M12 (tests): check that `runio` fsyncs the complete temp file before `os.replace`/`os.link`, and that `save_config` writes through `runio.atomic_write_bytes` (from R4 / M0)
+

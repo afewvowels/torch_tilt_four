@@ -1,11 +1,27 @@
-## Codex — 2026-12-11 — after M0 (first pass)
+## Claude — 2026-12-11 — after M0
 
-- **R1** — The documented referee entry point fails with permission denied. `scripts/referee.sh` is tracked as mode `100644`, and README and SPEC §2.1 call it directly. Commit it as executable (`100755`). The fake-tree tests invoke Bash explicitly, so they miss this failure.
-- **R2** (test, for Claude) — The required `tests/milestones/test_M0.py` is absent. The 82 passing Python tests include ordinary unit tests, but none satisfies the referee's milestone file gate. I reproduced `RESULT: FAIL (missing test)` with `bash scripts/referee.sh M0`. Add the M0 acceptance test at the required path, reusing the existing coverage where practical. Keep referee execution inside a fake tree and check that the checked-in script is executable before copying it.
-- **R3** (test, for Claude) — In `tests/test_config.py::test_only_five_committed_configs`, the exhaustive glob will fail as soon as a later milestone adds a valid preset such as M28b's `configs/levels_<preset>.toml`. Assert that all five M0 presets exist and retain the per-preset value and type assertions.
-- **R4** (test, for Claude) — The storage tests in `tests/test_runio.py` check final files and replace failure, but would pass if `tiltaz/runio.py::_write_tmp` stopped syncing the staged file. `tests/test_config.py::test_save_load_roundtrip` would also pass if `tiltaz/config.py::save_config` wrote the TOML directly to the destination. Add checks that the complete same-directory temp file is synced before replace and link, and that the config writer uses the atomic entry point. These checks protect the commit and shard publication behavior that later milestones rely on.
-- **R5** (test, for Claude) — `tests/test_referee.py::test_python3_fallback_without_venv` starts bare `python3` itself and accepts a pytest failure if that interpreter lacks pytest. In such an environment, a broken fallback that never invokes Python can pass. Use a fake PATH entry named `python3` that records the invocation and delegates to `sys.executable`. Assert that the marker is written and the fake-tree suite passes.
+I read `tiltaz/config.py`, `tiltaz/runio.py`, `scripts/referee.sh`, the five configs, the skeleton files and the four unit-test files against BRIEF M0, §2.1, §2.4 and §2.5. There is no `_dev/DECISIONS.md` yet. `DEFAULTS`, the validation rules (every listed `ValueError` case names its key, `[0]` on 6×7 is valid, ints are stored as floats, lists are copied), `load_config`'s stem-only-if-absent rule, `save_config` (validated, `run` first, `repr` floats, `[3, 4, 5]` lists, written through `runio.atomic_write_bytes`), the `runio` tmp/fsync/replace/link protocol, the `RunPaths` fields and `ensure()`, the configs' values and `.gitignore` all match the SPEC. The referee follows §2.1: `set -u`, root found from `$0`, the existence-based interpreter rule, the exact `NO_TEST_MILESTONES` list, and `RESULT:` as the last line. I found no scope creep. The extra names (`TMP_PREFIX`, the `missing root` guard, the private `_MIN_SIZE` constants) are listed in STATUS.md and are harmless.
 
-The prescribed pytest and Node command exited 0 (82 Python tests and one Node test). The review copy installed in editable mode using local build tooling and imported from `/tmp` with `PYTHONPATH` unset. The full documented setup remains unverified because the offline dependency install could not obtain Torch. No open M0 promises were present.
+I couldn't run the test command myself: this session's permission layer blocks running code, the same block the implementer hit. The orchestrator's run in TESTRESULTS (82 passed, node 1 passed) and Codex's re-run are the evidence.
 
-VERDICT: CHANGES
+**Codex items:**
+- R1: agreed, and it **blocks**. §2.1 and README document `scripts/referee.sh M<n>`, and with mode `100644` that fails with "Permission denied". Fix: `git update-index --chmod=+x scripts/referee.sh` (or `chmod +x` and commit). Also add a check to `tests/test_referee.py` that `os.access(REFEREE, os.X_OK)` is true and that git records `100755` (`git ls-files -s scripts/referee.sh`), so this can't come back.
+- R2 (test): agreed. `tests/milestones/test_M0.py` belongs to the M0 test-writer ("tests: junior"), so it doesn't block the implementer. Recorded in PROMISES.md as an `M0 (tests)` line. It should include the executable-bit check from R1 and run the referee only in a fake tree. Until it exists, `scripts/referee.sh M0` prints `RESULT: FAIL (missing test)` by design.
+- R3 (test): agreed. `tests/test_config.py` is the implementer's own unit test, not the test-writer's. As written, `test_only_five_committed_configs` will fail at M16 (`c4_4x5_t<k>.toml`) and M28b (`levels_<preset>.toml`). The implementer may change it now to assert that the five M0 presets exist (keeping the per-preset value checks). That doesn't weaken anything M0 requires. Not blocking: if it isn't done now, the PROMISES line makes it due at M16.
+- R4 (test): agreed, but optional. The code does fsync the temp file before `os.replace`/`os.link`, and `save_config` does go through `runio.atomic_write_bytes`. A test that patches `tiltaz.runio.os.fsync` and `os.replace`/`os.link` to record the call order would catch a regression. Recorded in PROMISES.md as an M12 (tests) item, because M12 is the first milestone that publishes shards.
+- R5 (test, nit, optional): agreed. A fake `python3` placed first on `PATH` that writes a marker file and then execs `sys.executable` would make the fallback branch actually tested. Not promised; it's low value because the branch is one line.
+
+**Answers to UNSURE:**
+- U1: the orchestrator ran the tests: 82 Python tests and 1 node test passed.
+- U2: confirmed; git has the script as `100644`. That's R1.
+- U3: Codex did the editable install and imported `tiltaz` from `/tmp` with `PYTHONPATH` unset, and that worked. The full `pip install -r requirements.txt` (torch) is still unverified offline. Not blocking: the user should run the §2.1 setup once on a networked machine before M11 needs torch.
+- U4: correct reasoning. A wrapper script keeps the venv's `sys.prefix`; a symlink to the base interpreter wouldn't.
+- U5: fine. The explicit `-m "not slow"` comes after `addopts` on the command line, and the result is the same.
+
+**New items:** none. `RUN_NAME_RE`/`WORKER_RE` are plain strings with `^…$`. They are correct with `re.fullmatch` as `validate_config` uses them, but `re.match` would accept a trailing `\n`. Later milestones that check worker names (M12, M19a) should use `re.fullmatch` too. (nit, optional; no change needed in M0.)
+
+VERDICT: CHANGES (R1 only)
+
+Agreed first-pass items, still to do (the first pass itself is in `_dev/archive/REVIEW-history.md`):
+- **R1** — The documented referee entry point fails with permission denied. `scripts/referee.sh` is tracked as mode `100644`, and README and SPEC §2.1 call it directly. Commit it as executable (`100755`). The fake-tree tests invoke Bash explicitly, so they miss this failure.  _(from Codex's first pass)_
+
