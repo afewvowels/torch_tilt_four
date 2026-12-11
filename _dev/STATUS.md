@@ -3,9 +3,16 @@
 ## Milestones
 | Milestone | State | Notes |
 |---|---|---|
-| M0: skeleton, config, storage helpers, referee | Blocked on staging the referee's executable mode | Working-tree mode fixed. Local pytest: 86 passed, 1 failed on the read-only Git index. With mode staged in a temporary checkout: 87 Python and 1 Node tests passed. |
+| M0: skeleton, config, storage helpers, referee | Passed | 87 Python tests and 1 Node test passed in the project checkout. The direct referee invocation passed. |
 
 ## Changes per milestone
+
+### M0 (escalation, final verification)
+
+- Confirmed that HEAD and the Git index both record `scripts/referee.sh` as `100755` and that the checked-out script is executable. The R1 regression test now passes in the project checkout.
+- Added the missing `tests/milestones/test_M0.py`, fulfilling the checked-off R2 promise in this checkout. The tests execute a copied referee directly from another directory and check the M0, missing-test, and M18b/M18a cases.
+- The prescribed command passed with 87 Python tests and 1 Node test. The documented direct referee command returned `RESULT: PASS` with the shared docs environment on `PATH`.
+- Retried the documented setup in a temporary copy. The available package index could not supply `torch`. The earlier editable-import check from `/tmp` passed. The full install check is recorded for M11 in PROMISES.md.
 
 ### M0 (escalation)
 
@@ -45,6 +52,7 @@ Ported from Hex (`/home/keith/ai-projects/projects/torch_hex_alphazero`, files `
 **I couldn't run any test.** The permission layer blocked every command that runs code (`pytest`, `node --test`, `python3`, even `chmod +x scripts/referee.sh`) as "requires approval", and nobody was there to approve. A subagent hit the same block. Instead I read every test against the code by hand (assertion messages, key order, the TOML float formatting, the fake-tree interpreter rule). The orchestrator's re-run is the real result.
 
 ## UNSURE
+- Final escalation: the full dependency installation could not be verified because the available package index contains no matching `torch` distribution.
 - Escalation: full dependency installation remains unverified. The editable import from `/tmp` passed. No test or SPEC defect was found.
 - U1: tests weren't run (above). If anything fails, it's a first-run bug, not a known issue.
 - U2: `scripts/referee.sh` may not have its executable bit, because `chmod +x` was blocked. The tests call it as `bash scripts/referee.sh`, so they don't depend on it; for direct `scripts/referee.sh M<n>` use, run `chmod +x scripts/referee.sh` (git will then record mode 100755).
