@@ -62,7 +62,7 @@
       "step_started": {
         "phase": "fix_review",
         "counters": {
-          "attempts": 2,
+          "attempts": 3,
           "test_attempts": 0,
           "test_esc_tries": 0,
           "review_rounds": 1,
