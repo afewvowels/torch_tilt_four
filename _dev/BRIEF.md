@@ -291,3 +291,7 @@ All milestones:
   - `ckpt_name(1500) == "ckpt_0001500.pt"`; `sha256_file` matches `hashlib.sha256` of the bytes.
   - By hand (noted in STATUS.md): the §2.1 setup command, then `cd /tmp && <repo>/.venv/bin/python -c "import tiltaz"` works; the orchestrator command from §2.1 exits 0 in the repo.
 
+## Test promises due by M0 (from _dev/PROMISES.md)
+Checks earlier test reviews asked for. They're the TEST-WRITER's job: add them to this milestone's test file (they may test earlier milestones' code) and tick them `- [x]` in _dev/PROMISES.md. The implementer and the code reviewers ignore this list: it never blocks a code review.
+
+- [ ] M0 (tests): write `tests/milestones/test_M0.py` with BRIEF M0's acceptance checks (referee run only on a copy in a fake tree; also assert `scripts/referee.sh` is executable), so `scripts/referee.sh M0` passes (from R2 / M0)

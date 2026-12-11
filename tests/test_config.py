@@ -42,8 +42,9 @@ def test_committed_configs(stem):
     assert all(type(cfg[k]) is type(want[k]) for k in want)
 
 
-def test_only_five_committed_configs():
-    assert sorted(p.stem for p in CONFIGS.glob("*.toml")) == sorted(EXPECTED)
+def test_five_m0_configs_committed():
+    # Later milestones add presets (c4_4x5_t<k>, levels_<preset>), so check a subset (R3 / M0).
+    assert set(EXPECTED) <= {p.stem for p in CONFIGS.glob("*.toml")}
 
 
 def test_validate_minimal_and_run_required():

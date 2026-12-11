@@ -167,3 +167,14 @@ def test_referee_is_bash_with_set_u():
     assert text.startswith("#!/usr/bin/env bash")
     assert "set -u" in text
     assert 'NO_TEST_MILESTONES="M10 M16 M18b M21 M22 M23 M28b M30"' in text
+
+
+def test_referee_is_executable():
+    # README and SPEC §2.1 call `scripts/referee.sh M<n>` directly (R1 / M0).
+    assert os.access(REFEREE, os.X_OK), "scripts/referee.sh lacks its executable bit"
+    if shutil.which("git") is None or not (REPO / ".git").exists():
+        pytest.skip("not a git checkout")
+    p = subprocess.run(["git", "-C", str(REPO), "ls-files", "-s", "scripts/referee.sh"],
+                       capture_output=True, text=True, timeout=60)
+    assert p.returncode == 0, p.stderr
+    assert p.stdout.split()[0] == "100755", f"git records {p.stdout.strip()!r}"
