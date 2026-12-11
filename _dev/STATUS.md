@@ -3,7 +3,13 @@
 ## Milestones
 | Milestone | State | Notes |
 |---|---|---|
-| M0: skeleton, config, storage helpers, referee | fix round 1: R1 **needs a human `chmod`**; tests not run by me | see "Fix round 1" below |
+| M0: skeleton, config, storage helpers, referee | fix round 1, attempt 3: R1 **still needs a human `chmod`** (blocked again); last orchestrator run 1 failed (the R1 guard), 82 passed | see "Fix round 1" below |
+
+## M0: fix round 1, attempt 3 (2026-12-11)
+- R1 is still blocked. These all came back "requires approval": `chmod +x scripts/referee.sh`, `git update-index --chmod=+x`, even read-only `git ls-files -s`, and the test command itself (`.../docs/venv/bin/python -m pytest -q`). I changed no code.
+- The orchestrator's attempt-2 run (TESTRESULTS 10:57) failed on exactly one test, `test_referee_is_executable`. That is the R1 guard, and it is working as intended. I kept the test unchanged: weakening it, or making it chmod the file itself, would hide the bug it exists to catch.
+- **Action for a human (one line, in the repo):** `chmod +x scripts/referee.sh && git update-index --chmod=+x scripts/referee.sh`. After that the suite should be 83 passed.
+- U7: R1 stays `— REPLY` (not `— DONE`) in REVIEW.md because the mode change still isn't done.
 
 ## M0: fix round 1 (after Claude's review: CHANGES, R1)
 - **R1 (executable bit): not finished.** `chmod +x`, `git update-index --chmod=+x` and `git add --chmod=+x` were all blocked as "requires approval", and a subagent was blocked too. To finish it, run once in the repo: `chmod +x scripts/referee.sh && git update-index --chmod=+x scripts/referee.sh`.

@@ -1,6 +1,26 @@
 # TESTRESULTS.md
 Written by the orchestrator, newest first.
 
+## 2026-12-11 10:58 M0-a3-claude-fix: RESULT: M0 FAILED (1 failed, 82 passed)
+```
+................................................................F....... [ 86%]
+...........                                                              [100%]
+=================================== FAILURES ===================================
+__________________________ test_referee_is_executable __________________________
+    def test_referee_is_executable():
+        # README and SPEC §2.1 call `scripts/referee.sh M<n>` directly (R1 / M0).
+>       assert os.access(REFEREE, os.X_OK), "scripts/referee.sh lacks its executable bit"
+E       AssertionError: scripts/referee.sh lacks its executable bit
+E       assert False
+E        +  where False = <built-in function access>(PosixPath('/home/keith/ai-projects/projects/torch_tilt_four/scripts/referee.sh'), 1)
+E        +    where <built-in function access> = os.access
+E        +    and   1 = os.X_OK
+tests/test_referee.py:174: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_referee.py::test_referee_is_executable - AssertionError: sc...
+1 failed, 82 passed in 5.67s
+```
+
 ## 2026-12-11 10:57 M0-a2-claude-fix: RESULT: M0 FAILED (1 failed, 82 passed)
 ```
 ................................................................F....... [ 86%]
