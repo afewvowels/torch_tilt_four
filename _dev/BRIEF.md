@@ -284,7 +284,3 @@ All milestones:
   - **CW/CCW equivalence (independent):** the test implements its own CCW rules (drop; four check; on a tilt ply `np.rot90(board, k=1)` then its own compaction; double four = draw; full = draw). For 200 seeded random games each on (4,4,2), (4,4,3), (7,7,3), (7,7,4), (7,7,5), it plays random displayed columns `d` in the CCW game and `mirror_action(cols, d)` in a `TiltState`: after every ply `mirror_board(state.board)` equals the CCW board, outcomes are equal, and on tilt plies `mirror_moves(cols, state.last_tilt)` equals the test's own CCW settle moves (in the §2.3 order).
 - Depends on: M1
 
-## Test promises due by M2 (from _dev/PROMISES.md)
-Checks earlier test reviews asked for. They're the TEST-WRITER's job: add them to this milestone's test file (they may test earlier milestones' code) and tick them `- [x]` in _dev/PROMISES.md. The implementer and the code reviewers ignore this list: it never blocks a code review.
-
-- [ ] M0 (tests): write `tests/milestones/test_M0.py` with BRIEF M0's acceptance checks (referee run only on a copy in a fake tree; also assert `scripts/referee.sh` is executable), so `scripts/referee.sh M0` passes (from R2 / M0)
