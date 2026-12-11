@@ -1,5 +1,5 @@
-# BRIEF for M4a
-Written by the orchestrator from SPEC.md for this milestone: the shared rules, then M4a's own section. The full SPEC (every milestone) is _dev/SPEC.md; you shouldn't need it.
+# BRIEF for M4b
+Written by the orchestrator from SPEC.md for this milestone: the shared rules, then M4b's own section. The full SPEC (every milestone) is _dev/SPEC.md; you shouldn't need it.
 
 
 The plan. Follows `_dev/OUTLINE.md` (approved, with the user's answers from `_dev/OUTLINE-NOTES.md` folded in). `_dev/DECISIONS.md` overrides this file.
@@ -235,8 +235,8 @@ All milestones:
 - M1: Rules · impl: junior · tests: claude (done)
 - M2: Encoding, legal mask and mirroring · impl: junior · tests: junior (later)
 - M3: Exact solver for tiny boards · impl: junior · tests: junior (done)
-- M4a: Rules fixtures (this one)
-- M4b: JS rules port · impl: junior · tests: junior (later)
+- M4a: Rules fixtures (done)
+- M4b: JS rules port · impl: junior · tests: junior (this one)
 - M5a: Pons wrapper and position sampler · impl: claude · tests: junior (done)
 - M5b: Label the 6×7 held-out set with Pons · impl: keith · tests: junior (later)
 - M6a: Python serial MCTS and the search fixture · impl: claude · tests: claude (later)
@@ -275,16 +275,13 @@ All milestones:
 - M29: Ship-ready build · impl: junior · tests: junior (later)
 - M30: Deploy and live verification · impl: keith · tests: none (later)
 
-### M4a: Rules fixtures (games, settle, encode) · impl: junior · tests: junior
-- Build: `scripts/make_fixtures.py` with functions `make_games()`, `make_settle()`, `make_encode()` and a `main()` that writes `tests/fixtures/games.json`, `settle.json`, `encode.json` (sorted keys, indent 1, deterministic: `random.Random(1234)`). Run as `python scripts/make_fixtures.py`; M6a adds `search.json` to it. Commit the generated files. Boards are flat row-major lists.
-  - `games.json`: list of `{"name", "rows", "cols", "tilt_every", "start_board" (flat, or null for the empty board), "start_ply", "start_to_move", "moves", "boards" (board after each ply), "outcomes" (after each ply, null while on), "tilted" (bool per ply), "last_tilts" (settle moves per ply, or null), "terminal_value" (final, or null)}`. Include R2–R6 by their names (start boards from §2.3), and 10 seeded random full games each for (4,4,2), (6,7,0), (7,7,3), (7,7,4), (7,7,5).
-  - `settle.json`: list of `{"name", "kind": "tilt" | "settle", "rows", "cols", "board", "rotated" (tilt only), "settled", "moves"}`. Include R1, the tilts of R3, R4 and R5 (`board` = the post-drop board), `stack_settle` (a 6×7 `settle` case with three floating pieces in one column and a gap between them), and 10 seeded random tilts of mid-game 7×7 boards.
-  - `encode.json`: a list where **every entry has a `kind`**, and tests dispatch on it (an unknown `kind` fails the test):
-    - `kind: "encode"`: `{"name", "kind", "rows", "cols", "tilt_every", "moves", "to_move", "plies_until_tilt", "planes" (flat 4*R*C, `[plane][r][c]`), "legal_mask"}` covering 6×7 off, 7×7 with intervals 3, 4, 5 (P1 and P2 to move, `plies_until_tilt` 1 and N, right after a tilt), a full column, and a finished game. Check: `from_moves(rows, cols, tilt_every, moves)` gives those `to_move`, `plies_until_tilt`, planes and mask.
-    - `kind: "mirror"`: `{"name", "kind", "rows", "cols", "tilt_every", "display_moves" (displayed CCW columns), "internal_moves" (`mirror_action` of each), "display_boards" (flat `mirror_board` of the internal board after each ply), "display_settle" (per ply: `mirror_moves` of `last_tilt`, or null)}` for 3 seeded games on (7,7,4). Check: playing `internal_moves` gives those display boards and display settle moves.
-- Acceptance checks:
-  - Running the script twice gives byte-identical files, which equal the committed ones.
-  - Every `games.json` entry replays through `TiltState` (from `start_board` via `from_board`, else from empty) with the stored boards, outcomes, tilts and terminal value; every `settle.json` entry matches `rotate_cw`/`settle`/`tilt`; every `encode.json` entry passes the check for its `kind` (above). Entries with a `start_board` have `start_ply`/`start_to_move` equal to `from_board`'s.
-  - The named cases (`tilt_cw_basic`, `drop_win_on_tilt_ply`, `tilt_wins_non_mover`, `tilt_double_four_draw`, `tilt_wins_mover`, `full_board_draw`, `stack_settle`) are present.
-- Depends on: M2
+### M4b: JS rules port · impl: junior · tests: junior
+- Build: `web/tilt.js` exactly per §2.6, mirroring `game.py` (M1 + M2) in behaviour: same ply order, same settle-move order, same errors (throw `Error`). `encode()` returns a `Float32Array` laid out `[plane][r][c]`. No DOM or Node APIs.
+- Acceptance checks (`web/test/M4b.test.js`, reading the fixtures from `tests/fixtures/` via `fs` and `import.meta.url`):
+  - Every `games.json` game replays with identical boards, outcomes, `lastTilt` and terminal value after each ply. For entries with a `start_board` (R2–R6), `TiltState.fromBoard` first gives exactly `start_ply` and `start_to_move`, and the following `play` calls give the stored transitions.
+  - Every `settle.json` case gives identical rotated/settled boards and moves; every `encode.json` entry is checked by its `kind` exactly as M4a states (planes and mask for `encode`; display boards and display settle moves for `mirror`).
+  - `play` on a full column or a finished game throws; `play` doesn't mutate the original; `fromBoard` rejects a floating piece.
+- Depends on: M4a
+
+**Held-out file format** (all held-out files, M5b, M14 and M14b): `{"rows", "cols", "tilt_every", "source", "select": [{"moves", "scores"}], "gate": [{"moves", "scores"}]}`. `scores` has `cols` entries, `null` exactly on full columns. Positions are generated as one deterministic stream; kept position `i` (0-based, in stream order) goes to `select` if `i` is even, else to `gate`, so the two lists never share a board. `select` is used for every periodic evaluation and for choosing checkpoints; `gate` is evaluated **once**, on the checkpoint already chosen on `select`, and never used to tune anything.
 
