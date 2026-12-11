@@ -2,8 +2,8 @@
 Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_tilt_four  
-**Status:** running  
-**Updated:** 2026-12-11 18:14
+**Status:** idle  
+**Updated:** 2026-12-11 18:15
 
 To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_tilt_four`.
 
@@ -54,6 +54,7 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M30 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-11 18:15  finished the requested range (M4a to M4a)
 - 2026-12-11 18:14  M4a: _dev compacted for the next milestone: REVIEW + STATUS 25 KB -> 11 KB (history in _dev/archive/)
 - 2026-12-11 18:14  M4a: VERDICT APPROVED
 - 2026-12-11 18:12  M4a: codex first pass recommends CHANGES
@@ -133,4 +134,3 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 - 2026-12-11 13:12  M1: codex first pass recommends CHANGES
 - 2026-12-11 13:11  M1: codex reviews the new test (first pass)
 - 2026-12-11 13:11  M1: test validation passed
-- 2026-12-11 13:11  M1: LANE: test_writer created `tests/milestones/test_M0.py`, which isn't allowed - removed it
