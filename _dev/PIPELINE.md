@@ -3,14 +3,14 @@ Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_tilt_four  
 **Status:** running  
-**Updated:** 2026-12-11 13:29
+**Updated:** 2026-12-11 13:30
 
 To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_tilt_four`.
 
 | Milestone | Phase | Attempts | Review rounds | Escalations | Last ftest |
 |---|---|---|---|---|---|
 | M0 Project skeleton, config, storage helper | done | 3 | 2 | 1 | RESULT: M0 PASSED (83 passed; node 1 passed) |
-| M1 Rules · impl: junior · tests: claude | review | 1 | 1 | 0 | RESULT: M1 PASSED (224 passed; node 1 passed) |
+| M1 Rules · impl: junior · tests: claude | done | 1 | 1 | 0 | RESULT: M1 PASSED (224 passed; node 1 passed) |
 | M2 Encoding, legal mask and mirroring · imp | implement | 0 | 0 | 0 |  |
 | M3 Exact solver for tiny boards · impl: jun | implement | 0 | 0 | 0 |  |
 | M4a Rules fixtures (games, settle, encode) · | implement | 0 | 0 | 0 |  |
@@ -54,6 +54,8 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M30 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-11 13:30  M1: _dev compacted for the next milestone: REVIEW + STATUS 23 KB -> 9 KB (history in _dev/archive/)
+- 2026-12-11 13:30  M1: VERDICT APPROVED
 - 2026-12-11 13:29  M1: codex first pass recommends CHANGES
 - 2026-12-11 13:27  M1: review round 1 by codex or gemini then claude
 - 2026-12-11 13:27  M1: junior exited 0; orchestrator ftest -> RESULT: M1 PASSED (224 passed; node 1 passed)

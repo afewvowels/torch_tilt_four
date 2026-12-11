@@ -65,7 +65,7 @@
     },
     "M1": {
       "title": "Rules \u00b7 impl: junior \u00b7 tests: claude",
-      "phase": "review",
+      "phase": "done",
       "attempts": 1,
       "review_rounds": 1,
       "escalations": 0,
@@ -550,6 +550,8 @@
     }
   },
   "events": [
+    "2026-12-11 13:30  M1: _dev compacted for the next milestone: REVIEW + STATUS 23 KB -> 9 KB (history in _dev/archive/)",
+    "2026-12-11 13:30  M1: VERDICT APPROVED",
     "2026-12-11 13:29  M1: codex first pass recommends CHANGES",
     "2026-12-11 13:27  M1: review round 1 by codex or gemini then claude",
     "2026-12-11 13:27  M1: junior exited 0; orchestrator ftest -> RESULT: M1 PASSED (224 passed; node 1 passed)",
