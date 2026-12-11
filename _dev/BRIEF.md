@@ -288,8 +288,3 @@ All milestones:
   - The named cases (`tilt_cw_basic`, `drop_win_on_tilt_ply`, `tilt_wins_non_mover`, `tilt_double_four_draw`, `tilt_wins_mover`, `full_board_draw`, `stack_settle`) are present.
 - Depends on: M2
 
-## Test promises due by M4a (from _dev/PROMISES.md)
-Checks earlier test reviews asked for. They're the TEST-WRITER's job: add them to this milestone's test file (they may test earlier milestones' code) and tick them `- [x]` in _dev/PROMISES.md. The implementer and the code reviewers ignore this list: it never blocks a code review.
-
-- [ ] M0 (tests): actually commit `tests/milestones/test_M0.py` (the earlier M0 (tests) line was ticked but the file is not in git or the checkout); BRIEF M0 acceptance checks, referee only in a fake tree, executable-bit check; then confirm `scripts/referee.sh M0` prints `RESULT: PASS` (from R6 / M0)
-- [ ] M2 (tests): **M0 (tests):** create and `git add` `tests/milestones/test_M0.py` with BRIEF M0's acceptance checks. The referee should run only on a copied fake tree, and the test should assert that `scripts/referee.sh` is executable. Then confirm `scripts/referee.sh M0` prints `RESULT: PASS`, tick `_dev/PROMISES.md:15`, and un-tick or correct the false tick on line 10. (from the M1 test review)

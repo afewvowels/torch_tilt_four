@@ -65,3 +65,16 @@ The fix brings no new bugs, scope creep or API calls (`os.path.abspath` and `tim
 No new items.
 
 VERDICT: APPROVED
+
+
+## Codex — 2026-12-11 — after M4a (first pass)
+
+- **R26** — `scripts/make_fixtures.py::_ensure_tiltaz` inserts the checkout and user-site directories into `sys.path` when the normal import fails. SPEC §2.1 allows only pytest's configured `pythonpath` exception. Remove the bootstrap and import the installed package normally after the documented editable setup. Coordinate with the test owner on R27 in the same round.
+- **R27** (test, for Claude) — `tests/milestones/test_M4a.py::test_script_reproduces_committed_fixture_bytes_twice` copies `tiltaz` into a `PYTHONUSERBASE` directory. The prescribed docs venv disables user-site discovery. Removing the bootstrap call in a scratch copy made this test fail with `ModuleNotFoundError: No module named 'tiltaz'` before generation started. Provision a normal installed package for the isolated subprocess, with dependencies already available, and retain the two exact byte comparisons and formatting check. The production script can then satisfy §2.1.
+- **R28** (test, for Claude) — `tests/milestones/test_M4a.py::test_script_reproduces_committed_fixture_bytes_twice` and the checks in `tests/test_make_fixtures.py` leave the required seed untested. I changed only `SEED = 1234` to `4321` in a scratch copy, regenerated all three files, and ran both test modules. All 13 tests passed. Add an independent check of the RNG seed used by `make_games`, `make_settle` and `make_encode` so a seed change paired with regenerated fixtures fails.
+
+The three fixture files and the M0 grader are tracked. The due M0 referee checks are present, and the rectangular fifth-column regression from R13 runs in `tests/milestones/test_M5a.py::test_promise_rectangular_solver_includes_fifth_column`. There are no open promises due by M4a. This checkout has no `_dev/DECISIONS.md`. The fixture change has no game runtime or event integration. The NumPy calls used in generation and the grader checks match the offline NumPy 2.5.5 API.
+
+The prescribed command exited 0 on the original checkout with 351 pytest tests passed, 3 deselected, and 1 Node test passed.
+
+VERDICT: CHANGES
