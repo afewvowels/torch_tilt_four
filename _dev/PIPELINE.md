@@ -54,6 +54,7 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M30 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-11 15:18  M2: claude reviews the new test
 - 2026-12-11 15:18  M2: its test was written but never approved - reviewing it before the build starts
 - 2026-12-11 15:18  run started (M2 to M2)
 - 2026-12-11 15:18  M2: --retry: counters reset, starting again with the junior
@@ -141,4 +142,3 @@ I'm asking for changes again. Items 1 and 2 from the last list are done. Item 3 
 - 2026-12-11 11:02  M0: _dev compacted for the next milestone: REVIEW + STATUS 15 KB -> 14 KB (history in _dev/archive/)
 - 2026-12-11 11:02  M0: VERDICT APPROVED
 - 2026-12-11 11:02  M0: codex first pass recommends CHANGES
-- 2026-12-11 11:01  M0: review round 2 by codex or gemini then claude
