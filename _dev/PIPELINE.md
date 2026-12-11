@@ -54,6 +54,7 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M30 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-11 14:57  M3: test approved - the implementer starts
 - 2026-12-11 14:57  M3: 1 test idea(s) from the review became promises for M4a's test-writer
 - 2026-12-11 14:56  M3: claude reviews the new test
 - 2026-12-11 14:56  M3: test validation passed
@@ -136,4 +137,3 @@ I'm asking for changes again. Items 1 and 2 from the last list are done. Item 3 
 - 2026-12-11 10:58  M0: claude exited 0; orchestrator ftest -> RESULT: M0 FAILED (1 failed, 82 passed)
 - 2026-12-11 10:57  M0: claude attempt 3/3 (fixing review items)
 - 2026-12-11 10:57  M0: claude exited 0; orchestrator ftest -> RESULT: M0 FAILED (1 failed, 82 passed)
-- 2026-12-11 10:56  M0: claude attempt 2/3 (fixing review items)

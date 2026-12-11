@@ -119,7 +119,7 @@
       "lane_notes": [],
       "verdict_misses": 0,
       "step_started": {
-        "phase": "review_test",
+        "phase": "implement",
         "counters": {
           "attempts": 0,
           "test_attempts": 3,
@@ -570,6 +570,7 @@
     }
   },
   "events": [
+    "2026-12-11 14:57  M3: test approved - the implementer starts",
     "2026-12-11 14:57  M3: 1 test idea(s) from the review became promises for M4a's test-writer",
     "2026-12-11 14:56  M3: claude reviews the new test",
     "2026-12-11 14:56  M3: test validation passed",
@@ -648,8 +649,7 @@
     "2026-12-11 10:58  M0: junior used 3 attempts without a pass - escalating",
     "2026-12-11 10:58  M0: claude exited 0; orchestrator ftest -> RESULT: M0 FAILED (1 failed, 82 passed)",
     "2026-12-11 10:57  M0: claude attempt 3/3 (fixing review items)",
-    "2026-12-11 10:57  M0: claude exited 0; orchestrator ftest -> RESULT: M0 FAILED (1 failed, 82 passed)",
-    "2026-12-11 10:56  M0: claude attempt 2/3 (fixing review items)"
+    "2026-12-11 10:57  M0: claude exited 0; orchestrator ftest -> RESULT: M0 FAILED (1 failed, 82 passed)"
   ],
   "first_pass_turn": 1
 }
