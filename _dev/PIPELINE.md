@@ -2,8 +2,8 @@
 Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_tilt_four  
-**Status:** running  
-**Updated:** 2026-12-11 17:45
+**Status:** stopped: Ctrl+C  
+**Updated:** 2026-12-11 17:53
 
 To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_tilt_four`.
 
@@ -13,7 +13,7 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M1 Rules · impl: junior · tests: claude | done | 1 | 1 | 0 | RESULT: M1 PASSED (224 passed; node 1 passed) |
 | M2 Encoding, legal mask and mirroring · imp | implement | 0 | 0 | 0 |  |
 | M3 Exact solver for tiny boards · impl: jun | done | 1 | 1 | 0 | RESULT: M3 PASSED (248 passed, 3 deselected; node 1 passed) |
-| M4a Rules fixtures (games, settle, encode) · | implement | 0 | 0 | 0 |  |
+| M4a Rules fixtures (games, settle, encode) · | implement | 1 | 0 | 0 |  |
 | M4b JS rules port · impl: junior · tests: ju | implement | 0 | 0 | 0 |  |
 | M5a Pons wrapper and position sampler · impl | done | 2 | 2 | 0 | RESULT: M5a PASSED (283 passed, 3 deselected; node 1 passed) |
 | M5b Label the 6×7 held-out set with Pons · i | implement | 0 | 0 | 0 |  |
@@ -54,6 +54,8 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M30 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-11 17:53  stopped with Ctrl+C (run again to resume)
+- 2026-12-11 17:45  M4a: junior attempt 1/3
 - 2026-12-11 17:45  M4a: test approved - the implementer starts
 - 2026-12-11 17:44  M4a: claude reviews the new test
 - 2026-12-11 17:44  M4a: test validation passed
@@ -132,8 +134,3 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 - 2026-12-11 13:07  M1: codex reviews the new test (first pass)
 - 2026-12-11 13:07  M1: its test was written but never approved - reviewing it before the build starts
 - 2026-12-11 13:07  run started (M1 to M1)
-- 2026-12-11 13:07  M1: --retry: counters reset, starting again with the junior
-- 2026-12-11 11:13  PAUSED: M1: the test-writer and claude couldn't produce a valid test. Last problems: The test reviewer asked for changes (this list is final):
-$ claude -p --max-turns 60 --allowedTools Read,Grep,Glob,Edit(_dev/REVIEW.md),Edit(//home/keith/ai-pro...
-
-I'm asking for changes again. Items 1 and 2 from the last list are done. Item 3 was added but its fixture breaks SPEC, so the test is w. Needs you; resume with --retry.

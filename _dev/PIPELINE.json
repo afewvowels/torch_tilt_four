@@ -1,8 +1,8 @@
 {
   "mod": "torch_tilt_four",
   "started": "2026-12-11 10:48",
-  "status": "running",
-  "note": "",
+  "status": "stopped",
+  "note": "Ctrl+C",
   "order": [
     "M0",
     "M1",
@@ -142,7 +142,7 @@
     "M4a": {
       "title": "Rules fixtures (games, settle, encode) \u00b7 impl: junior \u00b7 tests: junior",
       "phase": "implement",
-      "attempts": 0,
+      "attempts": 1,
       "review_rounds": 0,
       "escalations": 0,
       "last_ftest": "",
@@ -606,6 +606,8 @@
     }
   },
   "events": [
+    "2026-12-11 17:53  stopped with Ctrl+C (run again to resume)",
+    "2026-12-11 17:45  M4a: junior attempt 1/3",
     "2026-12-11 17:45  M4a: test approved - the implementer starts",
     "2026-12-11 17:44  M4a: claude reviews the new test",
     "2026-12-11 17:44  M4a: test validation passed",
@@ -683,9 +685,7 @@
     "2026-12-11 13:09  M1: codex first pass recommends CHANGES",
     "2026-12-11 13:07  M1: codex reviews the new test (first pass)",
     "2026-12-11 13:07  M1: its test was written but never approved - reviewing it before the build starts",
-    "2026-12-11 13:07  run started (M1 to M1)",
-    "2026-12-11 13:07  M1: --retry: counters reset, starting again with the junior",
-    "2026-12-11 11:13  PAUSED: M1: the test-writer and claude couldn't produce a valid test. Last problems: The test reviewer asked for changes (this list is final):\n$ claude -p --max-turns 60 --allowedTools Read,Grep,Glob,Edit(_dev/REVIEW.md),Edit(//home/keith/ai-pro...\n\nI'm asking for changes again. Items 1 and 2 from the last list are done. Item 3 was added but its fixture breaks SPEC, so the test is w. Needs you; resume with --retry."
+    "2026-12-11 13:07  run started (M1 to M1)"
   ],
   "first_pass_turn": 1
 }
