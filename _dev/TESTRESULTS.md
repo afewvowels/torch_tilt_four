@@ -1,6 +1,32 @@
 # TESTRESULTS.md
 Written by the orchestrator, newest first.
 
+## 2026-12-11 10:59 M0-e1-codex: RESULT: M0 FAILED (1 failed, 82 passed)
+```
+................................................................F....... [ 86%]
+...........                                                              [100%]
+=================================== FAILURES ===================================
+__________________________ test_referee_is_executable __________________________
+    def test_referee_is_executable():
+        # README and SPEC §2.1 call `scripts/referee.sh M<n>` directly (R1 / M0).
+        assert os.access(REFEREE, os.X_OK), "scripts/referee.sh lacks its executable bit"
+        if shutil.which("git") is None or not (REPO / ".git").exists():
+            pytest.skip("not a git checkout")
+        p = subprocess.run(["git", "-C", str(REPO), "ls-files", "-s", "scripts/referee.sh"],
+                           capture_output=True, text=True, timeout=60)
+        assert p.returncode == 0, p.stderr
+>       assert p.stdout.split()[0] == "100755", f"git records {p.stdout.strip()!r}"
+E       AssertionError: git records '100644 96e1d7f32265535d8b99fd90c21a5a61bc49363a 0\tscripts/referee.sh'
+E       assert '100644' == '100755'
+E         
+E         - 100755
+E         + 100644
+tests/test_referee.py:180: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_referee.py::test_referee_is_executable - AssertionError: gi...
+1 failed, 82 passed in 5.56s
+```
+
 ## 2026-12-11 10:58 M0-a3-claude-fix: RESULT: M0 FAILED (1 failed, 82 passed)
 ```
 ................................................................F....... [ 86%]

@@ -3,7 +3,16 @@
 ## Milestones
 | Milestone | State | Notes |
 |---|---|---|
-| M0: skeleton, config, storage helpers, referee | fix round 1, attempt 3: R1 **still needs a human `chmod`** (blocked again); last orchestrator run 1 failed (the R1 guard), 82 passed | see "Fix round 1" below |
+| M0: skeleton, config, storage helpers, referee | Blocked on staging the referee's executable mode | Working-tree mode fixed. Local pytest: 86 passed, 1 failed on the read-only Git index. With mode staged in a temporary checkout: 87 Python and 1 Node tests passed. |
+
+## Changes per milestone
+
+### M0 (escalation)
+
+- Changed the working-tree mode of `scripts/referee.sh` to executable so the documented direct invocation works. Its contents are unchanged. Staging the mode failed because the sandbox mounts `.git` read-only. A writable session needs to run `git update-index --chmod=+x scripts/referee.sh` in this checkout.
+- Added `tests/milestones/test_M0.py` and checked off R2's test promise. The new tests directly execute a copied referee from a different working directory and cover M0, a missing milestone, and the M18b/M18a exemption boundary. Existing tests cover the remaining automated acceptance checks and were left intact.
+- Ran the prescribed command here. Pytest passed 86 tests and failed only on the index mode, so the chained Node command did not run. Node passed separately. Ran the full command in a temporary checkout with the mode staged as `100755`. All 87 Python tests and the Node smoke test passed.
+- Verified an editable installation imports `tiltaz` from `/tmp` with `PYTHONPATH` unset. The documented dependency install stopped at `torch`, which the available package index could not supply. Used the locally available setuptools for the editable-install check.
 
 ## M0: fix round 1, attempt 3 (2026-12-11)
 - R1 is still blocked. These all came back "requires approval": `chmod +x scripts/referee.sh`, `git update-index --chmod=+x`, even read-only `git ls-files -s`, and the test command itself (`.../docs/venv/bin/python -m pytest -q`). I changed no code.
@@ -36,6 +45,7 @@ Ported from Hex (`/home/keith/ai-projects/projects/torch_hex_alphazero`, files `
 **I couldn't run any test.** The permission layer blocked every command that runs code (`pytest`, `node --test`, `python3`, even `chmod +x scripts/referee.sh`) as "requires approval", and nobody was there to approve. A subagent hit the same block. Instead I read every test against the code by hand (assertion messages, key order, the TOML float formatting, the fake-tree interpreter rule). The orchestrator's re-run is the real result.
 
 ## UNSURE
+- Escalation: full dependency installation remains unverified. The editable import from `/tmp` passed. No test or SPEC defect was found.
 - U1: tests weren't run (above). If anything fails, it's a first-run bug, not a known issue.
 - U2: `scripts/referee.sh` may not have its executable bit, because `chmod +x` was blocked. The tests call it as `bash scripts/referee.sh`, so they don't depend on it; for direct `scripts/referee.sh M<n>` use, run `chmod +x scripts/referee.sh` (git will then record mode 100755).
 - U3: The "by hand" check (the §2.1 setup command, then `cd /tmp && <repo>/.venv/bin/python -c "import tiltaz"`) **wasn't done**, for the same reason. `tests/test_skeleton.py::test_import_from_other_cwd` covers importing from another cwd via `PYTHONPATH`, but not the editable install.
