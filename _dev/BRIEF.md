@@ -1,5 +1,5 @@
-# BRIEF for M0
-Written by the orchestrator from SPEC.md for this milestone: the shared rules, then M0's own section. The full SPEC (every milestone) is _dev/SPEC.md; you shouldn't need it.
+# BRIEF for M1
+Written by the orchestrator from SPEC.md for this milestone: the shared rules, then M1's own section. The full SPEC (every milestone) is _dev/SPEC.md; you shouldn't need it.
 
 
 The plan. Follows `_dev/OUTLINE.md` (approved, with the user's answers from `_dev/OUTLINE-NOTES.md` folded in). `_dev/DECISIONS.md` overrides this file.
@@ -231,8 +231,8 @@ Machine-readable last lines (later milestones parse them): `docs/EXPERIMENT.md` 
 ## 3. Milestones
 
 All milestones:
-- M0: Project skeleton, config, storage helpers, referee · impl: claude · tests: junior (this one)
-- M1: Rules · impl: junior · tests: claude (later)
+- M0: Project skeleton, config, storage helpers, referee · impl: claude · tests: junior (done)
+- M1: Rules · impl: junior · tests: claude (this one)
 - M2: Encoding, legal mask and mirroring · impl: junior · tests: junior (later)
 - M3: Exact solver for tiny boards · impl: junior · tests: junior (later)
 - M4a: Rules fixtures (later)
@@ -275,19 +275,23 @@ All milestones:
 - M29: Ship-ready build · impl: junior · tests: junior (later)
 - M30: Deploy and live verification · impl: keith · tests: none (later)
 
-### M0: Project skeleton, config, storage helpers, referee · impl: claude · tests: junior
-- Build:
-  - `requirements.txt`, `pyproject.toml` (§2.1), `.gitignore` (keep its existing lines, add §2.1's), `tiltaz/__init__.py`, `web/package.json`, `web/test/smoke.test.js` (one `node:test` test asserting `true`), `tests/fixtures/.gitkeep`, `tests/milestones/.gitkeep`, `docs/.gitkeep`, and a `README.md` with exactly the §2.1 setup command and the referee command.
-  - `tiltaz/config.py`: `DEFAULTS` exactly as §2.4 (without `run`), `RUN_NAME_RE`, `validate_config`, `load_config`, `save_config` exactly per §2.4.
-  - The five committed configs of §2.4.
-  - `tiltaz/runio.py`: everything in §2.2 with the §2.5 rules (same behaviour as Hex SPEC M0's `runio`). `RunPaths` fields: `root, config, token, latest, ingested, train_log, stop, run_local_lock, logs_dir, ckpt_dir, games_dir, workers_dir, arena_dir, arena_results, arena_heldout`. `run_paths()` doesn't create directories; `RunPaths.ensure()` creates `ckpt_dir`, `games_dir`, `workers_dir`, `arena_dir`, `logs_dir`.
-  - `scripts/referee.sh` as §2.1 (bash, `set -u`, repo root from its own location whatever the cwd, interpreter rule from §2.1).
-- Acceptance checks (the test never runs the referee on the real repo; it copies `scripts/referee.sh` into a temp tree with its own `tests/`, `tests/milestones/` and optional `web/test/`, and runs it there with `bash`):
-  - Fake tree with a passing `tests/milestones/test_M0.py`: last line `RESULT: PASS`, exit 0. `M99` with no milestone test: `RESULT: FAIL (missing test)`, exit 1. `M18b` (in `NO_TEST_MILESTONES`) with no test file and passing tests: `RESULT: PASS`; `M18a` (not in it) with no test file: `RESULT: FAIL (missing test)`. A failing pytest test: `RESULT: FAIL (pytest)`, exit 1. A failing `web/test/x.test.js`: `RESULT: FAIL (node)`, exit 1. Running it from another cwd gives the same result.
-  - `load_config` on all five committed configs gives the §2.4 values (and `run` = the stem); `validate_config({"run": "x"})` equals `DEFAULTS` plus `run`; without `run` it raises. Each of these raises `ValueError` naming the key: an unknown key, `sims_selfplay = 0`, `rows = 3`, `cols = 10`, `rows = true`, `lr = nan`, `dirichlet_frac = 1.5`, `tilt_intervals = []`, `[1]`, `[9]`, `[4, 3]`, `[3, 3]`, `[0, 4]`, `"4"`, `[true]`, `tilt_intervals = [4]` with `rows = 6, cols = 7` (names `tilt_intervals`), `min_buffer_games = 100` with `window_games = 50`, `run = "../x"`, `run = "a/b"`. `tilt_intervals = [0]` with `rows = 6, cols = 7` is valid.
-  - `save_config` then `load_config` round-trips (including `tilt_intervals = [3, 4, 5]`). A renamed copy (`configs/tilt_4x4.toml` copied to `tmp/other.toml`) loads with `run == "other"`; after `save_config` to `tmp/runs/other/config.toml` and moving that file to `tmp/runs/third/config.toml`, `load_config` still gives `run == "other"`.
-  - `atomic_write_json` then `read_json` round-trips; `read_json` of a missing file returns the default; no `.tmp_` file is left behind; `is_tmp(".tmp_x.json.ab12")` is true and `is_tmp("x.json")` false.
-  - `publish_no_replace`: `"created"`, then same bytes `"same"`, other bytes `"conflict"` with the content unchanged; 8 threads publishing different bytes to one path give exactly one `"created"`, one file, no `.tmp_` leftovers.
-  - `ckpt_name(1500) == "ckpt_0001500.pt"`; `sha256_file` matches `hashlib.sha256` of the bytes.
-  - By hand (noted in STATUS.md): the §2.1 setup command, then `cd /tmp && <repo>/.venv/bin/python -c "import tiltaz"` works; the orchestrator command from §2.1 exits 0 in the repo.
+### M1: Rules · impl: junior · tests: claude
+- Build: `tiltaz/game.py`, rules only (encoding and mirroring come in M2):
+  - Constants from §2.2. `check_rules` per §2.3.
+  - `drop(board, c, player) -> (new_board, row)` (`ValueError` if the column is full or out of range), `rotate_cw`, `settle`, `tilt`, `fours`: pure functions on `np.int8` arrays that never modify their input, exactly per §2.3.
+  - `class TiltState`: `__init__(self, rows=7, cols=7, tilt_every=0)` (calls `check_rules`); fields `rows`, `cols`, `tilt_every`, `board`, `to_move`, `ply`, `moves` (list of ints), `outcome` (`None`, `1`, `-1` or `0`), `last_tilt` (`None` or a list of 4-tuples).
+  - `classmethod from_board(rows, cols, tilt_every, board)`: copies the board; `ValueError` unless values are in {-1, 0, 1}, no piece has an empty cell below it, `count(P1) - count(P2)` is 0 or 1, `fours(board)` is empty and the board isn't full. Sets `ply` = piece count, `to_move` from `ply`, `moves = []`, `outcome = None`, `last_tilt = None`.
+  - `classmethod from_moves(rows, cols, tilt_every, moves)`; `legal_actions()` (ascending non-full columns, `[]` when terminal); `play(c) -> TiltState` (a **new** state, exactly the §2.3 ply order; `ValueError` on an illegal column or a finished game); `plies_until_tilt()`; `is_terminal()`; `terminal_value()`; `copy()`; `key()`; `without_tilt()` (a copy with `tilt_every = 0`, same board/ply/moves; `ValueError` if terminal); `to_text()` (one line per row, cells `.`, `X`, `O` separated by single spaces).
+- Acceptance checks (the test-writer writes the boards as literals, independent of the code):
+  - R1 is geometry only: `rotate_cw(before)` equals `rotated`, `settle(rotated)` and `tilt(before)` both give `(settled, [(2,1,3,1)])`. R2–R6 are state cases: `from_board(start)` has the stated `ply` and `to_move`; after `play(c)` the state has exactly the stated final board, `last_tilt` (settle moves or `None`), `outcome`, `to_move` and `terminal_value()`.
+  - `from_board` with a flat list or a wrongly shaped array raises `ValueError`.
+  - `settle` on hand-written boards with floating pieces (several gaps in one column, an empty column, a full column) keeps each column's top-to-bottom order and lists only moved pieces, in the §2.3 order. `rotate_cw` four times is the identity.
+  - Tilt timing: with `tilt_every = 2` a tilt happens after every second ply (`last_tilt is not None` exactly on even plies while the game is on); with `tilt_every = 3` on plies 3, 6, 9...; `plies_until_tilt()` counts down `N, ..., 1` and resets after a tilt; it is 0 when tilt is off.
+  - `play` doesn't mutate the original; `from_moves` equals playing the moves one by one; `ValueError` for a full column, a column out of range, a finished game, `tilt_every = 1`, `tilt_every = 9`, `tilt_every = 4` with 6×7, `rows = 3`, and each `from_board` violation listed above.
+  - 300 seeded random games across rules (4,4,0), (4,4,2), (5,5,3), (6,7,0), (7,7,4), (7,7,5): every game ends; after every ply `ply == count of pieces`, `to_move` alternates, no piece floats; whenever a ply tilted, the board equals the test's own rotate-and-compact of the post-drop board; the final `outcome` agrees with the test's own four-detector applied per the §2.3 order.
+- Depends on: M0
 
+## Test promises due by M1 (from _dev/PROMISES.md)
+Checks earlier test reviews asked for. They're the TEST-WRITER's job: add them to this milestone's test file (they may test earlier milestones' code) and tick them `- [x]` in _dev/PROMISES.md. The implementer and the code reviewers ignore this list: it never blocks a code review.
+
+- [ ] M0 (tests): actually commit `tests/milestones/test_M0.py` (the earlier M0 (tests) line was ticked but the file is not in git or the checkout); BRIEF M0 acceptance checks, referee only in a fake tree, executable-bit check; then confirm `scripts/referee.sh M0` prints `RESULT: PASS` (from R6 / M0)
