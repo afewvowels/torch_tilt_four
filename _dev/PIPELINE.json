@@ -163,7 +163,7 @@
     },
     "M5a": {
       "title": "Pons wrapper and position sampler \u00b7 impl: claude \u00b7 tests: junior",
-      "phase": "write_test",
+      "phase": "review_test",
       "attempts": 0,
       "review_rounds": 0,
       "escalations": 0,
@@ -172,17 +172,21 @@
       "lane_notes": [],
       "verdict_misses": 0,
       "step_started": {
-        "phase": "write_test",
+        "phase": "review_test",
         "counters": {
           "attempts": 0,
-          "test_attempts": 0,
+          "test_attempts": 1,
           "test_esc_tries": 0,
           "review_rounds": 0,
           "esc_fixes": 0,
           "escalations": 0,
           "verdict_misses": 0
         }
-      }
+      },
+      "test_attempts": 1,
+      "test_author": "codex",
+      "agent_errors": 0,
+      "test_feedback": "Validation passed (the run as a whole fails before the milestone is built, as it should).\n`tests/milestones/test_M5a.py` before M5a is built: exit 1\n=========================== short test summary info ============================\nFAILED tests/milestones/test_M5a.py::test_pons_encodes_and_decodes_each_batch_in_one_process\nFAILED tests/milestones/test_M5a.py::test_pons_rejects_failed_or_malformed_responses[exit-1]\nFAILED tests/milestones/test_M5a.py::test_pons_rejects_failed_or_malformed_responses[short-output]\nFAILED tests/milestones/test_M5a.py::test_pons_rejects_failed_or_malformed_responses[wrong-echo]\nFAILED tests/milestones/test_M5a.py::test_pons_rejects_failed_or_malformed_responses[six-scores]\nFAILED tests/milestones/test_M5a.py::test_pons_rejects_failed_or_malformed_responses[non-integer]\nFAILED tests/milestones/test_M5a.py::test_candidates_are_seeded_varied_and_replay_as_live_classic_positions\nFAILED tests/milestones/test_M5a.py::test_heuristic_prioritizes_wins_then_blocks_then_legal_random_moves[win-over-lower-block]\nFAILED tests/milestones/test_M5a.py::test_heuristic_prioritizes_wins_then_blocks_then_legal_random_moves[lowest-of-two-wins]\nFAILED tests/milestones/test_M5a.py::test_heuristic_prioritizes_wins_then_blocks_then_legal_random_moves[lowest-of-two-blocks]\nFAILED tests/milestones/test_M5a.py::test_heuristic_prioritizes_wins_then_blocks_then_legal_random_moves[block-away-from-edge]\nFAILED tests/milestones/test_M5a.py::test_heuristic_prioritizes_wins_then_blocks_then_legal_random_moves[random-among-non-full-columns]\nFAILED tests/milestones/test_M5a.py::test_collect_filters_before_and_after_labelling_and_splits_in_stream_order\n13 failed, 2 passed in 0.59s"
     },
     "M5b": {
       "title": "Label the 6\u00d77 held-out set with Pons \u00b7 impl: keith \u00b7 tests: junior",
@@ -582,6 +586,8 @@
     }
   },
   "events": [
+    "2026-12-11 15:29  M5a: test validation passed",
+    "2026-12-11 15:27  M5a: test-writer (codex) attempt 1",
     "2026-12-11 15:27  M5a: the test has no [M5a] checks yet - the test-writer goes first",
     "2026-12-11 15:27  run started (M5a to M5a)",
     "2026-12-11 15:17  M3: _dev compacted for the next milestone: REVIEW + STATUS 17 KB -> 9 KB (history in _dev/archive/)",
@@ -659,9 +665,7 @@
     "2026-12-11 11:02  M0: VERDICT APPROVED",
     "2026-12-11 11:02  M0: codex first pass recommends CHANGES",
     "2026-12-11 11:01  M0: review round 2 by codex or gemini then claude",
-    "2026-12-11 11:01  M0: codex exited 0; orchestrator ftest -> RESULT: M0 PASSED (83 passed; node 1 passed)",
-    "2026-12-11 11:01  M0: LANE: escalation changed `/home/keith/ai-projects/projects/torch_tilt_four/tests/milestones/test_M0.py` - restored it (tests and WORKFLOW are read only)",
-    "2026-12-11 10:59  M0: codex fixes review items (fix 1)"
+    "2026-12-11 11:01  M0: codex exited 0; orchestrator ftest -> RESULT: M0 PASSED (83 passed; node 1 passed)"
   ],
   "first_pass_turn": 1
 }
