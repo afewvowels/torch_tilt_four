@@ -3,7 +3,7 @@ Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_tilt_four  
 **Status:** running  
-**Updated:** 2026-12-11 15:39
+**Updated:** 2026-12-11 15:40
 
 To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_tilt_four`.
 
@@ -15,7 +15,7 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M3 Exact solver for tiny boards · impl: jun | done | 1 | 1 | 0 | RESULT: M3 PASSED (248 passed, 3 deselected; node 1 passed) |
 | M4a Rules fixtures (games, settle, encode) · | implement | 0 | 0 | 0 |  |
 | M4b JS rules port · impl: junior · tests: ju | implement | 0 | 0 | 0 |  |
-| M5a Pons wrapper and position sampler · impl | review | 2 | 1 | 0 | RESULT: M5a PASSED (283 passed, 3 deselected; node 1 passed) |
+| M5a Pons wrapper and position sampler · impl | review | 2 | 2 | 0 | RESULT: M5a PASSED (283 passed, 3 deselected; node 1 passed) |
 | M5b Label the 6×7 held-out set with Pons · i | implement | 0 | 0 | 0 |  |
 | M6a Python serial MCTS and the search fixtur | implement | 0 | 0 | 0 |  |
 | M6b Batched leaf evaluation with virtual los | implement | 0 | 0 | 0 |  |
@@ -54,6 +54,8 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M30 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-11 15:40  M5a: codex first pass recommends CHANGES
+- 2026-12-11 15:39  M5a: review round 2 by codex or gemini then claude
 - 2026-12-11 15:39  M5a: claude exited 0; orchestrator ftest -> RESULT: M5a PASSED (283 passed, 3 deselected; node 1 passed)
 - 2026-12-11 15:37  M5a: claude attempt 2/3 (fixing review items)
 - 2026-12-11 15:37  M5a: VERDICT CHANGES
@@ -135,5 +137,3 @@ I'm asking for changes again. Items 1 and 2 from the last list are done. Item 3 
 - 2026-12-11 11:10  M1: test-writer (claude) attempt 2
 - 2026-12-11 11:10  M1: test review: CHANGES
 - 2026-12-11 11:09  M1: claude reviews the new test (final say)
-- 2026-12-11 11:09  M1: codex first pass recommends CHANGES
-- 2026-12-11 11:08  M1: codex reviews the new test (first pass)

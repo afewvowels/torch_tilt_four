@@ -71,3 +71,12 @@ VERDICT: CHANGES
 Agreed first-pass items, still to do (the first pass itself is in `_dev/archive/REVIEW-history.md`):
 - **R16** — `tiltaz/c4solver.py::PonsSolver.__init__` and `_run` pass a relative executable path through unchanged when the child switches to the empty working directory. With the same executable fake, `scripts/make_c4_heldout.py --solver` succeeded with an absolute path and raised `FileNotFoundError` with the equivalent `./…/fake-pons` path. Resolve caller-relative executable paths before changing the child's working directory and preserve PATH lookup for bare command names if supported.  _(from Codex's first pass)_ — DONE (M5a)
 
+
+## Codex — 2026-12-11 — after M5a (first pass)
+
+Reviewed the fix round against SPEC M5a, the held-out file format, and the acceptance tests. The prescribed pytest and Node command exited 0 (283 Python passed, 3 deselected, 1 Node passed). The new regressions exercise caller-relative solver paths, bare PATH lookup, launch failure, and progress on stderr. The pending R17–R19 test work is already recorded for M5b.
+
+- **R24** (test, for Claude) — Carryover from R20. The due M0 test promises at the end of BRIEF remain open. `tests/milestones/test_M5a.py::test_promise_m0_referee_is_executable_and_passes_in_a_copied_tree` supplies its own fake M0 module, so it passes while `scripts/referee.sh` still reports `RESULT: FAIL (missing test)` for M0 in the checkout. The test owner should commit `tests/milestones/test_M0.py` with the M0 acceptance checks, verify the M0 referee command, and tick both existing entries. The explicit due-promise rule for this review makes the outstanding work blocking.
+- **R25** (test, for Claude) (nit, optional) — In `tests/milestones/test_M5a.py::test_pons_rejects_failed_or_malformed_responses`, the exit-1 fake emits no rows. The fixture triggers both the exit-status and line-count failures, so the test depends on diagnostic wording to distinguish them. Have the fake emit complete, valid rows before exiting 1, and require the error to identify exit code 1. This is a pre-existing test gap and the wrapper checks the exit status correctly today.
+
+VERDICT: CHANGES

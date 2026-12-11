@@ -165,7 +165,7 @@
       "title": "Pons wrapper and position sampler \u00b7 impl: claude \u00b7 tests: junior",
       "phase": "review",
       "attempts": 2,
-      "review_rounds": 1,
+      "review_rounds": 2,
       "escalations": 0,
       "last_ftest": "RESULT: M5a PASSED (283 passed, 3 deselected; node 1 passed)",
       "base_commit": "10adc92e2f2084a5127f619bc5c49fbf36876790",
@@ -588,6 +588,8 @@
     }
   },
   "events": [
+    "2026-12-11 15:40  M5a: codex first pass recommends CHANGES",
+    "2026-12-11 15:39  M5a: review round 2 by codex or gemini then claude",
     "2026-12-11 15:39  M5a: claude exited 0; orchestrator ftest -> RESULT: M5a PASSED (283 passed, 3 deselected; node 1 passed)",
     "2026-12-11 15:37  M5a: claude attempt 2/3 (fixing review items)",
     "2026-12-11 15:37  M5a: VERDICT CHANGES",
@@ -665,9 +667,7 @@
     "2026-12-11 11:11  M1: test validation passed",
     "2026-12-11 11:10  M1: test-writer (claude) attempt 2",
     "2026-12-11 11:10  M1: test review: CHANGES",
-    "2026-12-11 11:09  M1: claude reviews the new test (final say)",
-    "2026-12-11 11:09  M1: codex first pass recommends CHANGES",
-    "2026-12-11 11:08  M1: codex reviews the new test (first pass)"
+    "2026-12-11 11:09  M1: claude reviews the new test (final say)"
   ],
   "first_pass_turn": 1
 }

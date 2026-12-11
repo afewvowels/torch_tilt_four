@@ -22,3 +22,4 @@ Rules:
 - [ ] M5b (tests): run `scripts/make_c4_heldout.py` as a subprocess (`sys.executable`, documented setup) with a caller-relative `--solver ./…` fake. Assert the fake runs in an empty cwd and that a valid document is written (from R17 / M5a)
 - [ ] M5b (tests): pin `candidates`' move policy with a controlled RNG: the target range, both branches around the 0.8 cutoff, and the same RNG reused after a discarded early-terminal game, so that `HEURISTIC_P = 0.0` fails (from R18 / M5a)
 - [ ] M5b (tests): spy on `runio.atomic_write_bytes` in a `main()` test and check the destination and the serialized bytes passed to it (from R19 / M5a)
+- [ ] M5b (tests): use a Pons fake that writes the complete valid response before exiting 1 and assert the wrapper reports the exit code (from R25 / M5a)
