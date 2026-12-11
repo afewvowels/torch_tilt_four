@@ -18,3 +18,4 @@ Rules:
 - [x] M2 (tests): `drop` on a 4×4 board whose target column is `[., ., X, .]` (top to bottom): dropping O returns row 3, X stays at row 2, input unchanged (from R8 / M1)
 - [x] M2 (tests): `copy()` of the R3 terminal state keeps outcome P1, `terminal_value() == 1.0`, `legal_actions() == []`; mutating the copy's `last_tilt` list leaves the original's unchanged (from R9 / M1)
 - [ ] M4a (tests): ** nothing new. (from the M3 test review)
+- [ ] M4a (tests): a fast rectangular solver check in `tests/test_solver.py`: `TiltState.from_moves(4, 5, 0, [1, 2, 0, 3, 3, 1, 0, 0, 0, 4, 3, 1, 2, 3, 2, 1, 2, 4, 4])` gives `move_values == [None, None, None, None, 0]` and `best_actions == [4]`, so a `move_values` truncated to `rows` is caught (from R13 / M3)
