@@ -3,14 +3,14 @@ Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_tilt_four  
 **Status:** running  
-**Updated:** 2026-12-11 11:10
+**Updated:** 2026-12-11 11:11
 
 To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_tilt_four`.
 
 | Milestone | Phase | Attempts | Review rounds | Escalations | Last ftest |
 |---|---|---|---|---|---|
 | M0 Project skeleton, config, storage helper | done | 3 | 2 | 1 | RESULT: M0 PASSED (83 passed; node 1 passed) |
-| M1 Rules · impl: junior · tests: claude | write_test | 0 | 0 | 0 |  |
+| M1 Rules · impl: junior · tests: claude | review_test | 0 | 0 | 0 |  |
 | M2 Encoding, legal mask and mirroring · imp | implement | 0 | 0 | 0 |  |
 | M3 Exact solver for tiny boards · impl: jun | implement | 0 | 0 | 0 |  |
 | M4a Rules fixtures (games, settle, encode) · | implement | 0 | 0 | 0 |  |
@@ -54,6 +54,8 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M30 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-11 11:11  M1: test validation passed
+- 2026-12-11 11:10  M1: test-writer (claude) attempt 2
 - 2026-12-11 11:10  M1: test review: CHANGES
 - 2026-12-11 11:09  M1: claude reviews the new test (final say)
 - 2026-12-11 11:09  M1: codex first pass recommends CHANGES
