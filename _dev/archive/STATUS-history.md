@@ -93,3 +93,46 @@ Ported from Hex (`/home/keith/ai-projects/projects/torch_hex_alphazero`, files `
 - U6 (M3): the memo `_CACHE` persists for the life of the process (module-level, per the BRIEF). Values are cache-invariant because `state.key()` is exact, so cross-test leakage cannot change a result; the grader's cache test and my own tests each call `clear_cache()` where the observable effect matters. No per-test isolation was added because the BRIEF specifies a module-level dict, not a fixture.
 
 
+
+<!-- archived after M4a -->
+## Changes per milestone (archived)
+### M5a: review fix round 1 (2026-12-11)
+
+- **R16** `tiltaz/c4solver.py::PonsSolver.__init__`: `binary = os.fspath(binary)`. If it contains `os.sep` (or `os.altsep`), it is stored as `os.path.abspath(binary)`, resolved against the caller's cwd when the solver is built. A bare name (e.g. `"c4solver"`) is kept as is, so `subprocess` still looks it up on PATH.
+- **R21** `PonsSolver._run`: an `OSError` from `subprocess.run` (missing or non-executable binary) is re-raised as `RuntimeError("could not start Pons solver '<binary>': …")`, chained with `from exc`.
+- **R22** `scripts/make_c4_heldout.py::main`: wraps `solver.analyze_many` in a local `solve_with_progress`. After each batch it prints one stderr line, `make_c4_heldout: labelled N, kept K/count, X.X s elapsed`. `K` uses collect's keep rule (legal scores not all equal), capped at the target. It prints one final stderr line before writing. Nothing goes to stdout. `collect`'s signature and behaviour are unchanged.
+- **R23**: the M5a row above now records attempt 1's orchestrator result.
+- New tests in `tests/test_c4solver.py`:
+  - `test_relative_binary_path_survives_the_temp_cwd`: `./pons` after `monkeypatch.chdir`, plus `<dir>/pons` from the parent dir.
+  - `test_bare_name_keeps_path_lookup`: PATH is prepended with the fake's dir; `binary` stays `"pons"`.
+  - `test_missing_binary_is_a_runtime_error`.
+  - `test_main_with_relative_solver_reports_progress_on_stderr`: runs `main` with `--solver ./pons`, checks the output document, empty stdout, and the progress lines.
+- API lookups (docs.py): `os.path.abspath`, `time.monotonic`. Both are stdlib.
+- **Test run: none.** `pytest` and `node` were refused with "requires approval" (the same block as attempt 1). Hand trace:
+  - The grader's `main` test passes `str(binary)`, which is absolute, so `abspath` leaves it unchanged. Its document check reads only the output file, not stderr.
+  - Fake ECHO for `[[0]]` prints `"1 1 0 -1 -2 -3 -4 -5"`. In the main test, every ECHO label has distinct legal scores, so the first batch line reads `labelled 2, kept 2/4`.
+
+### M5a: Pons wrapper and position sampler (attempt 1, 2026-12-11)
+
+- New `tiltaz/c4solver.py`: `INVALID = -1000`, `PonsSolver(binary, cwd=None)`, `analyze_many(move_lists)`. Each call validates the columns (`ValueError` for anything that isn't an int in 0..6, bool excluded) and encodes them as digits `c+1`. It runs **one** `subprocess.run([binary, "-a"], input=..., text=True, capture_output=True)` with the cwd set to a fresh `tempfile.TemporaryDirectory` per call (or the given `cwd`), so no `7x6.book` is visible. Then it checks, in this order: the exit code, the number of output lines, and per line the token count (echo + 7, or 7 alone for an empty move list, since Pons then prints `" s1 ... s7"`), the echo, and the integer parse. Every failure is a `RuntimeError` naming the cause. `INVALID` becomes `None`. Private helpers: `_encode`, `_parse_line`, `_COLS`.
+- New `scripts/make_c4_heldout.py` (no `__init__.py`; `scripts` is imported as a namespace package through pytest's `pythonpath = ["."]`):
+  - `heuristic_move(state, rng)`: the lowest column where `state.play(c).outcome == mover`. Otherwise, the lowest column where `drop(board, c, -mover)` gives the opponent a four. Otherwise `rng.choice(legal)`.
+  - `candidates(seed)`: one `random.Random(seed)`. For each candidate: `target = randint(8, 30)`, then each move is `heuristic_move` if `rng.random() < 0.8`, else `rng.choice(legal)`. A game that is terminal at the end (including one that ends exactly on the target ply) is discarded. It **yields `TiltState`** objects (6×7, tilt 0).
+  - `collect(solve_fn, count, seed, batch=50)`: fills each batch with candidates whose `board.tobytes()` hasn't been seen (deduplicated before labelling). It labels the batch with one `solve_fn` call, checks each answer (7 entries, `None` exactly on full columns, else `RuntimeError`), drops positions whose legal scores are all equal, and stops at exactly `count`. It accepts either states or move lists from `candidates`. If the stream runs out first, it raises `RuntimeError`.
+  - `heldout_document(positions, commit)` puts even indexes in `select` and odd ones in `gate`. `parse_args`, and `main()` writes `json.dumps(sort_keys=True, indent=1) + "\n"` through `runio.atomic_write_bytes`.
+- New tests in `tests/test_c4solver.py`: an empty move list and a full column through a fake binary, no process for `[]`, an explicit `cwd`, bad column types, an extra score token, a heuristic win-before-block for P2, the candidate ply range, `collect` rejecting `None` on a legal column, real-stream determinism across batch sizes with unique boards and the split, and the CLI's `--commit` validation.
+- Promises due by M5a are both `(tests)` items (the test-writer's job). The grader already covers them (`test_promise_*`). I left them unticked and deferred nothing.
+- API lookups (docs.py): `subprocess.run`, `tempfile.TemporaryDirectory`, `random.Random.randint`. These are all stdlib; no torch or numpy calls are new.
+- **Test run: none.** `pytest`, `node` and even `python3 -m pytest` were all refused with "requires approval". Only `docs.py` could run. I traced each grader case by hand:
+  - The exit-1 message contains "exit code 1", the short output gives "printed 1 lines, expected 2", the wrong echo gives "echoed sequence mismatch", and six scores give "malformed, expected ... integer scores". A non-integer token gives "could not parse integer scores".
+  - In the `collect` stream, the transposition and the duplicate `tied` are dropped before labelling, so the batches are `[[first, tied], [second, third]]`.
+  - `main()` gives `select = [first, third]` and `gate = [second]`.
+
+
+## UNSURE (archived)
+- U7 (M5a): `candidates` yields `TiltState`s, not move lists. The BRIEF leaves the type open and the grader accepts both.
+- U8 (M5a): `analyze_many([])` returns `[]` without starting a process. "One process per call" is read as "at most one".
+- U9 (M5a): `--commit` must be 40 lowercase hex characters, because M5b's test expects `pons@<40 hex>`. A short hash is rejected by argparse.
+- U10 (M5a): `heuristic_move`'s block check uses a plain `drop` + `fours` and ignores tilts. That is exact for the 6×7 tilt-off games it is used on. The win check goes through `play`, so it is exact for any rules.
+- U11 (M5a): `collect` raises `RuntimeError` when `solve_fn` returns `None` on a legal column, or a number on a full one, instead of silently keeping the position. That matches the held-out format's "`null` exactly on full columns".
+- U12 (M5a fix): R22's progress line counts "kept" in `main`'s wrapper by repeating `collect`'s keep rule, rather than changing `collect`'s signature to add a callback. If the two rules ever diverge, the count could drift from the real one. The output document is unaffected either way.

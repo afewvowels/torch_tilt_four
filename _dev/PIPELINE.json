@@ -141,7 +141,7 @@
     },
     "M4a": {
       "title": "Rules fixtures (games, settle, encode) \u00b7 impl: junior \u00b7 tests: junior",
-      "phase": "review",
+      "phase": "done",
       "attempts": 1,
       "review_rounds": 1,
       "escalations": 0,
@@ -608,6 +608,8 @@
     }
   },
   "events": [
+    "2026-12-11 18:14  M4a: _dev compacted for the next milestone: REVIEW + STATUS 25 KB -> 11 KB (history in _dev/archive/)",
+    "2026-12-11 18:14  M4a: VERDICT APPROVED",
     "2026-12-11 18:12  M4a: codex first pass recommends CHANGES",
     "2026-12-11 18:11  M4a: review round 1 by codex or gemini then claude",
     "2026-12-11 18:11  M4a: junior exited 0; orchestrator ftest -> RESULT: M4a PASSED (351 passed, 3 deselected; node 1 passed)",
@@ -685,9 +687,7 @@
     "2026-12-11 13:12  M1: codex first pass recommends CHANGES",
     "2026-12-11 13:11  M1: codex reviews the new test (first pass)",
     "2026-12-11 13:11  M1: test validation passed",
-    "2026-12-11 13:11  M1: LANE: test_writer created `tests/milestones/test_M0.py`, which isn't allowed - removed it",
-    "2026-12-11 13:09  M1: test-writer (claude) attempt 2",
-    "2026-12-11 13:09  M1: SPEC says claude writes this test"
+    "2026-12-11 13:11  M1: LANE: test_writer created `tests/milestones/test_M0.py`, which isn't allowed - removed it"
   ],
   "first_pass_turn": 1
 }
