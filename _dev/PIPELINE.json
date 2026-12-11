@@ -141,7 +141,7 @@
     },
     "M4a": {
       "title": "Rules fixtures (games, settle, encode) \u00b7 impl: junior \u00b7 tests: junior",
-      "phase": "write_test",
+      "phase": "review_test",
       "attempts": 0,
       "review_rounds": 0,
       "escalations": 0,
@@ -150,17 +150,21 @@
       "lane_notes": [],
       "verdict_misses": 0,
       "step_started": {
-        "phase": "write_test",
+        "phase": "review_test",
         "counters": {
           "attempts": 0,
-          "test_attempts": 0,
+          "test_attempts": 1,
           "test_esc_tries": 0,
           "review_rounds": 0,
           "esc_fixes": 0,
           "escalations": 0,
           "verdict_misses": 0
         }
-      }
+      },
+      "test_attempts": 1,
+      "test_author": "codex",
+      "agent_errors": 0,
+      "test_feedback": "Validation passed (the run as a whole fails before the milestone is built, as it should).\n`tests/milestones/test_M4a.py` before M4a is built: exit 1\n        path = FIXTURES / filename\n>       assert path.is_file(), f\"missing M4a fixture: {path}\"\nE       AssertionError: missing M4a fixture: /home/keith/ai-projects/projects/torch_tilt_four/tests/fixtures/settle.json\nE       assert False\nE        +  where False = is_file()\nE        +    where is_file = PosixPath('/home/keith/ai-projects/projects/torch_tilt_four/tests/fixtures/settle.json').is_file\ntests/milestones/test_M4a.py:67: AssertionError\n=========================== short test summary info ============================\nFAILED tests/milestones/test_M4a.py::test_script_reproduces_committed_fixture_bytes_twice\nFAILED tests/milestones/test_M4a.py::test_fixture_entries_replay_with_expected_results[games]\nFAILED tests/milestones/test_M4a.py::test_fixture_entries_replay_with_expected_results[settle]\nFAILED tests/milestones/test_M4a.py::test_fixture_entries_replay_with_expected_results[encode-and-mirror]\nFAILED tests/milestones/test_M4a.py::test_named_reference_cases_are_present_once[games.json-required0]\nFAILED tests/milestones/test_M4a.py::test_named_reference_cases_are_present_once[settle.json-required1]\n6 failed, 1 passed in 1.72s"
     },
     "M4b": {
       "title": "JS rules port \u00b7 impl: junior \u00b7 tests: junior",
@@ -600,6 +604,8 @@
     }
   },
   "events": [
+    "2026-12-11 17:44  M4a: test validation passed",
+    "2026-12-11 17:41  M4a: test-writer (codex) attempt 1",
     "2026-12-11 17:41  M4a: the test has no [M4a] checks yet - the test-writer goes first",
     "2026-12-11 17:41  run started (M4a to M4a)",
     "2026-12-11 15:42  M5a: _dev compacted for the next milestone: REVIEW + STATUS 23 KB -> 16 KB (history in _dev/archive/)",
@@ -677,9 +683,7 @@
     "2026-12-11 13:07  M1: --retry: counters reset, starting again with the junior",
     "2026-12-11 11:13  PAUSED: M1: the test-writer and claude couldn't produce a valid test. Last problems: The test reviewer asked for changes (this list is final):\n$ claude -p --max-turns 60 --allowedTools Read,Grep,Glob,Edit(_dev/REVIEW.md),Edit(//home/keith/ai-pro...\n\nI'm asking for changes again. Items 1 and 2 from the last list are done. Item 3 was added but its fixture breaks SPEC, so the test is w. Needs you; resume with --retry.",
     "2026-12-11 11:13  M1: test review: CHANGES",
-    "2026-12-11 11:13  M1: claude reviews the new test (final say)",
-    "2026-12-11 11:13  M1: codex first pass recommends CHANGES",
-    "2026-12-11 11:11  M1: codex reviews the new test (first pass)"
+    "2026-12-11 11:13  M1: claude reviews the new test (final say)"
   ],
   "first_pass_turn": 1
 }

@@ -1,5 +1,5 @@
-# BRIEF for M5a
-Written by the orchestrator from SPEC.md for this milestone: the shared rules, then M5a's own section. The full SPEC (every milestone) is _dev/SPEC.md; you shouldn't need it.
+# BRIEF for M4a
+Written by the orchestrator from SPEC.md for this milestone: the shared rules, then M4a's own section. The full SPEC (every milestone) is _dev/SPEC.md; you shouldn't need it.
 
 
 The plan. Follows `_dev/OUTLINE.md` (approved, with the user's answers from `_dev/OUTLINE-NOTES.md` folded in). `_dev/DECISIONS.md` overrides this file.
@@ -235,9 +235,9 @@ All milestones:
 - M1: Rules · impl: junior · tests: claude (done)
 - M2: Encoding, legal mask and mirroring · impl: junior · tests: junior (later)
 - M3: Exact solver for tiny boards · impl: junior · tests: junior (done)
-- M4a: Rules fixtures (later)
+- M4a: Rules fixtures (this one)
 - M4b: JS rules port · impl: junior · tests: junior (later)
-- M5a: Pons wrapper and position sampler · impl: claude · tests: junior (this one)
+- M5a: Pons wrapper and position sampler · impl: claude · tests: junior (done)
 - M5b: Label the 6×7 held-out set with Pons · impl: keith · tests: junior (later)
 - M6a: Python serial MCTS and the search fixture · impl: claude · tests: claude (later)
 - M6b: Batched leaf evaluation with virtual loss · impl: claude · tests: claude (later)
@@ -275,22 +275,20 @@ All milestones:
 - M29: Ship-ready build · impl: junior · tests: junior (later)
 - M30: Deploy and live verification · impl: keith · tests: none (later)
 
-### M5a: Pons wrapper and position sampler · impl: claude · tests: junior
-- Build:
-  - `tiltaz/c4solver.py`: `PonsSolver(binary, cwd=None)`; `analyze_many(move_lists)` runs **one** `[binary, "-a"]` subprocess (no opening book: `cwd` defaults to a fresh empty temp directory so no `7x6.book` is found), writes one line per position (columns as digits `1`–`7`, i.e. our column + 1) to stdin, closes stdin, and reads stdout. Each output line must be the echoed input digits followed by exactly 7 integers; `INVALID` (-1000) becomes `None`. `RuntimeError` (message naming the cause) if: the exit code is non-zero, the number of output lines differs from the input, a line's echoed sequence differs from its input line, or a line doesn't parse.
-  - `scripts/make_c4_heldout.py --solver PATH --count 1000 --seed 11 --out tests/fixtures/c4_heldout.json [--batch 50]` with importable functions:
-    - `heuristic_move(state, rng)`: the lowest immediately winning column; else the lowest column where the opponent would win immediately (a block); else a uniform random legal column.
-    - `candidates(seed)`: an endless generator, `rng = random.Random(seed)`. Each candidate is a fresh 6×7 game (tilt off): target ply drawn uniformly from 8–30; each move is `heuristic_move` with probability 0.8, else uniform random; if the game ends before the target ply, that candidate is discarded and the next one starts (same `rng`, no reseed).
-    - `collect(solve_fn, count, seed, batch=50) -> list`: takes candidates in order, drops any whose board (`board.tobytes()`) was already seen (before labelling), labels them `batch` at a time with `solve_fn(move_lists)`, drops positions whose legal scores are all equal, and stops at exactly `count` kept positions (in stream order). Same `solve_fn` answers → same output.
-    - `main()` writes the held-out format above with `"source": "pons@<commit>"` (`--commit HASH` argument), atomically, sorted keys, indent 1.
-- Acceptance checks (with a **fake binary**: a Python script written to `tmp` with a `#!<sys.executable>` shebang and made executable, whose behaviour each test chooses; the real binary is never needed):
-  - A correct fake (echo + 7 scores, `-1000` for full columns) gives the right lists with `None` on full columns; one process is started per `analyze_many` call.
-  - `RuntimeError` for: a fake that exits 1; one that prints one line too few; one that echoes a different sequence; one that prints 6 scores or a non-integer.
-  - `candidates(5)` gives the same first 20 move lists twice; every candidate replays to a non-terminal 6×7 state with 8–30 pieces. `heuristic_move` takes a win-in-one over a block, and blocks when there's no win.
-  - `collect` with a fake `solve_fn` (scores derived from the move list; all-equal for some) returns exactly `count` positions, none all-equal, no repeated board, deterministic; `select`/`gate` split as in the format above.
-- Depends on: M1
+### M4a: Rules fixtures (games, settle, encode) · impl: junior · tests: junior
+- Build: `scripts/make_fixtures.py` with functions `make_games()`, `make_settle()`, `make_encode()` and a `main()` that writes `tests/fixtures/games.json`, `settle.json`, `encode.json` (sorted keys, indent 1, deterministic: `random.Random(1234)`). Run as `python scripts/make_fixtures.py`; M6a adds `search.json` to it. Commit the generated files. Boards are flat row-major lists.
+  - `games.json`: list of `{"name", "rows", "cols", "tilt_every", "start_board" (flat, or null for the empty board), "start_ply", "start_to_move", "moves", "boards" (board after each ply), "outcomes" (after each ply, null while on), "tilted" (bool per ply), "last_tilts" (settle moves per ply, or null), "terminal_value" (final, or null)}`. Include R2–R6 by their names (start boards from §2.3), and 10 seeded random full games each for (4,4,2), (6,7,0), (7,7,3), (7,7,4), (7,7,5).
+  - `settle.json`: list of `{"name", "kind": "tilt" | "settle", "rows", "cols", "board", "rotated" (tilt only), "settled", "moves"}`. Include R1, the tilts of R3, R4 and R5 (`board` = the post-drop board), `stack_settle` (a 6×7 `settle` case with three floating pieces in one column and a gap between them), and 10 seeded random tilts of mid-game 7×7 boards.
+  - `encode.json`: a list where **every entry has a `kind`**, and tests dispatch on it (an unknown `kind` fails the test):
+    - `kind: "encode"`: `{"name", "kind", "rows", "cols", "tilt_every", "moves", "to_move", "plies_until_tilt", "planes" (flat 4*R*C, `[plane][r][c]`), "legal_mask"}` covering 6×7 off, 7×7 with intervals 3, 4, 5 (P1 and P2 to move, `plies_until_tilt` 1 and N, right after a tilt), a full column, and a finished game. Check: `from_moves(rows, cols, tilt_every, moves)` gives those `to_move`, `plies_until_tilt`, planes and mask.
+    - `kind: "mirror"`: `{"name", "kind", "rows", "cols", "tilt_every", "display_moves" (displayed CCW columns), "internal_moves" (`mirror_action` of each), "display_boards" (flat `mirror_board` of the internal board after each ply), "display_settle" (per ply: `mirror_moves` of `last_tilt`, or null)}` for 3 seeded games on (7,7,4). Check: playing `internal_moves` gives those display boards and display settle moves.
+- Acceptance checks:
+  - Running the script twice gives byte-identical files, which equal the committed ones.
+  - Every `games.json` entry replays through `TiltState` (from `start_board` via `from_board`, else from empty) with the stored boards, outcomes, tilts and terminal value; every `settle.json` entry matches `rotate_cw`/`settle`/`tilt`; every `encode.json` entry passes the check for its `kind` (above). Entries with a `start_board` have `start_ply`/`start_to_move` equal to `from_board`'s.
+  - The named cases (`tilt_cw_basic`, `drop_win_on_tilt_ply`, `tilt_wins_non_mover`, `tilt_double_four_draw`, `tilt_wins_mover`, `full_board_draw`, `stack_settle`) are present.
+- Depends on: M2
 
-## Test promises due by M5a (from _dev/PROMISES.md)
+## Test promises due by M4a (from _dev/PROMISES.md)
 Checks earlier test reviews asked for. They're the TEST-WRITER's job: add them to this milestone's test file (they may test earlier milestones' code) and tick them `- [x]` in _dev/PROMISES.md. The implementer and the code reviewers ignore this list: it never blocks a code review.
 
 - [ ] M0 (tests): actually commit `tests/milestones/test_M0.py` (the earlier M0 (tests) line was ticked but the file is not in git or the checkout); BRIEF M0 acceptance checks, referee only in a fake tree, executable-bit check; then confirm `scripts/referee.sh M0` prints `RESULT: PASS` (from R6 / M0)
