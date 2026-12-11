@@ -110,7 +110,7 @@
     },
     "M3": {
       "title": "Exact solver for tiny boards \u00b7 impl: junior \u00b7 tests: junior",
-      "phase": "write_test",
+      "phase": "review_test",
       "attempts": 0,
       "review_rounds": 0,
       "escalations": 0,
@@ -119,17 +119,21 @@
       "lane_notes": [],
       "verdict_misses": 0,
       "step_started": {
-        "phase": "write_test",
+        "phase": "review_test",
         "counters": {
           "attempts": 0,
-          "test_attempts": 0,
+          "test_attempts": 1,
           "test_esc_tries": 0,
           "review_rounds": 0,
           "esc_fixes": 0,
           "escalations": 0,
           "verdict_misses": 0
         }
-      }
+      },
+      "test_attempts": 1,
+      "test_author": "junior",
+      "agent_errors": 0,
+      "test_feedback": "Validation passed (the run as a whole fails before the milestone is built, as it should).\n`tests/milestones/test_M3.py` before M3 is built: exit 1\n    def slv():\n        \"\"\"The M3 solver module. Fails until tiltaz/solver.py is built.\"\"\"\n>       from tiltaz import solver\nE       ImportError: cannot import name 'solver' from 'tiltaz' (/home/keith/ai-projects/projects/torch_tilt_four/tiltaz/__init__.py)\ntests/milestones/test_M3.py:85: ImportError\n=========================== short test summary info ============================\nERROR tests/milestones/test_M3.py::test_r6_start_move_values - ImportError: c...\nERROR tests/milestones/test_M3.py::test_r2_start_column_zero_has_value_one_and_is_best\nERROR tests/milestones/test_M3.py::test_blocking_position_every_non_blocking_column_loses\nERROR tests/milestones/test_M3.py::test_solve_and_move_values_match_plain_minimax[rules0]\nERROR tests/milestones/test_M3.py::test_solve_and_move_values_match_plain_minimax[rules1]\nERROR tests/milestones/test_M3.py::test_solve_and_move_values_match_plain_minimax[rules2]\nERROR tests/milestones/test_M3.py::test_5x5_raises_value_error - ImportError:...\nERROR tests/milestones/test_M3.py::test_clear_cache_keeps_results_the_same - ...\n2 passed, 3 deselected, 8 errors in 0.13s"
     },
     "M4a": {
       "title": "Rules fixtures (games, settle, encode) \u00b7 impl: junior \u00b7 tests: junior",
@@ -562,6 +566,8 @@
     }
   },
   "events": [
+    "2026-12-11 14:32  M3: test validation passed",
+    "2026-12-11 14:06  M3: test-writer (junior) attempt 1",
     "2026-12-11 14:05  M3: the test has no [M3] checks yet - the test-writer goes first",
     "2026-12-11 14:05  run started (M3 to M3)",
     "2026-12-11 13:30  M1: _dev compacted for the next milestone: REVIEW + STATUS 23 KB -> 9 KB (history in _dev/archive/)",
