@@ -2,13 +2,8 @@
 Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_tilt_four  
-**Status:** paused: M2: the test-writer and codex couldn't produce a valid test. Last problems: The test reviewer asked for changes (this list is final):
-$ claude -p --max-turns 60 --allowedTools Read,Grep,Glob,Edit(_dev/REVIEW.md),Edit(//home/keith/ai-pro...
-
-The test itself is fine, but item 3 is still not done, so this goes back to the test-writer.
-
-1. **Item 1, the `augment_mirror` snapsho. Needs you; resume with --retry.  
-**Updated:** 2026-12-11 14:05
+**Status:** running  
+**Updated:** 2026-12-11 15:18
 
 To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_tilt_four`.
 
@@ -16,7 +11,7 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 |---|---|---|---|---|---|
 | M0 Project skeleton, config, storage helper | done | 3 | 2 | 1 | RESULT: M0 PASSED (83 passed; node 1 passed) |
 | M1 Rules · impl: junior · tests: claude | done | 1 | 1 | 0 | RESULT: M1 PASSED (224 passed; node 1 passed) |
-| M2 Encoding, legal mask and mirroring · imp | write_test | 0 | 0 | 0 |  |
+| M2 Encoding, legal mask and mirroring · imp | review_test | 0 | 0 | 0 |  |
 | M3 Exact solver for tiny boards · impl: jun | implement | 0 | 0 | 0 |  |
 | M4a Rules fixtures (games, settle, encode) · | implement | 0 | 0 | 0 |  |
 | M4b JS rules port · impl: junior · tests: ju | implement | 0 | 0 | 0 |  |
@@ -59,6 +54,9 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M30 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-11 15:18  M2: its test was written but never approved - reviewing it before the build starts
+- 2026-12-11 15:18  run started (M2 to M2)
+- 2026-12-11 15:18  M2: --retry: counters reset, starting again with the junior
 - 2026-12-11 14:05  PAUSED: M2: the test-writer and codex couldn't produce a valid test. Last problems: The test reviewer asked for changes (this list is final):
 $ claude -p --max-turns 60 --allowedTools Read,Grep,Glob,Edit(_dev/REVIEW.md),Edit(//home/keith/ai-pro...
 
@@ -144,6 +142,3 @@ I'm asking for changes again. Items 1 and 2 from the last list are done. Item 3 
 - 2026-12-11 11:02  M0: VERDICT APPROVED
 - 2026-12-11 11:02  M0: codex first pass recommends CHANGES
 - 2026-12-11 11:01  M0: review round 2 by codex or gemini then claude
-- 2026-12-11 11:01  M0: codex exited 0; orchestrator ftest -> RESULT: M0 PASSED (83 passed; node 1 passed)
-- 2026-12-11 11:01  M0: LANE: escalation changed `/home/keith/ai-projects/projects/torch_tilt_four/tests/milestones/test_M0.py` - restored it (tests and WORKFLOW are read only)
-- 2026-12-11 10:59  M0: codex fixes review items (fix 1)
