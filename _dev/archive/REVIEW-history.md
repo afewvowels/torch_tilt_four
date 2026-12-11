@@ -81,3 +81,13 @@ I couldn't run the test command myself: the permission layer in this session aga
 
 VERDICT: APPROVED
 
+
+<!-- first-pass reviews of M2, superseded by the final review -->
+## Codex — 2026-12-11 — after M2 (first pass)
+
+The M2 implementation matches SPEC §2.3 for encoding, legal masks, and both kinds of mirroring. I verified the NumPy calls with the offline docs using the test venv. The required suite passed independently with 269 Python tests and 1 Node test. The CCW grader runs an independent model for all 1,000 specified games. There is no DECISIONS.md and no open M2 promise in BRIEF. The M0 grader is still absent despite the checked promise entries. That is the existing R7 item.
+
+- **R12** (test, for Claude) — `tests/milestones/test_M2.py::test_ccw_display_games_match_the_internal_cw_state` checks only which mask entries equal 1. The exact-value fixtures use tilt-off positions for full columns, and the randomized unit tests in `tests/test_game.py` use the same membership check on live tilt positions. All 269 Python tests passed with an in-memory mutation to `tiltaz/game.py::TiltState.legal_mask` that returned 255 for full columns in live tilt-on games. Boolean consumers would treat those columns as legal. Compare the entire mask to the expected 0/1 vector on every ply and assert its `uint8` dtype and column shape. The current implementation already returns the correct values.
+
+VERDICT: CHANGES
+
