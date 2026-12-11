@@ -87,7 +87,7 @@
     },
     "M2": {
       "title": "Encoding, legal mask and mirroring \u00b7 impl: junior \u00b7 tests: junior",
-      "phase": "review",
+      "phase": "done",
       "attempts": 1,
       "review_rounds": 1,
       "escalations": 0,
@@ -561,6 +561,8 @@
     }
   },
   "events": [
+    "2026-12-11 15:26  M2: _dev compacted for the next milestone: REVIEW + STATUS 16 KB -> 8 KB (history in _dev/archive/)",
+    "2026-12-11 15:26  M2: VERDICT APPROVED",
     "2026-12-11 15:25  M2: codex first pass recommends CHANGES",
     "2026-12-11 15:24  M2: review round 1 by codex or gemini then claude",
     "2026-12-11 15:24  M2: junior exited 0; orchestrator ftest -> RESULT: M2 PASSED (269 passed; node 1 passed)",
@@ -638,9 +640,7 @@
     "2026-12-11 11:09  M1: claude reviews the new test (final say)",
     "2026-12-11 11:09  M1: codex first pass recommends CHANGES",
     "2026-12-11 11:08  M1: codex reviews the new test (first pass)",
-    "2026-12-11 11:08  M1: test validation passed",
-    "2026-12-11 11:03  M1: test-writer (claude) attempt 1",
-    "2026-12-11 11:03  M1: SPEC says claude writes this test"
+    "2026-12-11 11:08  M1: test validation passed"
   ],
   "first_pass_turn": 1
 }
