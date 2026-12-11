@@ -9,7 +9,7 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 
 | Milestone | Phase | Attempts | Review rounds | Escalations | Last ftest |
 |---|---|---|---|---|---|
-| M0 Project skeleton, config, storage helper | escalate | 3 | 1 | 1 | RESULT: M0 FAILED (1 failed, 82 passed) |
+| M0 Project skeleton, config, storage helper | escalate_fix | 3 | 1 | 1 | RESULT: M0 FAILED (1 failed, 82 passed) |
 | M1 Rules · impl: junior · tests: claude | implement | 0 | 0 | 0 |  |
 | M2 Encoding, legal mask and mirroring · imp | implement | 0 | 0 | 0 |  |
 | M3 Exact solver for tiny boards · impl: jun | implement | 0 | 0 | 0 |  |
@@ -54,6 +54,7 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M30 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-11 10:59  M0: codex's work fails ftest - it gets another try
 - 2026-12-11 10:59  M0: codex exited 0; orchestrator ftest -> RESULT: M0 FAILED (1 failed, 82 passed)
 - 2026-12-11 10:59  M0: LANE: escalation changed `/home/keith/ai-projects/projects/torch_tilt_four/tests/milestones/test_M0.py` - restored it (tests and WORKFLOW are read only)
 - 2026-12-11 10:58  M0: escalating to codex

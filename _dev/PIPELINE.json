@@ -51,7 +51,7 @@
   "milestones": {
     "M0": {
       "title": "Project skeleton, config, storage helpers, referee \u00b7 impl: claude \u00b7 tests: junior",
-      "phase": "escalate",
+      "phase": "escalate_fix",
       "attempts": 3,
       "review_rounds": 1,
       "escalations": 1,
@@ -60,14 +60,14 @@
       "lane_notes": [],
       "verdict_misses": 0,
       "step_started": {
-        "phase": "escalate",
+        "phase": "escalate_fix",
         "counters": {
           "attempts": 3,
           "test_attempts": 0,
           "test_esc_tries": 0,
           "review_rounds": 1,
           "esc_fixes": 0,
-          "escalations": 0,
+          "escalations": 1,
           "verdict_misses": 0
         }
       },
@@ -539,6 +539,7 @@
     }
   },
   "events": [
+    "2026-12-11 10:59  M0: codex's work fails ftest - it gets another try",
     "2026-12-11 10:59  M0: codex exited 0; orchestrator ftest -> RESULT: M0 FAILED (1 failed, 82 passed)",
     "2026-12-11 10:59  M0: LANE: escalation changed `/home/keith/ai-projects/projects/torch_tilt_four/tests/milestones/test_M0.py` - restored it (tests and WORKFLOW are read only)",
     "2026-12-11 10:58  M0: escalating to codex",
