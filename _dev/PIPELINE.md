@@ -3,7 +3,7 @@ Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_tilt_four  
 **Status:** running  
-**Updated:** 2026-12-11 14:03
+**Updated:** 2026-12-11 14:05
 
 To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_tilt_four`.
 
@@ -11,7 +11,7 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 |---|---|---|---|---|---|
 | M0 Project skeleton, config, storage helper | done | 3 | 2 | 1 | RESULT: M0 PASSED (83 passed; node 1 passed) |
 | M1 Rules · impl: junior · tests: claude | done | 1 | 1 | 0 | RESULT: M1 PASSED (224 passed; node 1 passed) |
-| M2 Encoding, legal mask and mirroring · imp | write_test | 0 | 0 | 0 |  |
+| M2 Encoding, legal mask and mirroring · imp | review_test | 0 | 0 | 0 |  |
 | M3 Exact solver for tiny boards · impl: jun | implement | 0 | 0 | 0 |  |
 | M4a Rules fixtures (games, settle, encode) · | implement | 0 | 0 | 0 |  |
 | M4b JS rules port · impl: junior · tests: ju | implement | 0 | 0 | 0 |  |
@@ -54,6 +54,9 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M30 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-11 14:05  M2: test validation passed
+- 2026-12-11 14:04  M2: LANE: test_writer created `tests/milestones/test_M0.py`, which isn't allowed - removed it
+- 2026-12-11 14:03  M2: test-writer (codex) attempt 4
 - 2026-12-11 14:03  M2: test review: CHANGES
 - 2026-12-11 14:03  M2: claude reviews the new test
 - 2026-12-11 14:03  M2: test validation passed
@@ -134,6 +137,3 @@ I'm asking for changes again. Items 1 and 2 from the last list are done. Item 3 
 - 2026-12-11 10:59  M0: codex's work fails ftest - it gets another try
 - 2026-12-11 10:59  M0: codex exited 0; orchestrator ftest -> RESULT: M0 FAILED (1 failed, 82 passed)
 - 2026-12-11 10:59  M0: LANE: escalation changed `/home/keith/ai-projects/projects/torch_tilt_four/tests/milestones/test_M0.py` - restored it (tests and WORKFLOW are read only)
-- 2026-12-11 10:58  M0: escalating to codex
-- 2026-12-11 10:58  M0: junior used 3 attempts without a pass - escalating
-- 2026-12-11 10:58  M0: claude exited 0; orchestrator ftest -> RESULT: M0 FAILED (1 failed, 82 passed)

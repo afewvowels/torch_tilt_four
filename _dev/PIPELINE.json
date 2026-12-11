@@ -99,7 +99,7 @@
     },
     "M2": {
       "title": "Encoding, legal mask and mirroring \u00b7 impl: junior \u00b7 tests: junior",
-      "phase": "write_test",
+      "phase": "review_test",
       "attempts": 0,
       "review_rounds": 0,
       "escalations": 0,
@@ -108,24 +108,24 @@
       "lane_notes": [],
       "verdict_misses": 0,
       "step_started": {
-        "phase": "write_test",
+        "phase": "review_test",
         "counters": {
           "attempts": 0,
-          "test_attempts": 3,
-          "test_esc_tries": 1,
+          "test_attempts": 4,
+          "test_esc_tries": 2,
           "review_rounds": 0,
           "esc_fixes": 0,
           "escalations": 0,
           "verdict_misses": 0
         }
       },
-      "test_attempts": 3,
+      "test_attempts": 4,
       "test_author": "codex",
       "agent_errors": 0,
-      "test_feedback": "The test reviewer asked for changes (this list is final):\n$ claude -p --max-turns 60 --allowedTools Read,Grep,Glob,Edit(_dev/REVIEW.md),Edit(//home/keith/ai-pro...\n\n1. **Done: the `augment_mirror` snapshot** (`test_M2.py:438`). The snapshots of `planes`, `pi` and `mask` are now taken on the line just before the first `augment_mirror` call at `:439`. The changes to all three returned arrays (`:454-459`) and the full comparisons against the snapshots (`:460-462`) are still there.\n\n2. **Done: the legal-mask positions** (`:344-374`). The earlier nit is also fixed: the comment at `:341` now correctly says column 1 is empty and open.\n\n3. **Not done: `tests/milestones/test_M0.py` is still missing from disk.**\n   - `git status --short` still shows `AD tests/milestones/test_M0.py`, and `ls tests/milestones/` lists only `test_M1.py` and `test_M2.py`. So `scripts/referee.sh M0` cannot pass.\n   - `_dev/PROMISES.md` lines 15 and 16 (the M0 (tests) promise and the M2 (tests) promise that carries it) are still ticked, so both ticks are false. This promise is due and still open, so it blocks approval.\n   - **Fix:**\n     - Run `git checkout -- tests/milestones/test_M0.py`. This puts the file back on disk from the staged copy and keeps that copy.\n     - Run `scripts/referee.sh M0` and confirm the last line is `RESULT: PASS`. If it isn't, fix `test_M0.py` until it is.\n     - Keep lines 15 and 16 ticked only after that run passes.\n\n4. **Nothing else in the test is wrong.**\n   - The rest of the test is as the last review left it: every M2 acceptance check has a test, and the expected values are written out by hand.\n   - The only check that compares the code with itself is `encode()` against `encode_arrays()`, which the spec asks for.\n   - It uses only the names fixed in \u00a72.2 and \u00a72.3 and keeps its fixtures in memory.\n   - The validation run fails with the expected import error because M2 isn't built yet.\n   - I didn't run pytest again myself, because that command needed approval.\n\nLater:\n- (none new)\n\nVERDICT: CHANGES\n\n",
+      "test_feedback": "Validation passed (the run as a whole fails before the milestone is built, as it should).\n`tests/milestones/test_M2.py` before M2 is built: exit 2\n==================================== ERRORS ====================================\n_________________ ERROR collecting tests/milestones/test_M2.py _________________\nImportError while importing test module '/home/keith/ai-projects/projects/torch_tilt_four/tests/milestones/test_M2.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n/usr/lib/python3.14/importlib/__init__.py:88: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntests/milestones/test_M2.py:18: in <module>\n    from tiltaz.game import (\nE   ImportError: cannot import name 'augment_mirror' from 'tiltaz.game' (/home/keith/ai-projects/projects/torch_tilt_four/tiltaz/game.py)\n=========================== short test summary info ============================\nERROR tests/milestones/test_M2.py\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 0.15s",
       "test_asked": "$ claude -p --max-turns 60 --allowedTools Read,Grep,Glob,Edit(_dev/REVIEW.md),Edit(//home/keith/ai-pro...\n\n1. **Done: the `augment_mirror` snapshot** (`test_M2.py:438`). The snapshots of `planes`, `pi` and `mask` are now taken on the line just before the first `augment_mirror` call at `:439`. The changes to all three returned arrays (`:454-459`) and the full comparisons against the snapshots (`:460-462`) are still there.\n\n2. **Done: the legal-mask positions** (`:344-374`). The earlier nit is also fixed: the comment at `:341` now correctly says column 1 is empty and open.\n\n3. **Not done: `tests/milestones/test_M0.py` is still missing from disk.**\n   - `git status --short` still shows `AD tests/milestones/test_M0.py`, and `ls tests/milestones/` lists only `test_M1.py` and `test_M2.py`. So `scripts/referee.sh M0` cannot pass.\n   - `_dev/PROMISES.md` lines 15 and 16 (the M0 (tests) promise and the M2 (tests) promise that carries it) are still ticked, so both ticks are false. This promise is due and still open, so it blocks approval.\n   - **Fix:**\n     - Run `git checkout -- tests/milestones/test_M0.py`. This puts the file back on disk from the staged copy and keeps that copy.\n     - Run `scripts/referee.sh M0` and confirm the last line is `RESULT: PASS`. If it isn't, fix `test_M0.py` until it is.\n     - Keep lines 15 and 16 ticked only after that run passes.\n\n4. **Nothing else in the test is wrong.**\n   - The rest of the test is as the last review left it: every M2 acceptance check has a test, and the expected values are written out by hand.\n   - The only check that compares the code with itself is `encode()` against `encode_arrays()`, which the spec asks for.\n   - It uses only the names fixed in \u00a72.2 and \u00a72.3 and keeps its fixtures in memory.\n   - The validation run fails with the expected import error because M2 isn't built yet.\n   - I didn't run pytest again myself, because that command needed approval.\n\nLater:\n\n\nVERDICT: CHANGES",
       "test_escalated": true,
-      "test_esc_tries": 1
+      "test_esc_tries": 2
     },
     "M3": {
       "title": "Exact solver for tiny boards \u00b7 impl: junior \u00b7 tests: junior",
@@ -569,6 +569,9 @@
     }
   },
   "events": [
+    "2026-12-11 14:05  M2: test validation passed",
+    "2026-12-11 14:04  M2: LANE: test_writer created `tests/milestones/test_M0.py`, which isn't allowed - removed it",
+    "2026-12-11 14:03  M2: test-writer (codex) attempt 4",
     "2026-12-11 14:03  M2: test review: CHANGES",
     "2026-12-11 14:03  M2: claude reviews the new test",
     "2026-12-11 14:03  M2: test validation passed",
@@ -645,10 +648,7 @@
     "2026-12-11 10:59  M0: codex fixes review items (fix 1)",
     "2026-12-11 10:59  M0: codex's work fails ftest - it gets another try",
     "2026-12-11 10:59  M0: codex exited 0; orchestrator ftest -> RESULT: M0 FAILED (1 failed, 82 passed)",
-    "2026-12-11 10:59  M0: LANE: escalation changed `/home/keith/ai-projects/projects/torch_tilt_four/tests/milestones/test_M0.py` - restored it (tests and WORKFLOW are read only)",
-    "2026-12-11 10:58  M0: escalating to codex",
-    "2026-12-11 10:58  M0: junior used 3 attempts without a pass - escalating",
-    "2026-12-11 10:58  M0: claude exited 0; orchestrator ftest -> RESULT: M0 FAILED (1 failed, 82 passed)"
+    "2026-12-11 10:59  M0: LANE: escalation changed `/home/keith/ai-projects/projects/torch_tilt_four/tests/milestones/test_M0.py` - restored it (tests and WORKFLOW are read only)"
   ],
   "first_pass_turn": 1
 }
