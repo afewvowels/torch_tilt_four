@@ -3,7 +3,7 @@ Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_tilt_four  
 **Status:** running  
-**Updated:** 2026-12-11 18:14
+**Updated:** 2026-12-11 18:15
 
 To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_tilt_four`.
 
@@ -14,7 +14,7 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M2 Encoding, legal mask and mirroring · imp | implement | 0 | 0 | 0 |  |
 | M3 Exact solver for tiny boards · impl: jun | done | 1 | 1 | 0 | RESULT: M3 PASSED (248 passed, 3 deselected; node 1 passed) |
 | M4a Rules fixtures (games, settle, encode) · | done | 1 | 1 | 0 | RESULT: M4a PASSED (351 passed, 3 deselected; node 1 passed) |
-| M4b JS rules port · impl: junior · tests: ju | implement | 0 | 0 | 0 |  |
+| M4b JS rules port · impl: junior · tests: ju | write_test | 0 | 0 | 0 |  |
 | M5a Pons wrapper and position sampler · impl | done | 2 | 2 | 0 | RESULT: M5a PASSED (283 passed, 3 deselected; node 1 passed) |
 | M5b Label the 6×7 held-out set with Pons · i | implement | 0 | 0 | 0 |  |
 | M6a Python serial MCTS and the search fixtur | implement | 0 | 0 | 0 |  |
@@ -54,6 +54,8 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M30 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-11 18:15  M4b: the test has no [M4b] checks yet - the test-writer goes first
+- 2026-12-11 18:15  run started (M4b to M4b)
 - 2026-12-11 18:14  M4a: _dev compacted for the next milestone: REVIEW + STATUS 25 KB -> 11 KB (history in _dev/archive/)
 - 2026-12-11 18:14  M4a: VERDICT APPROVED
 - 2026-12-11 18:12  M4a: codex first pass recommends CHANGES
@@ -132,5 +134,3 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 - 2026-12-11 13:12  M1: claude reviews the new test (final say)
 - 2026-12-11 13:12  M1: codex first pass recommends CHANGES
 - 2026-12-11 13:11  M1: codex reviews the new test (first pass)
-- 2026-12-11 13:11  M1: test validation passed
-- 2026-12-11 13:11  M1: LANE: test_writer created `tests/milestones/test_M0.py`, which isn't allowed - removed it

@@ -172,14 +172,26 @@
     },
     "M4b": {
       "title": "JS rules port \u00b7 impl: junior \u00b7 tests: junior",
-      "phase": "implement",
+      "phase": "write_test",
       "attempts": 0,
       "review_rounds": 0,
       "escalations": 0,
       "last_ftest": "",
-      "base_commit": "",
+      "base_commit": "bb4552b1050f2bfd05f4eeba46b7c717ea01496b",
       "lane_notes": [],
-      "verdict_misses": 0
+      "verdict_misses": 0,
+      "step_started": {
+        "phase": "write_test",
+        "counters": {
+          "attempts": 0,
+          "test_attempts": 0,
+          "test_esc_tries": 0,
+          "review_rounds": 0,
+          "esc_fixes": 0,
+          "escalations": 0,
+          "verdict_misses": 0
+        }
+      }
     },
     "M5a": {
       "title": "Pons wrapper and position sampler \u00b7 impl: claude \u00b7 tests: junior",
@@ -608,6 +620,8 @@
     }
   },
   "events": [
+    "2026-12-11 18:15  M4b: the test has no [M4b] checks yet - the test-writer goes first",
+    "2026-12-11 18:15  run started (M4b to M4b)",
     "2026-12-11 18:14  M4a: _dev compacted for the next milestone: REVIEW + STATUS 25 KB -> 11 KB (history in _dev/archive/)",
     "2026-12-11 18:14  M4a: VERDICT APPROVED",
     "2026-12-11 18:12  M4a: codex first pass recommends CHANGES",
@@ -685,9 +699,7 @@
     "2026-12-11 13:12  M1: test review: CHANGES",
     "2026-12-11 13:12  M1: claude reviews the new test (final say)",
     "2026-12-11 13:12  M1: codex first pass recommends CHANGES",
-    "2026-12-11 13:11  M1: codex reviews the new test (first pass)",
-    "2026-12-11 13:11  M1: test validation passed",
-    "2026-12-11 13:11  M1: LANE: test_writer created `tests/milestones/test_M0.py`, which isn't allowed - removed it"
+    "2026-12-11 13:11  M1: codex reviews the new test (first pass)"
   ],
   "first_pass_turn": 1
 }
