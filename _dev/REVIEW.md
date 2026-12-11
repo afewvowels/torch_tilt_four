@@ -48,7 +48,7 @@ The other checks also pass:
 **Tests.** I couldn't run the test command. This session's permission layer refused `pytest` and `node` ("requires approval"), the same block the implementer hit. The evidence is the orchestrator's run (TESTRESULTS 2026-12-11 15:34 M5a-a1-claude: 279 passed, 3 deselected, node 1 passed) and Codex's independent run, which agrees.
 
 **Codex items:**
-- R16: agreed, and blocking. `subprocess.run` resolves a relative executable path against the child's `cwd`. Here that is the empty temp dir, so `--solver ../connect4/c4solver` or `./c4solver` fails with `FileNotFoundError`. M5b is a hand-typed CLI run, so that will realistically happen. Fix it in `PonsSolver.__init__`: if `os.sep` (or `os.altsep`) is in `binary`, store `os.path.abspath(binary)`. A bare name keeps its PATH lookup. Add a regression test to `tests/test_c4solver.py`: `monkeypatch.chdir` to the fake binary's parent, then call `PonsSolver("./fake")`. That test also covers R17's main point.
+- R16: agreed, and blocking. `subprocess.run` resolves a relative executable path against the child's `cwd`. Here that is the empty temp dir, so `--solver ../connect4/c4solver` or `./c4solver` fails with `FileNotFoundError`. M5b is a hand-typed CLI run, so that will realistically happen. Fix it in `PonsSolver.__init__`: if `os.sep` (or `os.altsep`) is in `binary`, store `os.path.abspath(binary)`. A bare name keeps its PATH lookup. Add a regression test to `tests/test_c4solver.py`: `monkeypatch.chdir` to the fake binary's parent, then call `PonsSolver("./fake")`. That test also covers R17's main point. — DONE (M5a)
 - R17 (test): the important part (a relative `--solver` path) is covered by the implementer's regression test under R16. A subprocess run of the CLI is a nice extra. Added to PROMISES as `M5b (tests)`.
 - R18 (test): agreed. `HEURISTIC_P = 0.0` surviving every test is a real gap, because it would silently change the held-out sample's distribution. Added to PROMISES as `M5b (tests)`.
 - R19 (test): agreed, minor. Added to PROMISES as `M5b (tests)`.
@@ -62,12 +62,12 @@ The other checks also pass:
 - U11: keep it. A `None` on a legal column (or a score on a full one) would break the held-out format's "`null` exactly on full columns", so failing loudly is correct.
 
 **New items:**
-- **R21** (nit, optional) — `tiltaz/c4solver.py::PonsSolver._run`: a missing or non-executable binary raises a bare `FileNotFoundError` or `PermissionError`, not a `RuntimeError` naming the binary. SPEC doesn't list this case. If you touch the code for R16 anyway, wrap the `OSError` in a `RuntimeError(f"could not start Pons solver {binary!r}: …")`.
-- **R22** (nit, optional) — `scripts/make_c4_heldout.py::main` gives no progress output. M5b has a 12-hour stop rule, and without a book every `-a` line runs 7 solves, so early-ply positions are slow. One stderr line per batch (kept/labelled/elapsed) would let Keith judge the cap. Don't print anything to stdout.
-- **R23** (nit, optional) — the M5a row in `_dev/STATUS.md` still says "NOT RUN here". Update it with the orchestrator's result (279 passed, node 1).
+- **R21** (nit, optional) — `tiltaz/c4solver.py::PonsSolver._run`: a missing or non-executable binary raises a bare `FileNotFoundError` or `PermissionError`, not a `RuntimeError` naming the binary. SPEC doesn't list this case. If you touch the code for R16 anyway, wrap the `OSError` in a `RuntimeError(f"could not start Pons solver {binary!r}: …")`. — DONE (M5a)
+- **R22** (nit, optional) — `scripts/make_c4_heldout.py::main` gives no progress output. M5b has a 12-hour stop rule, and without a book every `-a` line runs 7 solves, so early-ply positions are slow. One stderr line per batch (kept/labelled/elapsed) would let Keith judge the cap. Don't print anything to stdout. — DONE (M5a)
+- **R23** (nit, optional) — the M5a row in `_dev/STATUS.md` still says "NOT RUN here". Update it with the orchestrator's result (279 passed, node 1). — DONE (M5a)
 
 VERDICT: CHANGES
 
 Agreed first-pass items, still to do (the first pass itself is in `_dev/archive/REVIEW-history.md`):
-- **R16** — `tiltaz/c4solver.py::PonsSolver.__init__` and `_run` pass a relative executable path through unchanged when the child switches to the empty working directory. With the same executable fake, `scripts/make_c4_heldout.py --solver` succeeded with an absolute path and raised `FileNotFoundError` with the equivalent `./…/fake-pons` path. Resolve caller-relative executable paths before changing the child's working directory and preserve PATH lookup for bare command names if supported.  _(from Codex's first pass)_
+- **R16** — `tiltaz/c4solver.py::PonsSolver.__init__` and `_run` pass a relative executable path through unchanged when the child switches to the empty working directory. With the same executable fake, `scripts/make_c4_heldout.py --solver` succeeded with an absolute path and raised `FileNotFoundError` with the equivalent `./…/fake-pons` path. Resolve caller-relative executable paths before changing the child's working directory and preserve PATH lookup for bare command names if supported.  _(from Codex's first pass)_ — DONE (M5a)
 

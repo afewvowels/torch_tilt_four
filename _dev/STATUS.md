@@ -6,9 +6,25 @@
 | M0: skeleton, config, storage helpers, referee | Passed | 87 Python tests and 1 Node test passed in the project checkout. The direct referee invocation passed. |
 | M1: Rules | Done (attempt 1) | `tiltaz/game.py` written; grader `tests/milestones/test_M1.py` passes 82/82 unmodified; full command: 224 Python + 1 Node test passed. |
 | M3: Exact solver for tiny boards | Done (attempt 1) | `tiltaz/solver.py` written; grader `tests/milestones/test_M3.py` passes unmodified (12 fast + 3 slow); own unit tests `tests/test_solver.py`; full command: 248 Python + 1 Node test passed; `./scripts/referee.sh M3` -> RESULT: PASS. Slow-test values/timings recorded below. |
-| M5a: Pons wrapper and position sampler | Done (attempt 1), NOT RUN here | `tiltaz/c4solver.py`, `scripts/make_c4_heldout.py`, own tests `tests/test_c4solver.py`. The permission layer blocked every test run this session, so the code was checked by hand against the unmodified grader `tests/milestones/test_M5a.py`. The orchestrator's re-run is the real result. |
+| M5a: Pons wrapper and position sampler | Fix round 1 done (R16, R21, R22, R23), NOT RUN here | `tiltaz/c4solver.py`, `scripts/make_c4_heldout.py`, own tests `tests/test_c4solver.py`. Attempt 1: orchestrator's run passed (279 Python passed, 3 deselected; Node 1 passed). Fix round: the permission layer again blocked `pytest` and `node`, so the new code and 4 new tests were checked by hand. The orchestrator's re-run is the real result. |
 
 ## Changes per milestone
+
+### M5a: review fix round 1 (2026-12-11)
+
+- **R16** `tiltaz/c4solver.py::PonsSolver.__init__`: `binary = os.fspath(binary)`. If it contains `os.sep` (or `os.altsep`), it is stored as `os.path.abspath(binary)`, resolved against the caller's cwd when the solver is built. A bare name (e.g. `"c4solver"`) is kept as is, so `subprocess` still looks it up on PATH.
+- **R21** `PonsSolver._run`: an `OSError` from `subprocess.run` (missing or non-executable binary) is re-raised as `RuntimeError("could not start Pons solver '<binary>': …")`, chained with `from exc`.
+- **R22** `scripts/make_c4_heldout.py::main`: wraps `solver.analyze_many` in a local `solve_with_progress`. After each batch it prints one stderr line, `make_c4_heldout: labelled N, kept K/count, X.X s elapsed`. `K` uses collect's keep rule (legal scores not all equal), capped at the target. It prints one final stderr line before writing. Nothing goes to stdout. `collect`'s signature and behaviour are unchanged.
+- **R23**: the M5a row above now records attempt 1's orchestrator result.
+- New tests in `tests/test_c4solver.py`:
+  - `test_relative_binary_path_survives_the_temp_cwd`: `./pons` after `monkeypatch.chdir`, plus `<dir>/pons` from the parent dir.
+  - `test_bare_name_keeps_path_lookup`: PATH is prepended with the fake's dir; `binary` stays `"pons"`.
+  - `test_missing_binary_is_a_runtime_error`.
+  - `test_main_with_relative_solver_reports_progress_on_stderr`: runs `main` with `--solver ./pons`, checks the output document, empty stdout, and the progress lines.
+- API lookups (docs.py): `os.path.abspath`, `time.monotonic`. Both are stdlib.
+- **Test run: none.** `pytest` and `node` were refused with "requires approval" (the same block as attempt 1). Hand trace:
+  - The grader's `main` test passes `str(binary)`, which is absolute, so `abspath` leaves it unchanged. Its document check reads only the output file, not stderr.
+  - Fake ECHO for `[[0]]` prints `"1 1 0 -1 -2 -3 -4 -5"`. In the main test, every ECHO label has distinct legal scores, so the first batch line reads `labelled 2, kept 2/4`.
 
 ### M5a: Pons wrapper and position sampler (attempt 1, 2026-12-11)
 
@@ -59,6 +75,7 @@ M1 (attempt 1): this session COULD run code. The full command passed here: 224 P
 - U9 (M5a): `--commit` must be 40 lowercase hex characters, because M5b's test expects `pons@<40 hex>`. A short hash is rejected by argparse.
 - U10 (M5a): `heuristic_move`'s block check uses a plain `drop` + `fours` and ignores tilts. That is exact for the 6×7 tilt-off games it is used on. The win check goes through `play`, so it is exact for any rules.
 - U11 (M5a): `collect` raises `RuntimeError` when `solve_fn` returns `None` on a legal column, or a number on a full one, instead of silently keeping the position. That matches the held-out format's "`null` exactly on full columns".
+- U12 (M5a fix): R22's progress line counts "kept" in `main`'s wrapper by repeating `collect`'s keep rule, rather than changing `collect`'s signature to add a callback. If the two rules ever diverge, the count could drift from the real one. The output document is unaffected either way.
 - U6 (M3): the memo `_CACHE` persists for the life of the process (module-level, per the BRIEF). Values are cache-invariant because `state.key()` is exact, so cross-test leakage cannot change a result; the grader's cache test and my own tests each call `clear_cache()` where the observable effect matters. No per-test isolation was added because the BRIEF specifies a module-level dict, not a fixture.
 
 

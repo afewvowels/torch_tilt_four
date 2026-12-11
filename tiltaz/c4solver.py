@@ -5,6 +5,7 @@ line on stdin (the moves as digits 1-7, i.e. our column + 1) and prints the
 echoed line followed by the 7 column scores, `INVALID` for a full column.
 """
 
+import os
 import subprocess
 import tempfile
 
@@ -49,7 +50,13 @@ class PonsSolver:
     """
 
     def __init__(self, binary, cwd=None):
-        self.binary = str(binary)
+        binary = os.fspath(binary)
+        # The child runs in another directory, and subprocess resolves a relative
+        # executable path against the child's cwd: pin any path (anything with a
+        # separator) to the caller's cwd now. A bare name keeps its PATH lookup.
+        if os.sep in binary or (os.altsep and os.altsep in binary):
+            binary = os.path.abspath(binary)
+        self.binary = binary
         self.cwd = None if cwd is None else str(cwd)
 
     def analyze_many(self, move_lists) -> list:
@@ -80,6 +87,9 @@ class PonsSolver:
         return [_parse_line(i, line, expected) for i, (line, expected) in enumerate(zip(lines, inputs))]
 
     def _run(self, stdin, cwd):
-        return subprocess.run(
-            [self.binary, "-a"], input=stdin, capture_output=True, text=True, cwd=cwd, check=False,
-        )
+        try:
+            return subprocess.run(
+                [self.binary, "-a"], input=stdin, capture_output=True, text=True, cwd=cwd, check=False,
+            )
+        except OSError as exc:
+            raise RuntimeError(f"could not start Pons solver {self.binary!r}: {exc}") from exc

@@ -8,6 +8,8 @@ import argparse
 import json
 import random
 import re
+import sys
+import time
 
 from tiltaz import runio
 from tiltaz.c4solver import PonsSolver
@@ -149,7 +151,25 @@ def parse_args(argv=None):
 def main(argv=None):
     args = parse_args(argv)
     solver = PonsSolver(args.solver)
-    positions = collect(solver.analyze_many, args.count, args.seed, batch=args.batch)
+    start = time.monotonic()
+    labelled = kept = 0
+
+    def solve_with_progress(move_lists):
+        # One stderr line per batch (stdout stays empty), so a long run can be judged.
+        # `kept` mirrors collect's rule (legal scores not all equal), capped at the target.
+        nonlocal labelled, kept
+        out = solver.analyze_many(move_lists)
+        labelled += len(move_lists)
+        kept += sum(len({s for s in scores if s is not None}) > 1 for scores in out)
+        print(
+            f"make_c4_heldout: labelled {labelled}, kept {min(kept, args.count)}/{args.count}, "
+            f"{time.monotonic() - start:.1f} s elapsed",
+            file=sys.stderr, flush=True,
+        )
+        return out
+
+    positions = collect(solve_with_progress, args.count, args.seed, batch=args.batch)
+    print(f"make_c4_heldout: kept {len(positions)} positions, writing {args.out}", file=sys.stderr, flush=True)
     doc = heldout_document(positions, args.commit)
     data = (json.dumps(doc, sort_keys=True, indent=1) + "\n").encode("utf-8")
     runio.atomic_write_bytes(args.out, data)

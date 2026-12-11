@@ -108,3 +108,42 @@ def test_collect_real_stream_is_unique_and_deterministic():
 def test_cli_rejects_bad_commit(commit):
     with pytest.raises(SystemExit):
         sampler.parse_args(["--solver", "x", "--commit", commit])
+
+
+def test_relative_binary_path_survives_the_temp_cwd(tmp_path, monkeypatch):
+    # R16: a caller-relative path must not be resolved against the child's empty cwd.
+    _fake(tmp_path, ECHO)
+    monkeypatch.chdir(tmp_path)
+    solver = PonsSolver("./pons")
+    assert Path(solver.binary).is_absolute()
+    assert solver.analyze_many([[0]]) == [[1, 0, -1, -2, -3, -4, -5]]
+    monkeypatch.chdir(tmp_path.parent)
+    assert PonsSolver(f"{tmp_path.name}/pons").analyze_many([[]])[0][0] == 0
+
+
+def test_bare_name_keeps_path_lookup(tmp_path, monkeypatch):
+    _fake(tmp_path, ECHO)
+    monkeypatch.setenv("PATH", str(tmp_path), prepend=":")
+    solver = PonsSolver("pons")
+    assert solver.binary == "pons"
+    assert solver.analyze_many([[]])[0] == [0, -1, -2, -3, -4, -5, -6]
+
+
+def test_missing_binary_is_a_runtime_error(tmp_path):
+    # R21: a binary that can't be started gives a RuntimeError naming it.
+    with pytest.raises(RuntimeError, match="could not start Pons solver.*nope"):
+        PonsSolver(tmp_path / "nope").analyze_many([[0]])
+
+
+def test_main_with_relative_solver_reports_progress_on_stderr(tmp_path, monkeypatch, capsys):
+    # R16 through the CLI, plus R22's per-batch progress (stderr only).
+    _fake(tmp_path, ECHO)
+    monkeypatch.chdir(tmp_path)
+    sampler.main(["--solver", "./pons", "--commit", "ab" * 20, "--count", "4",
+                  "--seed", "1", "--batch", "2", "--out", "heldout.json"])
+    doc = json.loads((tmp_path / "heldout.json").read_text())
+    assert doc["source"] == "pons@" + "ab" * 20
+    assert len(doc["select"]) + len(doc["gate"]) == 4
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert "labelled 2, kept 2/4" in captured.err and "kept 4 positions" in captured.err
