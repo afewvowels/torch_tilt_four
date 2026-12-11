@@ -1,6 +1,30 @@
 # TESTRESULTS.md
 Written by the orchestrator, newest first.
 
+## 2026-12-11 15:14 M3-a1-junior: RESULT: M3 PASSED (248 passed, 3 deselected; node 1 passed)
+```
+........................................................................ [ 29%]
+........................................................................ [ 58%]
+........................................................................ [ 87%]
+................................                                         [100%]
+248 passed, 3 deselected in 9.92s
+TAP version 13
+# Subtest: smoke: node test runner works
+ok 1 - smoke: node test runner works
+  ---
+  duration_ms: 1.355535
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 72.677706
+```
+
 ## 2026-12-11 13:30 M1-r1-claude: RESULT: M1 PASSED (224 passed; node 1 passed)
 ```
 ........................................................................ [ 32%]
