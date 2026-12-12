@@ -314,7 +314,7 @@
     },
     "M11": {
       "title": "Network \u00b7 impl: junior \u00b7 tests: junior",
-      "phase": "write_test",
+      "phase": "review_test",
       "attempts": 0,
       "review_rounds": 0,
       "escalations": 0,
@@ -323,17 +323,21 @@
       "lane_notes": [],
       "verdict_misses": 0,
       "step_started": {
-        "phase": "write_test",
+        "phase": "review_test",
         "counters": {
           "attempts": 0,
-          "test_attempts": 0,
+          "test_attempts": 1,
           "test_esc_tries": 0,
           "review_rounds": 0,
           "esc_fixes": 0,
           "escalations": 0,
           "verdict_misses": 0
         }
-      }
+      },
+      "test_attempts": 1,
+      "test_author": "codex",
+      "agent_errors": 0,
+      "test_feedback": "Validation passed (the run as a whole fails before the milestone is built, as it should).\n`tests/milestones/test_M11.py` before M11 is built: exit 1\n_ test_untrained_net_evaluator_normalizes_only_legal_columns_for_either_seat[tilt-on] _\ndevice = 'cpu', interval = 3\n    @pytest.mark.parametrize(\"interval\", [0, 3], ids=[\"tilt-off\", \"tilt-on\"])\n    def test_untrained_net_evaluator_normalizes_only_legal_columns_for_either_seat(device, interval):\n>       from tiltaz.model import TiltNet\nE       ModuleNotFoundError: No module named 'tiltaz.model'\ntests/milestones/test_M11.py:128: ModuleNotFoundError\n=========================== short test summary info ============================\nFAILED tests/milestones/test_M11.py::test_same_network_handles_all_three_board_shapes_with_bounded_values\nFAILED tests/milestones/test_M11.py::test_default_and_tiny_nets_fit_parameter_budgets_and_use_configured_depth_and_width\nFAILED tests/milestones/test_M11.py::test_checkpoint_preserves_weights_metadata_and_outputs_without_temp_files[empty-ledger]\nFAILED tests/milestones/test_M11.py::test_checkpoint_preserves_weights_metadata_and_outputs_without_temp_files[given-ledger]\nFAILED tests/milestones/test_M11.py::test_untrained_net_evaluator_normalizes_only_legal_columns_for_either_seat[tilt-off]\nFAILED tests/milestones/test_M11.py::test_untrained_net_evaluator_normalizes_only_legal_columns_for_either_seat[tilt-on]\n6 failed, 7 passed in 2.37s"
     },
     "M12": {
       "title": "Self-play and shards (single box) \u00b7 impl: claude \u00b7 tests: claude",
@@ -645,6 +649,8 @@
     }
   },
   "events": [
+    "2026-12-12 22:12  M11: test validation passed",
+    "2026-12-12 22:09  M11: test-writer (codex) attempt 1",
     "2026-12-12 22:09  M11: the test has no [M11] checks yet - the test-writer goes first",
     "2026-12-12 22:09  run started (M11 to M11)",
     "2026-12-12 17:25  M9: _dev compacted for the next milestone: REVIEW + STATUS 30 KB -> 15 KB (history in _dev/archive/)",
@@ -722,9 +728,7 @@
     "2026-12-12 15:00  M8: codex first pass recommends APPROVED",
     "2026-12-12 14:59  M8: codex reviews the new test (first pass)",
     "2026-12-12 14:59  M8: test validation passed",
-    "2026-12-12 14:58  M8: test-writer (claude) attempt 2",
-    "2026-12-12 14:58  M8: test review: CHANGES",
-    "2026-12-12 14:56  M8: claude reviews the new test (final say)"
+    "2026-12-12 14:58  M8: test-writer (claude) attempt 2"
   ],
   "first_pass_turn": 1
 }

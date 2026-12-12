@@ -3,7 +3,7 @@ Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_tilt_four  
 **Status:** running  
-**Updated:** 2026-12-12 22:09
+**Updated:** 2026-12-12 22:12
 
 To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_tilt_four`.
 
@@ -23,7 +23,7 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M8 Rollouts, openings and matches · impl: j | done | 2 | 2 | 0 | RESULT: M8 PASSED (501 passed, 3 deselected; node 38 passed) |
 | M9 Interval experiment tool · impl: junior  | done | 1 | 1 | 0 | RESULT: M9 PASSED (522 passed, 3 deselected; node 38 passed) |
 | M10 Interval experiment and play check · imp | implement | 0 | 0 | 0 |  |
-| M11 Network · impl: junior · tests: junior | write_test | 0 | 0 | 0 |  |
+| M11 Network · impl: junior · tests: junior | review_test | 0 | 0 | 0 |  |
 | M12 Self-play and shards (single box) · impl | implement | 0 | 0 | 0 |  |
 | M13 Trainer with exactly-once ingest and res | implement | 0 | 0 | 0 |  |
 | M14 Held-out sets and accuracy · impl: junio | implement | 0 | 0 | 0 |  |
@@ -54,6 +54,8 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M30 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-12 22:12  M11: test validation passed
+- 2026-12-12 22:09  M11: test-writer (codex) attempt 1
 - 2026-12-12 22:09  M11: the test has no [M11] checks yet - the test-writer goes first
 - 2026-12-12 22:09  run started (M11 to M11)
 - 2026-12-12 17:25  M9: _dev compacted for the next milestone: REVIEW + STATUS 30 KB -> 15 KB (history in _dev/archive/)
@@ -139,5 +141,3 @@ I checked the test file against last round's list and against BRIEF's M8 section
 - 2026-12-12 14:59  M8: codex reviews the new test (first pass)
 - 2026-12-12 14:59  M8: test validation passed
 - 2026-12-12 14:58  M8: test-writer (claude) attempt 2
-- 2026-12-12 14:58  M8: test review: CHANGES
-- 2026-12-12 14:56  M8: claude reviews the new test (final say)

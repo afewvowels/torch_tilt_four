@@ -1,5 +1,5 @@
-# BRIEF for M9
-Written by the orchestrator from SPEC.md for this milestone: the shared rules, then M9's own section. The full SPEC (every milestone) is _dev/SPEC.md; you shouldn't need it.
+# BRIEF for M11
+Written by the orchestrator from SPEC.md for this milestone: the shared rules, then M11's own section. The full SPEC (every milestone) is _dev/SPEC.md; you shouldn't need it.
 
 
 The plan. Follows `_dev/OUTLINE.md` (approved, with the user's answers from `_dev/OUTLINE-NOTES.md` folded in). `_dev/DECISIONS.md` overrides this file.
@@ -243,9 +243,9 @@ All milestones:
 - M6b: Batched leaf evaluation with virtual loss · impl: claude · tests: claude (done)
 - M7: JS MCTS · impl: junior · tests: junior (done)
 - M8: Rollouts, openings and matches · impl: junior · tests: claude (done)
-- M9: Interval experiment tool · impl: junior · tests: junior (this one)
+- M9: Interval experiment tool · impl: junior · tests: junior (done)
 - M10: Interval experiment and play check · impl: keith · tests: none (later)
-- M11: Network · impl: junior · tests: junior (later)
+- M11: Network · impl: junior · tests: junior (this one)
 - M12: Self-play and shards (later)
 - M13: Trainer with exactly-once ingest and resume (later)
 - M14: Held-out sets and accuracy · impl: junior · tests: junior (later)
@@ -275,16 +275,27 @@ All milestones:
 - M29: Ship-ready build · impl: junior · tests: junior (later)
 - M30: Deploy and live verification · impl: keith · tests: none (later)
 
-### M9: Interval experiment tool · impl: junior · tests: junior
-- Build: `tiltaz/experiment.py`:
-  - `sweep(size, intervals, sims, openings, seed, jobs=1) -> list[dict]`: for interval 0 (always included first, as a reference) and each given interval, `run_match` of a rollout player against itself (two players, each with **its own** evaluator: `Player("aware_a", RolloutEvaluator(0), sims)` and `Player("aware_b", RolloutEvaluator(0), sims)`) on `(size, size, interval)` with `make_openings(size, openings, seed)`. One dict per interval: `{"interval", "games", "p1_win", "p2_win", "draw", "mean_plies", "decided_by_tilt", "tilt_win_trigger", "tilt_win_other", "tilt_draw"}` (rates as fractions of games; the last three split the tilt-decided games: won by the player who triggered the tilt, won by the other player, double-four draws).
-  - `aware_vs_blind(size, interval, sims, openings, seed, jobs=1) -> dict`: `run_match` of an aware rollout player vs a blind one (same sims) → `{"interval", "games", "aware_score", "aware_as_p1_score", "aware_as_p2_score"}`.
-  - `play_cli(size, interval, direction="cw", sims=400, human=1, seed=0, input_fn=input, print_fn=print)`: a text game against a rollout MCTS. Before each human move it prints the **displayed** board (mirrored for `ccw`), a header with displayed column numbers 1..size, and `Tilt in k moves` / `Tilt after this move`; input is a displayed column number (re-prompt on bad input, `q` quits). After a tilting ply it prints `TILT!`, the board right after the drop, then the settled board. At the end it prints the result. Returns the outcome.
-  - CLI: `python -m tiltaz.experiment sweep --size 7 --intervals 2,3,4,5,6,8 --sims 200 --openings 24 --seed 0 --jobs J --out docs/experiment_sweep.json`; `... blind --size 7 --intervals 2,3,4,5,6,8 --sims 200 --openings 24 --seed 0 --jobs J --out docs/experiment_blind.json`; `... play --size 7 --interval 4 [--dir cw|ccw] [--sims 400] [--human 1|2] [--seed 0]`. `sweep` and `blind` print a markdown table and write the JSON (atomic).
-- Acceptance checks (tiny budgets: size 4 or 5, sims 4–8, 2–3 openings):
-  - `sweep` returns interval 0 first, then the given intervals; for each, `p1_win + p2_win + draw == 1` and the three tilt splits add up to `decided_by_tilt`; interval 0 has `decided_by_tilt == 0`; `jobs=2` gives the same numbers as `jobs=1`.
-  - `aware_vs_blind` returns scores in [0, 1] with `games == 2 * openings`.
-  - `play_cli` with scripted `input_fn` (including one bad input and a quit) runs without error; with `direction="ccw"` the printed boards are the mirrors of the internal boards (checked by capturing `print_fn`); the `TILT!` line appears exactly on tilt plies.
-  - The CLI `sweep` subprocess (`sys.executable`) writes a JSON file that parses.
-- Depends on: M8
+### M11: Network · impl: junior · tests: junior
+- Build: `tiltaz/model.py`.
+  - `TiltNet(blocks=6, channels=64)`: stem `Conv2d(4, C, 3, padding=1)` → `BatchNorm2d` → ReLU; `blocks` residual blocks (conv3x3-BN-ReLU-conv3x3-BN, add the input, ReLU); policy head: `Conv2d(C, 2, 1)` → `BatchNorm2d(2)` → ReLU → `[B,2,R,C]`, then concatenate the mean and the max over rows → `[B,4,C]` → `Conv1d(4, 1, 1)` → `[B, C]` logits; value head: global average pool → `Linear(C, 64)` → ReLU → `Linear(64, 1)` → `tanh` → `[B, 1]`. `forward(x)` returns `(policy_logits, value)`. No layer may depend on `rows` or `cols`.
+  - `make_net(cfg)` uses `cfg["blocks"]`, `cfg["channels"]`.
+  - `save_checkpoint(path, net, optimizer, step, cfg, *, ledger=None)` writes the §2.5 dict (`rows`, `cols`, `tilt_intervals` from `cfg`) through `runio.atomic_write_bytes` (`torch.save` into a `BytesIO`); `ledger=None` stores the empty ledger, otherwise a copy of the given one. This is the only checkpoint writer. `load_net(path, device)` builds the net from the stored config, loads weights, sets `eval()`, returns `(net, ckpt_dict)`.
+- Acceptance checks:
+  - Output shapes for 6×7, 7×7 and 4×4 inputs with the same weights; values in [-1, 1].
+  - The default net has fewer than 600,000 parameters; the `tilt_4x4` net fewer than 60,000.
+  - `save_checkpoint` → `load_net` gives identical outputs; no `.tmp_` files left; the dict's keys are exactly the §2.5 ones; a given ledger comes back unchanged.
+  - `NetEvaluator(net)` (M6a) on an untrained net gives priors that sum to 1 and are 0 on full columns, for P1 and P2 to move, tilt on and off.
+- Depends on: M0, M6a
 
+## Test promises due by M11 (from _dev/PROMISES.md)
+Checks earlier test reviews asked for. They're the TEST-WRITER's job: add them to this milestone's test file (they may test earlier milestones' code) and tick them `- [x]` in _dev/PROMISES.md. The implementer and the code reviewers ignore this list: it never blocks a code review.
+
+- [ ] M10 (tests): The printed board format: each row must be exactly `size` characters from `[.XO]`. This should be recorded in STATUS.md as a fixed convention. (from the M9 test review)
+- [ ] M10 (tests): `aware_vs_blind` assumes the aware player is `a`. (from the M9 test review)
+- [ ] M10 (tests): `sweep` assumes the tilt rates are fractions of all games, not counts. (from the M9 test review)
+- [ ] M11 (tests): pin the M9 experiment CLI wiring (M10 has no test-writer): `--jobs 2` reaches `run_match` for both `sweep` and `blind` (spy at `tiltaz.experiment.run_match`, keep a real jobs=1/jobs=2 comparison); both commands write through `tiltaz.runio.atomic_write_json` with the `--out` path and the rows, and stdout holds the markdown header and rows in interval order; `main(["play", ..., "--human", "2"])` with a scripted quit at the first prompt shows the AI's first move on the board printed before that prompt (from R53, R54, R55 / M9)
+
+## Promises due by M11 (from _dev/PROMISES.md)
+Earlier milestones put these off until now. They are part of this milestone: do each one and tick it `- [x]` in _dev/PROMISES.md. Reviewers treat an open one as a blocking item.
+
+- [ ] M11: Verify the documented dependency install and editable import from outside the checkout with an index that provides torch (from M0)
