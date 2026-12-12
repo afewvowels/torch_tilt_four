@@ -240,7 +240,7 @@
     },
     "M8": {
       "title": "Rollouts, openings and matches \u00b7 impl: junior \u00b7 tests: claude",
-      "phase": "review",
+      "phase": "done",
       "attempts": 2,
       "review_rounds": 2,
       "escalations": 0,
@@ -615,6 +615,8 @@
     }
   },
   "events": [
+    "2026-12-12 17:01  M8: _dev compacted for the next milestone: REVIEW + STATUS 39 KB -> 20 KB (history in _dev/archive/)",
+    "2026-12-12 17:01  M8: VERDICT APPROVED",
     "2026-12-12 16:59  M8: codex first pass recommends APPROVED",
     "2026-12-12 16:58  M8: review round 2 by codex or gemini then claude",
     "2026-12-12 16:58  M8: junior exited 0; orchestrator ftest -> RESULT: M8 PASSED (501 passed, 3 deselected; node 38 passed)",
@@ -692,9 +694,7 @@
     "2026-12-12 13:58  M7: claude reviews the new test",
     "2026-12-12 13:58  M7: test validation passed",
     "2026-12-12 13:54  M7: test-writer (codex) attempt 1",
-    "2026-12-12 13:54  M7: the test has no [M7] checks yet - the test-writer goes first",
-    "2026-12-12 13:54  run started (M7 to M7)",
-    "2026-12-12 13:17  M6a: _dev compacted for the next milestone: REVIEW + STATUS 17 KB -> 11 KB (history in _dev/archive/)"
+    "2026-12-12 13:54  M7: the test has no [M7] checks yet - the test-writer goes first"
   ],
   "first_pass_turn": 1
 }
