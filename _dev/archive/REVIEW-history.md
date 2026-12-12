@@ -446,3 +446,16 @@ Agreed first-pass items, still to do (the first pass itself is in `_dev/archive/
 - **R41** (nit, optional) — `web/mcts.js::mulberry32` leaves the running state as an unbounded Number. With seed 1 it first diverges from the 32-bit recurrence on draw 4,917,760, well beyond the draws needed for a game's move selection. Wrap the state to 32 bits on each increment.  _(from Codex's first pass)_ — DONE (M6b)
 
 
+
+<!-- first-pass reviews of M8, superseded by the final review -->
+## Codex — 2026-12-12 — after M8 (first pass)
+
+- **R49** — `tiltaz/arena.py::run_match` (lines 233–235) allows evaluator state to carry across games. Every argument tuple holds the same two players. By default, `Pool.starmap` can pickle several argument tuples together, preserving the shared player references within the chunk. On 4×4 tilt 3 with the grader's `CountingEvaluator` pair, `make_openings(4, 8, 0)`, match seed 5 and `jobs=2`, zero-based games 1, 3, 5, 7, 9, 11, 13 and 15 differed from isolated replays using their recorded seeds. The serial path also passes the same mutable players to every game and diverged on 14 of 16 records in that reproduction. Reseeding masks the leak for rollout self-matches. Send each parallel game as its own pickle payload (for example, `starmap(..., chunksize=1)`) and give serial games independent evaluator state too, so a stateful evaluator without `reseed` replays from the same starting state in either mode.
+- **R50** (test, for Claude) — `tests/milestones/test_M8.py::test_run_match_jobs_2_gives_each_game_fresh_copies_of_the_players` schedules only four games on two workers, so the default chunk size is one and the broken implementation passes. Use the R49 reproduction or another fixture with more than eight games on two workers. Compare each game's record with its isolated replay and verify the parent counters stay unchanged. Check the same fixture with `jobs=1` to cover serial replay and worker-count parity.
+
+The R45/R48 fixture-import promises due by M8 are complete. The M9 promise already tracks the exact spawn-context assertion. No new work was deferred. `_dev/DECISIONS.md` is absent. For U22, a full-board draw with no four is consistent with M9's definition of tilt draws as double-four draws. For U23, player names meet the M8 summary contract.
+
+The supplied pytest and Node command exited 0 with 500 Python tests passed, 3 deselected, and all five Node test files passed. The separate replay reproduction exposed R49.
+
+VERDICT: CHANGES
+

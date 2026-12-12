@@ -3,7 +3,7 @@ Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_tilt_four  
 **Status:** running  
-**Updated:** 2026-12-12 16:50
+**Updated:** 2026-12-12 16:53
 
 To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_tilt_four`.
 
@@ -54,6 +54,7 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M30 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-12 16:53  M8: kept 1 open first-pass item(s) in REVIEW.md
 - 2026-12-12 16:50  M8: codex first pass recommends CHANGES
 - 2026-12-12 16:49  M8: review round 1 by codex or gemini then claude
 - 2026-12-12 16:49  M8: junior exited 0; orchestrator ftest -> RESULT: M8 PASSED (500 passed, 3 deselected; node 38 passed)
@@ -140,4 +141,3 @@ I checked the test file against last round's list and against BRIEF's M8 section
 - 2026-12-12 13:11  M6a: review round 1 by codex or gemini then claude
 - 2026-12-12 13:11  M6a: claude exited 0; orchestrator ftest -> RESULT: M6a PASSED (406 passed, 3 deselected; node 20 passed)
 - 2026-12-12 13:07  M6a: claude attempt 1/3
-- 2026-12-12 13:06  M6a: test approved - the implementer starts
