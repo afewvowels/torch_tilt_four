@@ -24,7 +24,7 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M9 Interval experiment tool · impl: junior  | done | 1 | 1 | 0 | RESULT: M9 PASSED (522 passed, 3 deselected; node 38 passed) |
 | M10 Interval experiment and play check · imp | implement | 0 | 0 | 0 |  |
 | M11 Network · impl: junior · tests: junior | done | 1 | 1 | 0 | RESULT: M11 PASSED (546 passed, 3 deselected; node 38 passed) |
-| M12 Self-play and shards (single box) · impl | implement | 0 | 0 | 0 |  |
+| M12 Self-play and shards (single box) · impl | write_test | 0 | 0 | 0 |  |
 | M13 Trainer with exactly-once ingest and res | implement | 0 | 0 | 0 |  |
 | M14 Held-out sets and accuracy · impl: junio | implement | 0 | 0 | 0 |  |
 | M14b Generate the 4×5 held-out set · impl: ke | implement | 0 | 0 | 0 |  |
@@ -54,6 +54,8 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M30 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-12 22:32  M12: the test has no [M12] checks yet - the test-writer goes first
+- 2026-12-12 22:32  run started (M12 to M12)
 - 2026-12-12 22:32  M11: _dev compacted for the next milestone: REVIEW + STATUS 25 KB -> 17 KB (history in _dev/archive/)
 - 2026-12-12 22:31  M11: VERDICT APPROVED
 - 2026-12-12 22:31  M11: kept 1 open first-pass item(s) in REVIEW.md
@@ -136,5 +138,3 @@ the `posix_user` purelib (lines 325–326). Port it the same way as `test_M6a.py
 - 2026-12-12 15:34  M8: test review: CHANGES
 - 2026-12-12 15:33  M8: claude reviews the new test (final say)
 - 2026-12-12 15:33  M8: codex first pass recommends CHANGES
-- 2026-12-12 15:26  M8: codex reviews the new test (first pass)
-- 2026-12-12 15:26  M8: its test was written but never approved - reviewing it before the build starts

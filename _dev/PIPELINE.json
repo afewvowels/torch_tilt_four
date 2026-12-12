@@ -343,14 +343,26 @@
     },
     "M12": {
       "title": "Self-play and shards (single box) \u00b7 impl: claude \u00b7 tests: claude",
-      "phase": "implement",
+      "phase": "write_test",
       "attempts": 0,
       "review_rounds": 0,
       "escalations": 0,
       "last_ftest": "",
-      "base_commit": "",
+      "base_commit": "f02a1aa04ca6aac55f01ca3b5ed87f29fbe006f2",
       "lane_notes": [],
-      "verdict_misses": 0
+      "verdict_misses": 0,
+      "step_started": {
+        "phase": "write_test",
+        "counters": {
+          "attempts": 0,
+          "test_attempts": 0,
+          "test_esc_tries": 0,
+          "review_rounds": 0,
+          "esc_fixes": 0,
+          "escalations": 0,
+          "verdict_misses": 0
+        }
+      }
     },
     "M13": {
       "title": "Trainer with exactly-once ingest and resume (adapted from Hex M9) \u00b7 impl: claude \u00b7 tests: claude",
@@ -651,6 +663,8 @@
     }
   },
   "events": [
+    "2026-12-12 22:32  M12: the test has no [M12] checks yet - the test-writer goes first",
+    "2026-12-12 22:32  run started (M12 to M12)",
     "2026-12-12 22:32  M11: _dev compacted for the next milestone: REVIEW + STATUS 25 KB -> 17 KB (history in _dev/archive/)",
     "2026-12-12 22:31  M11: VERDICT APPROVED",
     "2026-12-12 22:31  M11: kept 1 open first-pass item(s) in REVIEW.md",
@@ -728,9 +742,7 @@
     "2026-12-12 15:34  M8: SPEC says claude writes this test",
     "2026-12-12 15:34  M8: test review: CHANGES",
     "2026-12-12 15:33  M8: claude reviews the new test (final say)",
-    "2026-12-12 15:33  M8: codex first pass recommends CHANGES",
-    "2026-12-12 15:26  M8: codex reviews the new test (first pass)",
-    "2026-12-12 15:26  M8: its test was written but never approved - reviewing it before the build starts"
+    "2026-12-12 15:33  M8: codex first pass recommends CHANGES"
   ],
   "first_pass_turn": 1
 }
