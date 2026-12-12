@@ -294,7 +294,3 @@ All milestones:
   - **Diagnostic only (printed and noted in STATUS.md, never asserted):** that exact-evaluator player vs a `RolloutEvaluator` player with 8 sims on 4×4 tilt 3, 8 openings, both seats: its `a_score`.
 - Depends on: M6a
 
-## Promises due by M8 (from _dev/PROMISES.md)
-Earlier milestones put these off until now. They are part of this milestone: do each one and tick it `- [x]` in _dev/PROMISES.md. Reviewers treat an open one as a blocking item.
-
-- [ ] M8: once the M8 (tests) line above lands, drop the `site.getusersitepackages()` fallback from `scripts/make_fixtures.py::_ensure_tiltaz` (keep the plain import and the checkout-root fallback) (from R45 / M6b)
