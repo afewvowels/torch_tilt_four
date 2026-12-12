@@ -1,6 +1,134 @@
 # TESTRESULTS.md
 Written by the orchestrator, newest first.
 
+## 2026-12-12 17:25 M9-r1-claude: RESULT: M9 PASSED (522 passed, 3 deselected; node 38 passed)
+```
+  ...
+# Subtest: fours finds horizontal, vertical and both diagonals
+ok 29 - fours finds horizontal, vertical and both diagonals
+  ---
+  duration_ms: 0.751672
+  ...
+# Subtest: mirroring: action involution, board flip and move re-sort
+ok 30 - mirroring: action involution, board flip and move re-sort
+  ---
+  duration_ms: 0.444946
+  ...
+# Subtest: R2 drop_win_on_tilt_ply: a win on a tilt ply wins without tilting
+ok 31 - R2 drop_win_on_tilt_ply: a win on a tilt ply wins without tilting
+  ---
+  duration_ms: 0.840975
+  ...
+# Subtest: R3/R4/R5 tilt outcomes through play
+ok 32 - R3/R4/R5 tilt outcomes through play
+  ---
+  duration_ms: 0.83148
+  ...
+# Subtest: R6 full_board_draw and terminal masks
+ok 33 - R6 full_board_draw and terminal masks
+  ---
+  duration_ms: 1.639772
+  ...
+# Subtest: encode layout: relative planes, tilt countdown and interval planes
+ok 34 - encode layout: relative planes, tilt countdown and interval planes
+  ---
+  duration_ms: 1.271815
+  ...
+# Subtest: play preserves the source state, including lastTilt arrays
+ok 35 - play preserves the source state, including lastTilt arrays
+  ---
+  duration_ms: 0.441663
+  ...
+# Subtest: fromBoard rejects invalid positions
+ok 36 - fromBoard rejects invalid positions
+  ---
+  duration_ms: 0.578799
+  ...
+# Subtest: fromMoves and play raise the same errors
+ok 37 - fromMoves and play raise the same errors
+  ---
+  duration_ms: 0.436639
+  ...
+# Subtest: the mirror identity: mirror ∘ rotate_cw ∘ mirror = rotate_ccw, settle commutes
+ok 38 - the mirror identity: mirror ∘ rotate_cw ∘ mirror = rotate_ccw, settle commutes
+  ---
+  duration_ms: 0.284589
+  ...
+1..38
+# tests 38
+# suites 0
+# pass 38
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1849.844728
+```
+
+## 2026-12-12 17:21 M9-a1-junior: RESULT: M9 PASSED (522 passed, 3 deselected; node 38 passed)
+```
+  ...
+# Subtest: fours finds horizontal, vertical and both diagonals
+ok 29 - fours finds horizontal, vertical and both diagonals
+  ---
+  duration_ms: 6.297641
+  ...
+# Subtest: mirroring: action involution, board flip and move re-sort
+ok 30 - mirroring: action involution, board flip and move re-sort
+  ---
+  duration_ms: 0.510736
+  ...
+# Subtest: R2 drop_win_on_tilt_ply: a win on a tilt ply wins without tilting
+ok 31 - R2 drop_win_on_tilt_ply: a win on a tilt ply wins without tilting
+  ---
+  duration_ms: 0.885242
+  ...
+# Subtest: R3/R4/R5 tilt outcomes through play
+ok 32 - R3/R4/R5 tilt outcomes through play
+  ---
+  duration_ms: 3.960146
+  ...
+# Subtest: R6 full_board_draw and terminal masks
+ok 33 - R6 full_board_draw and terminal masks
+  ---
+  duration_ms: 0.506528
+  ...
+# Subtest: encode layout: relative planes, tilt countdown and interval planes
+ok 34 - encode layout: relative planes, tilt countdown and interval planes
+  ---
+  duration_ms: 1.525075
+  ...
+# Subtest: play preserves the source state, including lastTilt arrays
+ok 35 - play preserves the source state, including lastTilt arrays
+  ---
+  duration_ms: 3.563352
+  ...
+# Subtest: fromBoard rejects invalid positions
+ok 36 - fromBoard rejects invalid positions
+  ---
+  duration_ms: 0.662699
+  ...
+# Subtest: fromMoves and play raise the same errors
+ok 37 - fromMoves and play raise the same errors
+  ---
+  duration_ms: 0.495416
+  ...
+# Subtest: the mirror identity: mirror ∘ rotate_cw ∘ mirror = rotate_ccw, settle commutes
+ok 38 - the mirror identity: mirror ∘ rotate_cw ∘ mirror = rotate_ccw, settle commutes
+  ---
+  duration_ms: 0.346964
+  ...
+1..38
+# tests 38
+# suites 0
+# pass 38
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1775.702856
+```
+
 ## 2026-12-12 17:01 M8-r2-claude: RESULT: M8 PASSED (501 passed, 3 deselected; node 38 passed)
 ```
   ...

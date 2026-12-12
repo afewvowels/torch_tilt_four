@@ -3,7 +3,7 @@ Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_tilt_four  
 **Status:** running  
-**Updated:** 2026-12-12 17:01
+**Updated:** 2026-12-12 17:25
 
 To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_tilt_four`.
 
@@ -21,7 +21,7 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M6b Batched leaf evaluation with virtual los | done | 2 | 2 | 0 | RESULT: M6b PASSED (461 passed, 3 deselected; node 38 passed) |
 | M7 JS MCTS · impl: junior · tests: junior | done | 1 | 1 | 0 | RESULT: M7 PASSED (406 passed, 3 deselected; node 36 passed) |
 | M8 Rollouts, openings and matches · impl: j | done | 2 | 2 | 0 | RESULT: M8 PASSED (501 passed, 3 deselected; node 38 passed) |
-| M9 Interval experiment tool · impl: junior  | implement | 0 | 0 | 0 |  |
+| M9 Interval experiment tool · impl: junior  | done | 1 | 1 | 0 | RESULT: M9 PASSED (522 passed, 3 deselected; node 38 passed) |
 | M10 Interval experiment and play check · imp | implement | 0 | 0 | 0 |  |
 | M11 Network · impl: junior · tests: junior | implement | 0 | 0 | 0 |  |
 | M12 Self-play and shards (single box) · impl | implement | 0 | 0 | 0 |  |
@@ -54,6 +54,23 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M30 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-12 17:25  M9: _dev compacted for the next milestone: REVIEW + STATUS 30 KB -> 15 KB (history in _dev/archive/)
+- 2026-12-12 17:25  M9: VERDICT APPROVED
+- 2026-12-12 17:22  M9: codex first pass recommends CHANGES
+- 2026-12-12 17:21  M9: review round 1 by codex or gemini then claude
+- 2026-12-12 17:21  M9: junior exited 0; orchestrator ftest -> RESULT: M9 PASSED (522 passed, 3 deselected; node 38 passed)
+- 2026-12-12 17:07  M9: junior attempt 1/3
+- 2026-12-12 17:07  M9: test approved - the implementer starts
+- 2026-12-12 17:07  M9: 3 test idea(s) from the review became promises for M10's test-writer
+- 2026-12-12 17:07  M9: claude reviews the new test
+- 2026-12-12 17:06  M9: test validation passed
+- 2026-12-12 17:06  M9: test-writer (codex) attempt 2
+- 2026-12-12 17:06  M9: test review: CHANGES
+- 2026-12-12 17:04  M9: claude reviews the new test
+- 2026-12-12 17:04  M9: test validation passed
+- 2026-12-12 17:02  M9: test-writer (codex) attempt 1
+- 2026-12-12 17:02  M9: the test has no [M9] checks yet - the test-writer goes first
+- 2026-12-12 17:02  run started (M9 to M9)
 - 2026-12-12 17:01  M8: _dev compacted for the next milestone: REVIEW + STATUS 39 KB -> 20 KB (history in _dev/archive/)
 - 2026-12-12 17:01  M8: VERDICT APPROVED
 - 2026-12-12 16:59  M8: codex first pass recommends APPROVED
@@ -124,20 +141,3 @@ I checked the test file against last round's list and against BRIEF's M8 section
 - 2026-12-12 14:56  M8: claude reviews the new test (final say)
 - 2026-12-12 14:56  M8: codex first pass recommends CHANGES
 - 2026-12-12 14:55  M8: codex reviews the new test (first pass)
-- 2026-12-12 14:55  M8: test validation passed
-- 2026-12-12 14:49  M8: test-writer (claude) attempt 1
-- 2026-12-12 14:49  M8: SPEC says claude writes this test
-- 2026-12-12 14:49  M8: the test has no [M8] checks yet - the test-writer goes first
-- 2026-12-12 14:49  run started (M8 to M8)
-- 2026-12-12 14:18  M7: _dev compacted for the next milestone: REVIEW + STATUS 20 KB -> 12 KB (history in _dev/archive/)
-- 2026-12-12 14:18  M7: VERDICT APPROVED
-- 2026-12-12 14:18  M7: kept 2 open first-pass item(s) in REVIEW.md
-- 2026-12-12 14:12  M7: codex first pass recommends CHANGES
-- 2026-12-12 14:10  M7: review round 1 by codex or gemini then claude
-- 2026-12-12 14:10  M7: junior exited 0; orchestrator ftest -> RESULT: M7 PASSED (406 passed, 3 deselected; node 36 passed)
-- 2026-12-12 14:00  M7: junior attempt 1/3
-- 2026-12-12 13:59  M7: test approved - the implementer starts
-- 2026-12-12 13:58  M7: claude reviews the new test
-- 2026-12-12 13:58  M7: test validation passed
-- 2026-12-12 13:54  M7: test-writer (codex) attempt 1
-- 2026-12-12 13:54  M7: the test has no [M7] checks yet - the test-writer goes first

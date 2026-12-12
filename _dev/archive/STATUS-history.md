@@ -316,3 +316,110 @@ The interrupted run (commit `0c7ef94`) left `scripts/make_fixtures.py` and the t
 
 
 
+
+<!-- archived after M9 -->
+## Changes per milestone (archived)
+### M8: fix round 1 — R49/R50/R51 (2026-12-12)
+
+The reviewer's latest round (verdict CHANGES) had one blocking item, R49 = R51:
+`run_match` let evaluator state carry across games. With `jobs=2`, `Pool.starmap`'s
+default chunk size pickles several tasks together, so the two games in a chunk share
+one unpickled pair of players; the serial path passed the same mutable players to every
+game. Reseeding masked it for rollout self-matches, but any stateful evaluator without
+`reseed` (the grader's `CountingEvaluator`) diverged from an isolated replay.
+
+- **`tiltaz/arena.py::run_match`:**
+  - Pool branch: `pool.starmap(_play_one_game, tasks, chunksize=1)` — every task is
+    pickled on its own, so no two games share player objects.
+  - Serial branch (`jobs=1` or empty task list): before each game,
+    `a_copy, b_copy = pickle.loads(pickle.dumps((task[0], task[1])))` and play with the
+    copies. `jobs=1` now equals `jobs=2` for any picklable evaluator; the parent's
+    evaluators are never touched. The grader's parent-pid guard still raises for
+    `jobs=1` (`ChildOnlyEvaluator`), because the copies run in the parent and keep their
+    `parent_pid`.
+  - Docstrings updated to match: module header, `_play_one_game` (every game — pool task
+    or serial game — gets its own pickled copy of the players) and `run_match`.
+- **`tests/test_arena.py` (R51 regression test, new):**
+  `test_run_match_gives_every_game_fresh_player_copies_in_both_modes` — a local
+  `CountingEvaluator` (stateful, not reseedable, prior mass on `legal[count % len]`),
+  4×4 tilt 3, `make_openings(4, 8, 0)` → 16 games, match seed 5. For `jobs=1` and
+  `jobs=2`: every record equals a lone `play_match_game` with brand-new players on its
+  recorded `select_seed`; the two results are equal once `time` is removed; the parent's
+  evaluators keep `count == 0`. **Verified failing on the pre-fix code** (serial path:
+  parent count reached 401) and passing after. This also delivers R50's point (the
+  grader's four-game fixture cannot catch chunking).
+- **REVIEW.md:** R49 (both places), R50 and R51 marked `— DONE (M8)`. No other open
+  items in the newest review; U22/U23 were the reviewer's answers to my UNSURE notes.
+- **PROMISES.md:** nothing due by M8 was left open (both M8 lines were already ticked);
+  nothing deferred. The two `M9 (tests)` lines belong to the M9 test-writer.
+- **Test runs here:**
+  `/home/keith/ai-projects/docs/venv/bin/python -m pytest -q && node --test
+  "web/test/*.test.js"`: 501 Python passed, 3 deselected (exit 0); Node 38 passed,
+  0 failed. `./scripts/referee.sh M8` -> RESULT: PASS (exit 0).
+
+### M8: Rollouts, openings and matches (attempt 1, 2026-12-12)
+
+- **`tiltaz/arena.py` (new):** the M8 part of the §2.2 module —
+  - `rollout_value(state, rng)`: terminal -> `float(terminal_value())`; otherwise
+    plays `rng.choice` over the legal columns to the end and returns +1.0 / 0.0 /
+    -1.0 from `state`'s side to move (the terminal `terminal_value()` is from the
+    *other* side's view, so the sign is taken from the original side to move, and
+    a draw returns `0.0`, never `-0.0`). `state` is never modified.
+  - `RolloutEvaluator(seed)`: uniform priors over the legal columns (exactly 0
+    elsewhere), values are `rollout_value` calls against `self.rng` in batch
+    order; `reseed(seed)` replaces `self.rng = random.Random(seed)`.
+  - `Player(name, evaluator, sims, temperature=0.0, blind=False)`: plain
+    picklable attributes; a blind player searches `state.without_tilt()` at
+    every root.
+  - `make_openings(cols, count, seed, plies=2)`: `random.Random(seed).sample`
+    over `range(cols ** plies)`, decoded base-cols; `ValueError` for
+    `count < 1` or `count > cols ** plies`; with `count == cols ** plies` every
+    list appears exactly once (in random order).
+  - `play_match_game(p1, p2, rules, opening, rng)`: the opening, then
+    `MCTS(player.evaluator, leaf_batch=1).search(root, sims)` (no noise; root =
+    `without_tilt()` for a blind player) plus `select_action(visits,
+    player.temperature, rng)` with the numpy Generator. Record keys are exactly
+    the five BRIEF keys. `decided_by_tilt` = `state.last_tilt is not None and
+    fours(state.board)` (see U22); `tilt_trigger` = the last mover, else 0.
+  - `run_match(a, b, rules, openings, seed, jobs=1)`: `ValueError` when
+    `a.evaluator is b.evaluator` (checked before any pool starts). Each task is
+    `(a, b, rules, opening, select_seed, a_eval_seed, b_eval_seed, a_seat)`;
+    `select_seed = seed * 1_000_003 + g`, the evaluator seeds are
+    `select_seed` (a) and `select_seed + 500_000` (b); game g seats `a` as P1
+    for even g. jobs=1 plays serially in the parent; jobs>1 uses
+    `multiprocessing.get_context("spawn").Pool(...).starmap(_play_one_game,
+    tasks)` so every task carries its own pickled copies of the players (no
+    evaluator state is shared with the parent or between games). The
+    reseed-before-every-game runs in `_play_one_game` and only for evaluators
+    that have a `reseed` method. The aggregates (`a_wins` ... `a_as_p2_score`,
+    `decided_by_tilt`) are computed in the parent from the records, so jobs=1
+    and jobs=2 give equal dicts once `time` is removed. The result holds
+    exactly the 15 BRIEF keys; `"a"`/`"b"` are the player names (see U23).
+- **Promise due by M8 delivered (R45 / M6b):** `scripts/make_fixtures.py::_ensure_tiltaz`
+  no longer appends `site.getusersitepackages()` to `sys.path` — the plain
+  import and the checkout-root fallback stay, `import site` is gone, and the
+  docstrings were updated. The behavioural test
+  `test_M6a.py::test_promise_make_fixtures_adds_no_user_site_path` failed
+  before this change (the sentinel user-site path was added) and passes now;
+  the M4a/M6a reproduction tests still pass through their PYTHONPATH routes.
+  Ticked `- [x] M8:` in PROMISES.md (the `M8 (tests)` line above it was already
+  ticked by the test-writer).
+- **New unit tests `tests/test_arena.py` (10):** player defaults and
+  attributes; rollout is a float, seeded and never mutates the state; the
+  evaluator's value stream follows its rng and restarts on `reseed`; openings
+  are distinct int lists of the right length; `play_match_game` records carry
+  exactly the five keys; `_play_one_game` and `Player` survive a pickle round
+  trip (the spawn contract); a shared evaluator raises `ValueError` even with
+  `jobs=2` (before any pool); `run_match` reports exactly the 15 keys, names,
+  a non-negative `time` and counting fields that add up; empty openings give an
+  empty but valid match.
+- **Diagnostic (printed, never asserted):** exact-evaluator player (8 sims) vs
+  `RolloutEvaluator` player (8 sims), 4×4 tilt 3, 8 openings × both seats:
+  `a_score = 0.781` (12.5 of 16 points).
+- **Test run:** `/home/keith/ai-projects/docs/venv/bin/python -m pytest -q &&
+  node --test "web/test/*.test.js"`: 500 Python passed, 3 deselected; 38 Node
+  passed, 0 failed (exit 0). `./scripts/referee.sh M8` -> RESULT: PASS.
+
+
+## UNSURE (archived)
+- U23 (M8): RESOLVED — the reviewer confirmed plain name strings are fine (M20's CLI prints the result). Stored values stay `a.name` / `b.name`.
