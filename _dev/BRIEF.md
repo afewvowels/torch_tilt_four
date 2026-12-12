@@ -1,5 +1,5 @@
-# BRIEF for M12
-Written by the orchestrator from SPEC.md for this milestone: the shared rules, then M12's own section. The full SPEC (every milestone) is _dev/SPEC.md; you shouldn't need it.
+# BRIEF for M13
+Written by the orchestrator from SPEC.md for this milestone: the shared rules, then M13's own section. The full SPEC (every milestone) is _dev/SPEC.md; you shouldn't need it.
 
 
 The plan. Follows `_dev/OUTLINE.md` (approved, with the user's answers from `_dev/OUTLINE-NOTES.md` folded in). `_dev/DECISIONS.md` overrides this file.
@@ -246,8 +246,8 @@ All milestones:
 - M9: Interval experiment tool · impl: junior · tests: junior (done)
 - M10: Interval experiment and play check · impl: keith · tests: none (later)
 - M11: Network · impl: junior · tests: junior (done)
-- M12: Self-play and shards (this one)
-- M13: Trainer with exactly-once ingest and resume (later)
+- M12: Self-play and shards (done)
+- M13: Trainer with exactly-once ingest and resume (this one)
 - M14: Held-out sets and accuracy · impl: junior · tests: junior (later)
 - M14b: Generate the 4×5 held-out set · impl: keith · tests: junior (later)
 - M15: Local launcher and benchmark script (later)
@@ -275,21 +275,17 @@ All milestones:
 - M29: Ship-ready build · impl: junior · tests: junior (later)
 - M30: Deploy and live verification · impl: keith · tests: none (later)
 
-### M12: Self-play and shards (single box) · impl: claude · tests: claude
-- Build: `tiltaz/selfplay.py` and the local part of `tiltaz/farm.py`, following Hex SPEC M8 with these differences:
-  - `play_game(evaluator, rules, cfg, rng)` with `rules = (rows, cols, tilt_every)`: plays one game from the empty board with `MCTS(evaluator, cfg c_puct/dirichlet/leaf_batch)` and `add_noise=True`, `sims = cfg["sims_selfplay"]`. Before each move it records `rel = board * to_move`, `until = plies_until_tilt()`, `interval = tilt_every`, `mask = legal_mask()`, `pi = visits / sum(visits)`. Move choice: `select_action`, temperature 1 for plies `< cfg["temp_moves"]`, else 0. At the end `z` = +1 for positions whose side to move won, -1 lost, 0 for a draw. Returns `(samples, record)` with `samples = {"rel", "until", "interval", "pi", "mask", "z"}` and `record = {"moves", "outcome", "tilt_every"}`.
-  - `new_shard_id`, `write_shard`, `read_shard`, `validate_shard` per §2.5 (`write_shard` fills `meta.intervals` and `meta.game_lengths` from the games and raises `ValueError` if the worker name fails `WORKER_RE`). The CLI rejects a `--worker` that fails `WORKER_RE` (exit 2).
-  - `runio.validate_latest` per §2.5 (this milestone owns it).
-  - In `farm.py`: the exception classes (§2.2) and `LocalTransport(run_dir)` as Hex M8 (`latest()`, `fetch_checkpoint(info)` with sha256 check, `push_shard` via `publish_no_replace`), except that `latest()` passes the parsed pointer through `validate_latest(obj, cfg rows, cfg cols)` and `fetch_checkpoint(info)` calls it again on `info` before reading any file; `worker_main` treats that `ValueError` as fatal (exits non-zero) per §2.5's failure classes.
-  - `worker_main(transport, run, worker, cfg, device="cpu", max_shards=None, outbox=None, seed=None, stop_path=None, retry_wait=15)`: exactly Hex M8's loop and error rules, except that each game's `tilt_every = int(rng.choice(cfg["tilt_intervals"]))` and `rules = (cfg["rows"], cfg["cols"], tilt_every)`.
-  - CLI (local form): `python -m tiltaz.selfplay runs/<run> --worker NAME [--shards K] [--device cpu] [--seed S]`, as Hex M8. M19b adds the remote form.
-- Acceptance checks (`StubEvaluator` or a tiny untrained net, 4×4, small sims):
-  - Shapes and dtypes per §2.5; each `pi` row sums to 1 and is 0 wherever `mask` is 0; consecutive `z` values are negatives of each other (or all 0 for a drawn game), **including across a tilt ply**; `until` and `interval` match the replayed states.
-  - With `tilt_intervals = [2, 3]`, over 20 games both intervals occur, and `meta.intervals` lists each game's interval.
-  - A recorded game replays legally, and its outcome matches the first position's `z` (P1 to move: `z = +1` iff P1 won, 0 iff draw).
-  - `write_shard` → `read_shard` round-trips with identical arrays **and dtypes** (`mask` is `uint8`, no `planes` key); the file name matches `^[A-Za-z0-9-]+_[0-9a-f]{32}\.npz$`; a real self-play shard passes `validate_shard`.
-  - `validate_shard` rejects each of these (built by editing a valid 2-game shard and re-saving it, then `read_shard` → `validate_shard`): one game's per-position `interval` rows changed to a value **not** in `tilt_intervals` while `meta.intervals` still looks valid; `interval` rows not matching `meta.intervals[g]`; `game_lengths` not summing to `T`; an `until` value off by one; a `rel` with the wrong piece count for its ply; a `rel` cell equal to 2 (piece count unchanged: replace a 1); a `mask` value 2; a `mask` 0 on a column whose top cell is empty (with `pi` 0 there); `pi` non-zero on a masked column; a row with legal weights `-0.25` and `1.25` (sum 1, masking fine); a worker name with `_`; `meta.rows` 5. **This list is the shared mutation list**: M13 (trainer ingest) and M19a (hub upload) each test the same mutations through their own path.
-  - `validate_latest`: accepts a correct pointer; raises for an extra key, a missing key, `step` as a string or bool, `file` not equal to `ckpt_name(step)`, a 63-char or uppercase `sha256`, wrong `rows`/`cols`. Through `LocalTransport`: a `latest.json` with the right sha256 but an extra key, and one with a wrong shape (a list), each raise `ValueError` from `latest()` and from `fetch_checkpoint`; `worker_main` given such a pointer exits with an error instead of retrying; a valid pointer naming a file with a different sha256 raises `ChecksumError`.
-  - The `push_shard`, `fetch_checkpoint` and `worker_main` checks of Hex M8 (duplicate/conflict, wrong sha256, `HubForbidden` keeps the shard in `outbox`, `HubRejected` moves it to `rejected/`, `max_shards=1`, outbox re-push on start, `stop_path`).
-- Depends on: M6b, M11
+### M13: Trainer with exactly-once ingest and resume (adapted from Hex M9) · impl: claude · tests: claude
+- Adapt Hex's `hexaz/train.py` per §2.8 if Hex M9 is done (Hex SPEC M9 describes the behaviour: fresh run, resume from the committed checkpoint, orphan deletion, CSV truncation, oldest-to-newest buffer rebuild, `ingest`, `train_steps`, `save`, the CLI and its loop); otherwise build it from Hex SPEC M9 and this section. It's a frontier milestone because the replay representation, per-sample augmentation and resume validation all change, not just names. The shard check is a call to M12's `validate_shard`, and the pointer check a call to `validate_latest`.
+- Differences from Hex:
+  - `ReplayBuffer(window_games)` stores each shard's `rel`, `until`, `interval`, `pi`, `mask`, `z`; `sample(batch_size, rng)` returns `(planes, pi, mask, z)` with `planes = encode_arrays(...)`, and applies `augment_mirror` with probability 0.5 **only to samples whose `interval == 0`**.
+  - `ingest()` does `read_shard` → `validate_shard(arrays, meta, cfg)` (M12) on the raw arrays for every shard before it touches the buffer; a `ValueError` (from either) puts the id in the ledger's `rejected` list (never retried, also after resume).
+  - `latest.json` has exactly the §2.5 keys (`rows`/`cols` instead of `board_size`, no `tilt_intervals`); the checkpoint has exactly the §2.5 keys (with `tilt_intervals`). On resume, the pointer goes through `validate_latest` first; an invalid pointer, a checkpoint with missing or extra keys, or `rows`/`cols`/`tilt_intervals` differing from the config, is a fatal error (exit non-zero), not a silent fresh start.
+  - CLI `python -m tiltaz.train runs/<run> [--init configs/<x>.toml] [--device cpu|cuda] [--max-steps K] [--poll S]`.
+- Acceptance checks: Hex M9's checks ported (crash before/after commit, replay restore, STOP, CLI `--max-steps` with `configs/tilt_4x4.toml`, step cap, never-overwritten checkpoints, overfit on a fixed buffer over 200 steps, window eviction), plus:
+  - A shard with `rows` 5, and a shard whose `meta.intervals` is valid but whose per-position `interval` rows hold a value not in `tilt_intervals`, are both rejected before any sample reaches the buffer; after a trainer restart and resume they are still in `rejected`, still absent from the buffer, and not re-read.
+  - Every mutation in M12's shared list, placed in `games/`, ends in `rejected` with nothing added to the buffer; a valid shard written by `write_shard` is ingested and sampled (planes equal `encode_arrays` of its stored arrays).
+  - After a save: `latest.json` has exactly the 5 §2.5 keys and the checkpoint exactly its §2.5 keys; `LocalTransport.fetch_checkpoint` of that `latest.json` succeeds; a `latest.json` with an extra `tilt_intervals` key (sha256 still correct), a `latest.json` that is a list, and a checkpoint whose `tilt_intervals` differs from the config, each make resume fail.
+  - Sampling from a buffer of tilt-on samples never mirrors (planes equal the stored ones); from tilt-off samples, about half are mirrored (between 40% and 60% over 2,000 draws with a fixed rng), and a mirrored sample's `pi` and `mask` are reversed with its planes.
+- Depends on: M12
 

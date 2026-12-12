@@ -3,7 +3,7 @@ Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_tilt_four  
 **Status:** running  
-**Updated:** 2026-12-12 23:00
+**Updated:** 2026-12-12 23:26
 
 To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_tilt_four`.
 
@@ -25,7 +25,7 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M10 Interval experiment and play check · imp | implement | 0 | 0 | 0 |  |
 | M11 Network · impl: junior · tests: junior | done | 1 | 1 | 0 | RESULT: M11 PASSED (546 passed, 3 deselected; node 38 passed) |
 | M12 Self-play and shards (single box) · impl | done | 1 | 1 | 0 | RESULT: M12 PASSED (652 passed, 3 deselected; node 38 passed) |
-| M13 Trainer with exactly-once ingest and res | implement | 0 | 0 | 0 |  |
+| M13 Trainer with exactly-once ingest and res | done | 1 | 1 | 0 | RESULT: M13 PASSED (695 passed, 3 deselected; node 38 passed) |
 | M14 Held-out sets and accuracy · impl: junio | implement | 0 | 0 | 0 |  |
 | M14b Generate the 4×5 held-out set · impl: ke | implement | 0 | 0 | 0 |  |
 | M15 Local launcher and benchmark script (por | implement | 0 | 0 | 0 |  |
@@ -54,6 +54,28 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M30 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-12 23:26  M13: _dev compacted for the next milestone: REVIEW + STATUS 27 KB -> 18 KB (history in _dev/archive/)
+- 2026-12-12 23:26  M13: VERDICT APPROVED
+- 2026-12-12 23:21  M13: codex first pass recommends CHANGES
+- 2026-12-12 23:19  M13: review round 1 by codex or gemini then claude
+- 2026-12-12 23:19  M13: claude exited 0; orchestrator ftest -> RESULT: M13 PASSED (695 passed, 3 deselected; node 38 passed)
+- 2026-12-12 23:13  M13: claude attempt 1/3
+- 2026-12-12 23:13  M13: test approved - the implementer starts
+- 2026-12-12 23:13  M13: 1 test idea(s) from the review became promises for M14's test-writer
+- 2026-12-12 23:13  M13: claude reviews the new test (final say)
+- 2026-12-12 23:13  M13: codex first pass recommends APPROVED
+- 2026-12-12 23:12  M13: codex reviews the new test (first pass)
+- 2026-12-12 23:12  M13: test validation passed
+- 2026-12-12 23:10  M13: test-writer (claude) attempt 2
+- 2026-12-12 23:10  M13: test review: CHANGES
+- 2026-12-12 23:09  M13: claude reviews the new test (final say)
+- 2026-12-12 23:09  M13: codex first pass recommends CHANGES
+- 2026-12-12 23:08  M13: codex reviews the new test (first pass)
+- 2026-12-12 23:08  M13: test validation passed
+- 2026-12-12 23:01  M13: test-writer (claude) attempt 1
+- 2026-12-12 23:01  M13: SPEC says claude writes this test
+- 2026-12-12 23:01  M13: the test has no [M13] checks yet - the test-writer goes first
+- 2026-12-12 23:01  run started (M13 to M13)
 - 2026-12-12 23:00  M12: _dev compacted for the next milestone: REVIEW + STATUS 28 KB -> 18 KB (history in _dev/archive/)
 - 2026-12-12 23:00  M12: VERDICT APPROVED
 - 2026-12-12 22:57  M12: codex first pass recommends CHANGES
@@ -112,29 +134,3 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 - 2026-12-12 16:58  M8: junior exited 0; orchestrator ftest -> RESULT: M8 PASSED (501 passed, 3 deselected; node 38 passed)
 - 2026-12-12 16:53  M8: junior attempt 2/3 (fixing review items)
 - 2026-12-12 16:53  M8: VERDICT CHANGES
-- 2026-12-12 16:53  M8: kept 1 open first-pass item(s) in REVIEW.md
-- 2026-12-12 16:50  M8: codex first pass recommends CHANGES
-- 2026-12-12 16:49  M8: review round 1 by codex or gemini then claude
-- 2026-12-12 16:49  M8: junior exited 0; orchestrator ftest -> RESULT: M8 PASSED (500 passed, 3 deselected; node 38 passed)
-- 2026-12-12 16:41  M8: junior attempt 1/3
-- 2026-12-12 16:41  M8: test approved - the implementer starts
-- 2026-12-12 16:40  M8: 1 test idea(s) from the review became promises for M9's test-writer
-- 2026-12-12 16:40  M8: claude reviews the new test (final say)
-- 2026-12-12 16:40  M8: codex first pass recommends APPROVED
-- 2026-12-12 16:39  M8: codex reviews the new test (first pass)
-- 2026-12-12 16:39  M8: test validation passed
-- 2026-12-12 16:37  M8: test-writer (claude) attempt 2
-- 2026-12-12 16:37  M8: SPEC says claude writes this test
-- 2026-12-12 16:37  M8: test review: CHANGES
-- 2026-12-12 16:36  M8: claude reviews the new test (final say)
-- 2026-12-12 16:36  M8: codex first pass recommends CHANGES
-- 2026-12-12 16:35  M8: codex reviews the new test (first pass)
-- 2026-12-12 16:35  M8: its test was written but never approved - reviewing it before the build starts
-- 2026-12-12 16:35  run started (M8 to M8)
-- 2026-12-12 16:35  M8: --retry: counters reset, starting again with the junior
-- 2026-12-12 15:46  PAUSED: M8: the test-writer and claude couldn't produce a valid test. Last problems: The test reviewer asked for changes (this list is final):
-the `posix_user` purelib (lines 325–326). Port it the same way as `test_M6a.py:553-555`:
-   - Copy `ROOT / "tiltaz"` into `tmp_path / "pkg" / "tiltaz"`, ignoring `__pycache__`.
-   - Set `env["PYTHONPATH"] = str(tmp_path / "pkg")`.
-   - Set `e. Needs you; resume with --retry.
-- 2026-12-12 15:46  M8: test review: CHANGES

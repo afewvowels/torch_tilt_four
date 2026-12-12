@@ -29,6 +29,9 @@ from pathlib import Path
 from tiltaz import runio
 from tiltaz.config import load_config
 
+# Sentinel for runio.read_json: distinguishes a missing latest.json from a
+# present one holding JSON null (R63).
+_MISSING = object()
 
 class ChecksumError(Exception):
     """A checkpoint file does not match the sha256 in its pointer."""
@@ -68,8 +71,10 @@ class LocalTransport:
 
         ValueError (from ``runio.validate_latest``) for an invalid pointer.
         """
-        obj = runio.read_json(self.run_dir / "latest.json")
-        if obj is None:
+        # R63: only a MISSING file means "no checkpoint yet"; a present file
+        # whose content is JSON null (or any non-pointer) is a ValueError.
+        obj = runio.read_json(self.run_dir / "latest.json", _MISSING)
+        if obj is _MISSING:
             return None
         return runio.validate_latest(obj, self.rows, self.cols)
 
