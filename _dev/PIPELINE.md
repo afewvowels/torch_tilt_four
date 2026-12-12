@@ -17,7 +17,7 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M4b JS rules port · impl: junior · tests: ju | done | 1 | 1 | 0 | RESULT: M4b PASSED (351 passed, 3 deselected; node 20 passed) |
 | M5a Pons wrapper and position sampler · impl | done | 2 | 2 | 0 | RESULT: M5a PASSED (283 passed, 3 deselected; node 1 passed) |
 | M5b Label the 6×7 held-out set with Pons · i | implement | 0 | 0 | 0 |  |
-| M6a Python serial MCTS and the search fixtur | implement | 1 | 0 | 0 | RESULT: M6a PASSED (406 passed, 3 deselected; node 20 passed) |
+| M6a Python serial MCTS and the search fixtur | review | 1 | 0 | 0 | RESULT: M6a PASSED (406 passed, 3 deselected; node 20 passed) |
 | M6b Batched leaf evaluation with virtual los | implement | 0 | 0 | 0 |  |
 | M7 JS MCTS · impl: junior · tests: junior | implement | 0 | 0 | 0 |  |
 | M8 Rollouts, openings and matches · impl: j | implement | 0 | 0 | 0 |  |
