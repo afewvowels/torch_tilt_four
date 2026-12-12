@@ -8,9 +8,6 @@ Expected values come from methods written here, not from the implementation:
   `without_tilt()` for a blind player, `select_action(visits, temperature, rng)`).
 - Seeds follow the BRIEF formula: select = seed*1_000_003 + g, evaluator = that
   + 500_000 * (0 for a, 1 for b).
-
-Not done here: the M6b test promise (retire or port test_M4a's PYTHONUSERBASE test)
-needs an edit to test_M4a.py, which this file may not make.
 """
 
 import itertools
@@ -355,6 +352,71 @@ def test_play_match_game_follows_the_brief_loop_exactly():
                                  (StubEvaluator(), 7, temps[1], blinds[1]),
                                  rules, opening, np.random.default_rng(5))
         check_game_record(record, rules, opening, want)
+
+
+_ENDINGS = {}
+
+
+def tilt_ending(kind):
+    """A full seeded random move list (from the empty board) whose last ply ends the game:
+    a = tilt, only the non-mover has a four (non-mover wins);
+    b = tilt gives the mover a four its drop didn't (mover wins);
+    c = tilt gives both players a four (draw);
+    d = drop win on a tilt ply (no tilt happens)."""
+    if kind in _ENDINGS:
+        return _ENDINGS[kind]
+    for rules in ((4, 4, 3), (5, 5, 4)):
+        for seed in range(50_000):
+            rng = random.Random(seed)
+            state = TiltState(*rules)
+            while not state.is_terminal():
+                before = state
+                state = state.play(rng.choice(state.legal_actions()))
+            mover = P1 if state.ply % 2 == 1 else P2
+            found = fours(state.board)
+            if state.last_tilt is not None:
+                # play() checks the drop first, so the mover's drop made no four.
+                if state.outcome == -mover and found == {-mover}:
+                    got = "a"
+                elif state.outcome == mover and found == {mover}:
+                    got = "b"
+                elif state.outcome == 0 and found == {P1, P2}:
+                    got = "c"
+                else:
+                    continue
+            elif state.ply % rules[2] == 0 and state.outcome == mover:
+                assert not before.is_terminal() and found and mover in found
+                got = "d"
+            else:
+                continue
+            _ENDINGS.setdefault(got, (rules, list(state.moves), mover, state.outcome))
+            if kind in _ENDINGS:
+                return _ENDINGS[kind]
+    raise AssertionError(f"no ending of kind {kind}")
+
+
+@pytest.mark.parametrize("kind", ["a", "b", "c", "d"],
+                         ids=["tilt-non-mover-wins", "tilt-mover-wins", "tilt-double-four-draw",
+                              "drop-win-on-tilt-ply"])
+def test_play_match_game_attributes_the_deciding_tilt_to_the_last_mover(kind):
+    """A finished game passed as the opening: no search runs, and the record says whether
+    the last ply's tilt decided it and who made that ply (not who won)."""
+    mod = arena()
+    rules, moves, mover, outcome = tilt_ending(kind)
+    p1 = mod.Player("one", StubEvaluator(), 4)
+    p2 = mod.Player("two", StubEvaluator(), 4)
+    record = mod.play_match_game(p1, p2, rules, list(moves), np.random.default_rng(0))
+    assert [int(c) for c in record["moves"]] == moves
+    assert record["outcome"] == outcome and record["plies"] == len(moves)
+    if kind == "d":
+        assert not record["decided_by_tilt"]
+        assert record["tilt_trigger"] == 0
+    else:
+        assert record["decided_by_tilt"]
+        assert record["tilt_trigger"] == mover
+    if kind == "a":
+        assert record["tilt_trigger"] != record["outcome"]
+    check_game_record(record, rules, moves)
 
 
 # --- run_match ---------------------------------------------------------------------

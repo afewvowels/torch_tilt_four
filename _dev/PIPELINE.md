@@ -2,7 +2,11 @@
 Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_tilt_four  
-**Status:** running  
+**Status:** paused: M8: the test-writer and claude couldn't produce a valid test. Last problems: The test reviewer asked for changes (this list is final):
+the `posix_user` purelib (lines 325–326). Port it the same way as `test_M6a.py:553-555`:
+   - Copy `ROOT / "tiltaz"` into `tmp_path / "pkg" / "tiltaz"`, ignoring `__pycache__`.
+   - Set `env["PYTHONPATH"] = str(tmp_path / "pkg")`.
+   - Set `e. Needs you; resume with --retry.  
 **Updated:** 2026-12-12 15:46
 
 To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_tilt_four`.
@@ -54,6 +58,11 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M30 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-12 15:46  PAUSED: M8: the test-writer and claude couldn't produce a valid test. Last problems: The test reviewer asked for changes (this list is final):
+the `posix_user` purelib (lines 325–326). Port it the same way as `test_M6a.py:553-555`:
+   - Copy `ROOT / "tiltaz"` into `tmp_path / "pkg" / "tiltaz"`, ignoring `__pycache__`.
+   - Set `env["PYTHONPATH"] = str(tmp_path / "pkg")`.
+   - Set `e. Needs you; resume with --retry.
 - 2026-12-12 15:46  M8: test review: CHANGES
 - 2026-12-12 15:46  M8: claude reviews the new test (final say)
 - 2026-12-12 15:46  M8: codex first pass recommends CHANGES
@@ -136,4 +145,3 @@ I checked the test file against last round's list and against BRIEF's M8 section
 - 2026-12-11 18:45  M4b: VERDICT APPROVED
 - 2026-12-11 18:43  M4b: codex first pass recommends CHANGES
 - 2026-12-11 18:42  M4b: review round 1 by codex or gemini then claude
-- 2026-12-11 18:42  M4b: junior exited 0; orchestrator ftest -> RESULT: M4b PASSED (351 passed, 3 deselected; node 20 passed)

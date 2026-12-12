@@ -1,8 +1,8 @@
 {
   "mod": "torch_tilt_four",
   "started": "2026-12-11 10:48",
-  "status": "running",
-  "note": "",
+  "status": "paused",
+  "note": "M8: the test-writer and claude couldn't produce a valid test. Last problems: The test reviewer asked for changes (this list is final):\nthe `posix_user` purelib (lines 325\u2013326). Port it the same way as `test_M6a.py:553-555`:\n   - Copy `ROOT / \"tiltaz\"` into `tmp_path / \"pkg\" / \"tiltaz\"`, ignoring `__pycache__`.\n   - Set `env[\"PYTHONPATH\"] = str(tmp_path / \"pkg\")`.\n   - Set `e. Needs you; resume with --retry.",
   "order": [
     "M0",
     "M1",
@@ -219,19 +219,7 @@
       "test_asked": "",
       "owner": "",
       "esc_fixes": 0,
-      "test_ready": true,
-      "step_started": {
-        "phase": "review",
-        "counters": {
-          "attempts": 2,
-          "test_attempts": 0,
-          "test_esc_tries": 0,
-          "review_rounds": 1,
-          "esc_fixes": 0,
-          "escalations": 0,
-          "verdict_misses": 0
-        }
-      }
+      "test_ready": true
     },
     "M7": {
       "title": "JS MCTS \u00b7 impl: junior \u00b7 tests: junior",
@@ -262,26 +250,14 @@
       "verdict_misses": 0,
       "test_escalated": true,
       "test_by_tag": true,
-      "test_attempts": 3,
-      "test_esc_tries": 2,
+      "test_attempts": 4,
+      "test_esc_tries": 3,
       "test_author": "claude",
       "agent_errors": 0,
       "test_feedback": "The test reviewer asked for changes (this list is final):\nthe `posix_user` purelib (lines 325\u2013326). Port it the same way as `test_M6a.py:553-555`:\n   - Copy `ROOT / \"tiltaz\"` into `tmp_path / \"pkg\" / \"tiltaz\"`, ignoring `__pycache__`.\n   - Set `env[\"PYTHONPATH\"] = str(tmp_path / \"pkg\")`.\n   - Set `env[\"PYTHONNOUSERSITE\"] = \"1\"` and run `env.pop(\"PYTHONUSERBASE\", None)`.\n   - Drop the `sysconfig` user-site lines.\n   - Keep the two runs, the comparison with the committed bytes and the format check unchanged.\n\n2. **Make the M6a fallback check a behaviour test: not done, must fix (keeping Codex's point).** `tests/milestones/test_M6a.py:575` still only checks `\"PYTHONUSERBASE\" not in source`. That check passes even with a `site.getusersitepackages()` fallback in place. Replace it with a behaviour test:\n   - Use `monkeypatch.setattr(sys, \"path\", list(sys.path))` and `monkeypatch.setattr(sys, \"modules\", dict(sys.modules))`.\n   - Remove `tiltaz*` from `sys.modules` and make the plain `import tiltaz` fail on the first try. Either wrap `builtins.__import__` so it raises `ImportError` until the fallback path is added, or strip the checkout root from `sys.path`.\n   - Monkeypatch `site.getusersitepackages` to return a tmp dir, and keep user-site enabled so the old branch could fire.\n   - Call `_ensure_tiltaz()`.\n   - Assert that the tmp dir is not in `sys.path`.\n   - Assert that `import tiltaz` succeeds and that `tiltaz.__file__` is under `ROOT`.\n\n   The M8 implementer's promise (`_dev/PROMISES.md:43`) depends on this test, so it can't be deferred.\n\n3. **Process note (blocking).** The test-writer's old header said they were not allowed to edit `test_M4a.py`. That note has now been deleted, but the edits still weren't made. If the writer really can't edit other milestone files, the orchestrator has to allow it for these two files or do the edits itself. Otherwise this loop won't end.\n\n4. **Promise log (`_dev/PROMISES.md`): correction needed.** The M8 (tests) line 42 and the M6b lines 31 and 35 are ticked, but none of that work is done. Untick them, or leave them ticked only once items 1 and 2 land.\n\n5. **Opening equality and attribution in `test_M8.py`: done.** The `tilt_ending` cases (a) to (d) and their attribution checks are correct. `[int(c) for c in record[\"moves\"]] == moves` compares length, order and every value. The full-board-draw allowance is kept.\n\n6. **Rest of the M8 test body: nothing plainly wrong.** Every SPEC M8 acceptance check has a test. I found no wrong expected values, no checks that can't fail, no timing assertions, and no dependence on files left by other tests. It failed before the milestone was built, as it should (27 failed in 1.56 s). Runtime once the arena works is still unmeasured (nit).\n\nLater:\n- Worker start method (`test_M8.py:524`): the PID check proves games don't run in the parent, but a `fork` pool would also pass it, and SPEC requires `spawn`. Add a check that the workers use the `spawn` start method, e.g. `multiprocessing.get_start_method()` inside the worker.\n\nVERDICT: CHANGES\n\n",
       "test_asked": "the `posix_user` purelib (lines 325\u2013326). Port it the same way as `test_M6a.py:553-555`:\n   - Copy `ROOT / \"tiltaz\"` into `tmp_path / \"pkg\" / \"tiltaz\"`, ignoring `__pycache__`.\n   - Set `env[\"PYTHONPATH\"] = str(tmp_path / \"pkg\")`.\n   - Set `env[\"PYTHONNOUSERSITE\"] = \"1\"` and run `env.pop(\"PYTHONUSERBASE\", None)`.\n   - Drop the `sysconfig` user-site lines.\n   - Keep the two runs, the comparison with the committed bytes and the format check unchanged.\n\n2. **Make the M6a fallback check a behaviour test: not done, must fix (keeping Codex's point).** `tests/milestones/test_M6a.py:575` still only checks `\"PYTHONUSERBASE\" not in source`. That check passes even with a `site.getusersitepackages()` fallback in place. Replace it with a behaviour test:\n   - Use `monkeypatch.setattr(sys, \"path\", list(sys.path))` and `monkeypatch.setattr(sys, \"modules\", dict(sys.modules))`.\n   - Remove `tiltaz*` from `sys.modules` and make the plain `import tiltaz` fail on the first try. Either wrap `builtins.__import__` so it raises `ImportError` until the fallback path is added, or strip the checkout root from `sys.path`.\n   - Monkeypatch `site.getusersitepackages` to return a tmp dir, and keep user-site enabled so the old branch could fire.\n   - Call `_ensure_tiltaz()`.\n   - Assert that the tmp dir is not in `sys.path`.\n   - Assert that `import tiltaz` succeeds and that `tiltaz.__file__` is under `ROOT`.\n\n   The M8 implementer's promise (`_dev/PROMISES.md:43`) depends on this test, so it can't be deferred.\n\n3. **Process note (blocking).** The test-writer's old header said they were not allowed to edit `test_M4a.py`. That note has now been deleted, but the edits still weren't made. If the writer really can't edit other milestone files, the orchestrator has to allow it for these two files or do the edits itself. Otherwise this loop won't end.\n\n4. **Promise log (`_dev/PROMISES.md`): correction needed.** The M8 (tests) line 42 and the M6b lines 31 and 35 are ticked, but none of that work is done. Untick them, or leave them ticked only once items 1 and 2 land.\n\n5. **Opening equality and attribution in `test_M8.py`: done.** The `tilt_ending` cases (a) to (d) and their attribution checks are correct. `[int(c) for c in record[\"moves\"]] == moves` compares length, order and every value. The full-board-draw allowance is kept.\n\n6. **Rest of the M8 test body: nothing plainly wrong.** Every SPEC M8 acceptance check has a test. I found no wrong expected values, no checks that can't fail, no timing assertions, and no dependence on files left by other tests. It failed before the milestone was built, as it should (27 failed in 1.56 s). Runtime once the arena works is still unmeasured (nit).\n\nLater:\n\n\nVERDICT: CHANGES",
       "owner": "",
-      "esc_fixes": 0,
-      "step_started": {
-        "phase": "write_test",
-        "counters": {
-          "attempts": 0,
-          "test_attempts": 3,
-          "test_esc_tries": 2,
-          "review_rounds": 0,
-          "esc_fixes": 0,
-          "escalations": 0,
-          "verdict_misses": 0
-        }
-      }
+      "esc_fixes": 0
     },
     "M9": {
       "title": "Interval experiment tool \u00b7 impl: junior \u00b7 tests: junior",
@@ -626,6 +602,7 @@
     }
   },
   "events": [
+    "2026-12-12 15:46  PAUSED: M8: the test-writer and claude couldn't produce a valid test. Last problems: The test reviewer asked for changes (this list is final):\nthe `posix_user` purelib (lines 325\u2013326). Port it the same way as `test_M6a.py:553-555`:\n   - Copy `ROOT / \"tiltaz\"` into `tmp_path / \"pkg\" / \"tiltaz\"`, ignoring `__pycache__`.\n   - Set `env[\"PYTHONPATH\"] = str(tmp_path / \"pkg\")`.\n   - Set `e. Needs you; resume with --retry.",
     "2026-12-12 15:46  M8: test review: CHANGES",
     "2026-12-12 15:46  M8: claude reviews the new test (final say)",
     "2026-12-12 15:46  M8: codex first pass recommends CHANGES",
@@ -704,8 +681,7 @@
     "2026-12-11 18:45  M4b: _dev compacted for the next milestone: REVIEW + STATUS 17 KB -> 8 KB (history in _dev/archive/)",
     "2026-12-11 18:45  M4b: VERDICT APPROVED",
     "2026-12-11 18:43  M4b: codex first pass recommends CHANGES",
-    "2026-12-11 18:42  M4b: review round 1 by codex or gemini then claude",
-    "2026-12-11 18:42  M4b: junior exited 0; orchestrator ftest -> RESULT: M4b PASSED (351 passed, 3 deselected; node 20 passed)"
+    "2026-12-11 18:42  M4b: review round 1 by codex or gemini then claude"
   ],
   "first_pass_turn": 1
 }
