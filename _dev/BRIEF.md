@@ -291,7 +291,3 @@ All milestones:
   - `select_action` as Hex M5 (lowest-index argmax at temperature 0; sampled frequencies within 5% of visit proportions over 10,000 draws at temperature 1). `leaf_batch=8` raises `NotImplementedError`.
 - Depends on: M2, M3, M4a
 
-## Promises due by M6a (from _dev/PROMISES.md)
-Earlier milestones put these off until now. They are part of this milestone: do each one and tick it `- [x]` in _dev/PROMISES.md. Reviewers treat an open one as a blocking item.
-
-- [ ] M6a: once the M6a (tests) line above lands, drop the `PYTHONUSERBASE` branch of `scripts/make_fixtures.py::_ensure_tiltaz`. Keep the plain import and the checkout-root fallback, which `python scripts/make_fixtures.py` needs without an editable install (from R26 / M4a)
