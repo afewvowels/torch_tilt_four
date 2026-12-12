@@ -407,7 +407,7 @@
     },
     "M14": {
       "title": "Held-out sets and accuracy \u00b7 impl: junior \u00b7 tests: junior",
-      "phase": "review_test",
+      "phase": "implement",
       "attempts": 0,
       "review_rounds": 0,
       "escalations": 0,
@@ -416,7 +416,7 @@
       "lane_notes": [],
       "verdict_misses": 0,
       "step_started": {
-        "phase": "review_test",
+        "phase": "implement",
         "counters": {
           "attempts": 0,
           "test_attempts": 1,
@@ -430,7 +430,9 @@
       "test_attempts": 1,
       "test_author": "codex",
       "agent_errors": 0,
-      "test_feedback": "Validation passed (the run as a whole fails before the milestone is built, as it should).\n`tests/milestones/test_M14.py` before M14 is built: exit 1\nFAILED tests/milestones/test_M14.py::test_frozen_sets_match_seeded_solver_stream_and_smaller_counts_are_prefixes[0]\nFAILED tests/milestones/test_M14.py::test_frozen_sets_match_seeded_solver_stream_and_smaller_counts_are_prefixes[3]\nFAILED tests/milestones/test_M14.py::test_score_choice_distinguishes_optimal_columns_from_matching_outcome_sign[scores0-0-expected0]\nFAILED tests/milestones/test_M14.py::test_score_choice_distinguishes_optimal_columns_from_matching_outcome_sign[scores1-1-expected1]\nFAILED tests/milestones/test_M14.py::test_score_choice_distinguishes_optimal_columns_from_matching_outcome_sign[scores2-2-expected2]\nFAILED tests/milestones/test_M14.py::test_score_choice_distinguishes_optimal_columns_from_matching_outcome_sign[scores3-2-expected3]\nFAILED tests/milestones/test_M14.py::test_score_choice_distinguishes_optimal_columns_from_matching_outcome_sign[scores4-0-expected4]\nFAILED tests/milestones/test_M14.py::test_score_choice_distinguishes_optimal_columns_from_matching_outcome_sign[scores5-1-expected5]\nFAILED tests/milestones/test_M14.py::test_score_choice_distinguishes_optimal_columns_from_matching_outcome_sign[scores6-2-expected6]\nFAILED tests/milestones/test_M14.py::test_score_choice_distinguishes_optimal_columns_from_matching_outcome_sign[scores7-2-expected7]\nFAILED tests/milestones/test_M14.py::test_score_choice_distinguishes_optimal_columns_from_matching_outcome_sign[scores8-1-expected8]\nFAILED tests/milestones/test_M14.py::test_score_choice_distinguishes_optimal_columns_from_matching_outcome_sign[scores9-3-None]\nFAILED tests/milestones/test_M14.py::test_heldout_accuracy_with_perfect_same_sign_and_uniform_evaluators\nFAILED tests/milestones/test_M14.py::test_eval_cli_checks_run_rules_and_atomically_appends_only_the_requested_split\n14 failed, 1 passed in 2.00s"
+      "test_feedback": "Validation passed (the run as a whole fails before the milestone is built, as it should).\n`tests/milestones/test_M14.py` before M14 is built: exit 1\nFAILED tests/milestones/test_M14.py::test_frozen_sets_match_seeded_solver_stream_and_smaller_counts_are_prefixes[0]\nFAILED tests/milestones/test_M14.py::test_frozen_sets_match_seeded_solver_stream_and_smaller_counts_are_prefixes[3]\nFAILED tests/milestones/test_M14.py::test_score_choice_distinguishes_optimal_columns_from_matching_outcome_sign[scores0-0-expected0]\nFAILED tests/milestones/test_M14.py::test_score_choice_distinguishes_optimal_columns_from_matching_outcome_sign[scores1-1-expected1]\nFAILED tests/milestones/test_M14.py::test_score_choice_distinguishes_optimal_columns_from_matching_outcome_sign[scores2-2-expected2]\nFAILED tests/milestones/test_M14.py::test_score_choice_distinguishes_optimal_columns_from_matching_outcome_sign[scores3-2-expected3]\nFAILED tests/milestones/test_M14.py::test_score_choice_distinguishes_optimal_columns_from_matching_outcome_sign[scores4-0-expected4]\nFAILED tests/milestones/test_M14.py::test_score_choice_distinguishes_optimal_columns_from_matching_outcome_sign[scores5-1-expected5]\nFAILED tests/milestones/test_M14.py::test_score_choice_distinguishes_optimal_columns_from_matching_outcome_sign[scores6-2-expected6]\nFAILED tests/milestones/test_M14.py::test_score_choice_distinguishes_optimal_columns_from_matching_outcome_sign[scores7-2-expected7]\nFAILED tests/milestones/test_M14.py::test_score_choice_distinguishes_optimal_columns_from_matching_outcome_sign[scores8-1-expected8]\nFAILED tests/milestones/test_M14.py::test_score_choice_distinguishes_optimal_columns_from_matching_outcome_sign[scores9-3-None]\nFAILED tests/milestones/test_M14.py::test_heldout_accuracy_with_perfect_same_sign_and_uniform_evaluators\nFAILED tests/milestones/test_M14.py::test_eval_cli_checks_run_rules_and_atomically_appends_only_the_requested_split\n14 failed, 1 passed in 2.00s",
+      "test_ready": true,
+      "test_asked": ""
     },
     "M14b": {
       "title": "Generate the 4\u00d75 held-out set \u00b7 impl: keith \u00b7 tests: junior",
@@ -709,6 +711,7 @@
     }
   },
   "events": [
+    "2026-12-12 23:32  M14: test approved - the implementer starts",
     "2026-12-12 23:30  M14: claude reviews the new test",
     "2026-12-12 23:30  M14: test validation passed",
     "2026-12-12 23:27  M14: test-writer (codex) attempt 1",
@@ -787,8 +790,7 @@
     "2026-12-12 17:02  M9: test-writer (codex) attempt 1",
     "2026-12-12 17:02  M9: the test has no [M9] checks yet - the test-writer goes first",
     "2026-12-12 17:02  run started (M9 to M9)",
-    "2026-12-12 17:01  M8: _dev compacted for the next milestone: REVIEW + STATUS 39 KB -> 20 KB (history in _dev/archive/)",
-    "2026-12-12 17:01  M8: VERDICT APPROVED"
+    "2026-12-12 17:01  M8: _dev compacted for the next milestone: REVIEW + STATUS 39 KB -> 20 KB (history in _dev/archive/)"
   ],
   "first_pass_turn": 1
 }
