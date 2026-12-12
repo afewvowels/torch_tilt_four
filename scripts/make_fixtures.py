@@ -12,16 +12,15 @@ and test_M6a.py. Boards are flat row-major lists of length rows*cols.
 Output paths resolve from this file's location, so the working directory
 does not matter. `tiltaz` must be importable by the running interpreter:
 the documented setup provides it (§2.1 editable install); see
-_ensure_tiltaz below for the two fallbacks that keep a plain checkout and
-the M4a grader's isolated-tree run working without sys.path hacks in the
-common case.
+_ensure_tiltaz below for the checkout-root fallback that keeps a plain
+clone working without any install (the graders' isolated runs hand the
+script its package copy through PYTHONPATH instead).
 """
 
 from __future__ import annotations
 
 import json
 import random
-import site
 import sys
 from pathlib import Path
 
@@ -32,34 +31,22 @@ def _ensure_tiltaz():
     """Make ``tiltaz`` importable when this script runs directly.
 
     The plain import works whenever the package is installed (§2.1) or is
-    on ``PYTHONPATH``. Only if that import fails:
-
-    * the checkout root next to this script (a plain clone, no install),
-      inserted at the front of ``sys.path``;
-    * the interpreter's own user site dir (``site.getusersitepackages()``),
-      unless user site is switched off by flag, appended AFTER the checkout
-      so a stale ``tiltaz`` in ``~/.local`` can never shadow it (R36).
-      Venvs never put it on sys.path, and the read-only M4a grader still
-      hands this script its package copy through a user base (see STATUS.md
-      U16); remove this once that test no longer does.
+    on ``PYTHONPATH`` (the graders' isolated runs use that). Only if that
+    import fails, the checkout root next to this script (a plain clone, no
+    install) is inserted at the front of ``sys.path``. The user-site
+    fallback that used to follow it was dropped in M8 (from R45 / M6b): the
+    M4a and M6a graders now reach an isolated run's package copy through
+    PYTHONPATH, and a stale ``tiltaz`` in ``~/.local`` must never shadow the
+    checkout anyway.
     """
     try:
         import tiltaz  # noqa: F401
         return
     except ImportError:
         pass
-    candidates = []
     checkout = Path(__file__).resolve().parents[1]
-    if (checkout / "tiltaz").is_dir():
-        candidates.append(str(checkout))
-    if not sys.flags.no_user_site:
-        candidates.append(site.getusersitepackages())
-    for path in candidates:
-        if path not in sys.path:
-            if path == str(checkout):
-                sys.path.insert(0, path)
-            else:
-                sys.path.append(path)
+    if (checkout / "tiltaz").is_dir() and str(checkout) not in sys.path:
+        sys.path.insert(0, str(checkout))
     import tiltaz  # noqa: F401  (ImportError propagates if still missing)
 
 

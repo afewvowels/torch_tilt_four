@@ -12,8 +12,72 @@
 | M4b: JS rules port | Done (attempt 1) | `web/tilt.js` written per §2.6; grader `web/test/M4b.test.js` passes unmodified (3 tests); own unit tests `web/test/tilt.test.js` (16 tests); full command: 351 Python + 20 Node tests passed; `./scripts/referee.sh M4b` -> RESULT: PASS (docs venv on PATH). |
 | M6b: Batched leaf evaluation with virtual loss | Fix round 1 done (R42, R46, R47) | Virtual loss now lives in a separate `_Node.VL` array (R42). New regression tests are in `tests/test_mcts.py`. Full command: 461 Python passed, 3 deselected; 38 Node passed. |
 | M7: JS MCTS | Done (attempt 1) | `web/mcts.js` written per §2.6, mirroring `tiltaz/mcts.py` (serial rules, column actions, no noise); grader `web/test/M7.test.js` passes unmodified (8 tests); own unit tests `web/test/mcts.test.js` (8 tests); full command: 406 Python passed, 3 deselected; 36 Node passed; `./scripts/referee.sh M7` -> RESULT: PASS. Also closed the two optional M6a review nits R35/R36. |
+| M8: Rollouts, openings and matches | Done (attempt 1) | `tiltaz/arena.py` written per BRIEF M8 (rollout_value, RolloutEvaluator, Player, make_openings, play_match_game, run_match with a spawn pool); grader `tests/milestones/test_M8.py` passes unmodified (28 tests, incl. the spawn-pool, blind-player, replay-alone and exact-evaluator checks); own unit tests `tests/test_arena.py` (10); the due R45 promise is delivered (user-site fallback dropped from `_ensure_tiltaz`, ticked in PROMISES.md); full command: 500 Python passed, 3 deselected; 38 Node passed; `./scripts/referee.sh M8` -> RESULT: PASS; diagnostic a_score = 0.781 (printed, never asserted). |
 
 ## Changes per milestone
+
+### M8: Rollouts, openings and matches (attempt 1, 2026-12-12)
+
+- **`tiltaz/arena.py` (new):** the M8 part of the §2.2 module —
+  - `rollout_value(state, rng)`: terminal -> `float(terminal_value())`; otherwise
+    plays `rng.choice` over the legal columns to the end and returns +1.0 / 0.0 /
+    -1.0 from `state`'s side to move (the terminal `terminal_value()` is from the
+    *other* side's view, so the sign is taken from the original side to move, and
+    a draw returns `0.0`, never `-0.0`). `state` is never modified.
+  - `RolloutEvaluator(seed)`: uniform priors over the legal columns (exactly 0
+    elsewhere), values are `rollout_value` calls against `self.rng` in batch
+    order; `reseed(seed)` replaces `self.rng = random.Random(seed)`.
+  - `Player(name, evaluator, sims, temperature=0.0, blind=False)`: plain
+    picklable attributes; a blind player searches `state.without_tilt()` at
+    every root.
+  - `make_openings(cols, count, seed, plies=2)`: `random.Random(seed).sample`
+    over `range(cols ** plies)`, decoded base-cols; `ValueError` for
+    `count < 1` or `count > cols ** plies`; with `count == cols ** plies` every
+    list appears exactly once (in random order).
+  - `play_match_game(p1, p2, rules, opening, rng)`: the opening, then
+    `MCTS(player.evaluator, leaf_batch=1).search(root, sims)` (no noise; root =
+    `without_tilt()` for a blind player) plus `select_action(visits,
+    player.temperature, rng)` with the numpy Generator. Record keys are exactly
+    the five BRIEF keys. `decided_by_tilt` = `state.last_tilt is not None and
+    fours(state.board)` (see U22); `tilt_trigger` = the last mover, else 0.
+  - `run_match(a, b, rules, openings, seed, jobs=1)`: `ValueError` when
+    `a.evaluator is b.evaluator` (checked before any pool starts). Each task is
+    `(a, b, rules, opening, select_seed, a_eval_seed, b_eval_seed, a_seat)`;
+    `select_seed = seed * 1_000_003 + g`, the evaluator seeds are
+    `select_seed` (a) and `select_seed + 500_000` (b); game g seats `a` as P1
+    for even g. jobs=1 plays serially in the parent; jobs>1 uses
+    `multiprocessing.get_context("spawn").Pool(...).starmap(_play_one_game,
+    tasks)` so every task carries its own pickled copies of the players (no
+    evaluator state is shared with the parent or between games). The
+    reseed-before-every-game runs in `_play_one_game` and only for evaluators
+    that have a `reseed` method. The aggregates (`a_wins` ... `a_as_p2_score`,
+    `decided_by_tilt`) are computed in the parent from the records, so jobs=1
+    and jobs=2 give equal dicts once `time` is removed. The result holds
+    exactly the 15 BRIEF keys; `"a"`/`"b"` are the player names (see U23).
+- **Promise due by M8 delivered (R45 / M6b):** `scripts/make_fixtures.py::_ensure_tiltaz`
+  no longer appends `site.getusersitepackages()` to `sys.path` — the plain
+  import and the checkout-root fallback stay, `import site` is gone, and the
+  docstrings were updated. The behavioural test
+  `test_M6a.py::test_promise_make_fixtures_adds_no_user_site_path` failed
+  before this change (the sentinel user-site path was added) and passes now;
+  the M4a/M6a reproduction tests still pass through their PYTHONPATH routes.
+  Ticked `- [x] M8:` in PROMISES.md (the `M8 (tests)` line above it was already
+  ticked by the test-writer).
+- **New unit tests `tests/test_arena.py` (10):** player defaults and
+  attributes; rollout is a float, seeded and never mutates the state; the
+  evaluator's value stream follows its rng and restarts on `reseed`; openings
+  are distinct int lists of the right length; `play_match_game` records carry
+  exactly the five keys; `_play_one_game` and `Player` survive a pickle round
+  trip (the spawn contract); a shared evaluator raises `ValueError` even with
+  `jobs=2` (before any pool); `run_match` reports exactly the 15 keys, names,
+  a non-negative `time` and counting fields that add up; empty openings give an
+  empty but valid match.
+- **Diagnostic (printed, never asserted):** exact-evaluator player (8 sims) vs
+  `RolloutEvaluator` player (8 sims), 4×4 tilt 3, 8 openings × both seats:
+  `a_score = 0.781` (12.5 of 16 points).
+- **Test run:** `/home/keith/ai-projects/docs/venv/bin/python -m pytest -q &&
+  node --test "web/test/*.test.js"`: 500 Python passed, 3 deselected; 38 Node
+  passed, 0 failed (exit 0). `./scripts/referee.sh M8` -> RESULT: PASS.
 
 ### M6b: fix round 1 (2026-12-12)
 
@@ -96,6 +160,7 @@
 - `tiltaz.mcts._Node` (private tree node; its `VL` virtual-loss array was added in the M6b fix round, the same name as Hex's); `scripts/make_fixtures.SEARCH_CASES` (the search.json case list).
 - `web/tilt.js`: `MIN_SIZE`, `MAX_SIZE`, `N_PLANES` (module-private constants; §2.6 fixes only `MAX_INTERVAL` as exported). The internal `drop` helper is private too (see U15).
 - `web/mcts.js`: `_Node` (private tree node, as in `tiltaz.mcts` and Hex's port) and the private helpers `rootVisits` / `rootQ` (same names as Hex's `web/mcts.js`). §2.6 fixes only the four exports.
+- `tiltaz.arena._play_one_game` (private module-level worker task; the spawn pool needs it importable by name, and it is the one game-play entry point the serial path also uses).
 
 ## Test run
 **I couldn't run any test.** The permission layer blocked every command that runs code (`pytest`, `node --test`, `python3`, even `chmod +x scripts/referee.sh`) as "requires approval", and nobody was there to approve. A subagent hit the same block. Instead I read every test against the code by hand (assertion messages, key order, the TOML float formatting, the fake-tree interpreter rule). The orchestrator's re-run is the real result.
@@ -104,7 +169,11 @@ M1 (attempt 1): this session COULD run code. The full command passed here: 224 P
 
 M7 (attempt 1): the full command passed here: 406 Python passed, 3 deselected (exit 0) and 36 Node tests passed (`web/test/*.test.js` = smoke + M4b + tilt + M7 + mcts). `./scripts/referee.sh M7` -> RESULT: PASS.
 
+M8 (attempt 1): the full command passed here: 500 Python passed, 3 deselected (exit 0) and 38 Node tests passed. `./scripts/referee.sh M8` -> RESULT: PASS.
+
 ## UNSURE
+- U23 (M8): the BRIEF fixes `run_match`'s `"a"`/`"b"` keys but not their type; the grader only requires `str(result["a"])` to contain the player's name. I store `a.name` / `b.name` (plain strings).
+- U22 (M8): `decided_by_tilt` = "the last ply tilted and produced the outcome". When the last ply tilts, leaves no four and only fills the board (a draw by fullness), the grader explicitly allows either reading. My choice: `decided_by_tilt = last_tilt is not None and fours(board)` — such a game counts as NOT decided by the tilt, with `tilt_trigger = 0`. A one-line change in `play_match_game` if the reviewer prefers the other reading.
 - U21 (M6b fix round): R46 asks for the root's column-0 "`W * N`" to equal exactly 0.1. In that fixture `W` is 0.1 and `N` is 2, so I read it as `W`. The test asserts `W == 0.1`, and that `N`, `W` and `q` equal the serial `leaf_batch=1` result.
 - U19 (M6b): RESOLVED by commit 7567223 (the assert is retired). Original note: `tests/milestones/test_M6a.py:342` requires `NotImplementedError` for an empty 4×4 board with tilt interval 3, `leaf_batch=8` and 8 simulations. M6b requires that search to run and back up exactly 8 simulations. The test owner needs to retire the obsolete assertion while retaining the terminal-root `ValueError` check. The existing U19 promise tracks that change.
 - U20 (M6b): how a terminal leaf counts against a batch is open (the grader's reference avoids it). My choice: a terminal selection doesn't use one of the `leaf_batch` slots, but it does count toward `sims`. So a batch can hold several terminal backups and still fill up to `leaf_batch` evaluated leaves. Both terminal-backup grader cases (R2 win and R3 loss) pass.

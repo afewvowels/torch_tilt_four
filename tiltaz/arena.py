@@ -1,0 +1,269 @@
+"""Rollouts, openings and matches (SPEC M8, first part).
+
+- `rollout_value(state, rng)`: the value of a position under uniformly random
+  legal play to the end, from `state`'s side to move (+1.0 / 0.0 / -1.0).
+- `RolloutEvaluator(seed)`: that rollout as an evaluator — uniform priors over
+  the legal columns, values from `rollout_value`; `reseed(seed)` replaces its
+  `random.Random`.
+- `Player(name, evaluator, sims, temperature=0.0, blind=False)`: one side of a
+  match. A blind player searches `state.without_tilt()` at every root: it sees
+  the real board but simulates as if tilt were off.
+- `make_openings(cols, count, seed, plies=2)`: `count` distinct seeded move
+  lists of length `plies`.
+- `play_match_game(p1, p2, rules, opening, rng)`: one game — the opening, then
+  `MCTS(player.evaluator, leaf_batch=1).search(root, player.sims)` (no noise)
+  plus `select_action(visits, player.temperature, rng)` with a numpy Generator.
+- `run_match(a, b, rules, openings, seed, jobs=1)`: each opening twice, `a` as
+  P1 then as P2; game `g` uses `np.random.default_rng(seed * 1_000_003 + g)`
+  for move selection and reseeds each player's evaluator (when it has a
+  `reseed` method) with `select_seed + 500_000 * (0 for a, 1 for b)` before
+  the game, so any single game is reproducible on its own. With `jobs > 1`
+  the games run in a `multiprocessing` pool with the **spawn** context: every
+  task carries pickled copies of the two players, so no evaluator state is
+  shared between games or with the parent. The two players must not share one
+  evaluator object (`ValueError`).
+
+Everything except `time` is deterministic for a seed. Later milestones add
+the held-out, player-factory and CLI names of §2.2 to this module.
+"""
+
+from __future__ import annotations
+
+import multiprocessing
+import random
+import time
+
+import numpy as np
+
+from tiltaz.game import P1, P2, TiltState, fours
+from tiltaz.mcts import MCTS, select_action
+
+
+# --- rollouts ---------------------------------------------------------------------
+
+
+def rollout_value(state: TiltState, rng: random.Random) -> float:
+    """The value of `state` under uniformly random legal play to the end, from
+    `state`'s side to move: +1.0 win, 0.0 draw, -1.0 loss.
+
+    A terminal state returns its own `terminal_value()`. Otherwise the game is
+    played out with `rng.choice` over the legal columns; the sign comes from
+    `state`'s side to move (the terminal state's `terminal_value()` is from the
+    *other* side's view, because the side to move flips every ply). `state` is
+    never modified; `rng` is a `random.Random` and is consumed one draw per
+    played ply.
+    """
+    if state.is_terminal():
+        return float(state.terminal_value())
+    s = state
+    while not s.is_terminal():
+        s = s.play(rng.choice(s.legal_actions()))
+    if s.outcome == 0:
+        return 0.0
+    return 1.0 if s.outcome == state.to_move else -1.0
+
+
+class RolloutEvaluator:
+    """Uniform priors over the legal columns; values are random rollouts.
+
+    `evaluate` consumes `self.rng` once per state, in batch order, so
+    `reseed(seed)` (which replaces `self.rng = random.Random(seed)`) makes the
+    evaluator's stream restart exactly like a fresh `RolloutEvaluator(seed)`.
+    """
+
+    def __init__(self, seed):
+        self.seed = seed
+        self.rng = random.Random(seed)
+
+    def reseed(self, seed):
+        self.rng = random.Random(seed)
+
+    def evaluate(self, states):
+        states = list(states)
+        cols = states[0].cols if states else 0
+        priors = np.zeros((len(states), cols), dtype=np.float64)
+        values = np.zeros(len(states), dtype=np.float64)
+        for i, s in enumerate(states):
+            legal = s.legal_actions()
+            if legal:  # a terminal state would have no priors at all
+                priors[i, legal] = 1.0 / len(legal)
+            values[i] = rollout_value(s, self.rng)
+        return priors, values
+
+
+# --- players and openings ----------------------------------------------------------
+
+
+class Player:
+    """One side of a match: an evaluator, a simulation count, a temperature and
+    a blind flag. Picklable, so the spawn pool can ship copies of it."""
+
+    def __init__(self, name, evaluator, sims, temperature=0.0, blind=False):
+        self.name = str(name)
+        self.evaluator = evaluator
+        self.sims = int(sims)
+        self.temperature = float(temperature)
+        self.blind = bool(blind)
+
+    def __repr__(self):
+        return (f"Player({self.name!r}, sims={self.sims}, "
+                f"temperature={self.temperature}, blind={self.blind})")
+
+
+def make_openings(cols, count, seed, plies=2):
+    """`count` distinct move lists of length `plies` (each column `0..cols-1`),
+    drawn with `random.Random(seed)`. ValueError if `count < 1` or
+    `count > cols ** plies`; with `count == cols ** plies` every list appears
+    exactly once, in random order."""
+    total = cols ** plies
+    if count < 1 or count > total:
+        raise ValueError(
+            f"count must be in [1, {total}] for cols={cols}, plies={plies}, got {count}"
+        )
+    rng = random.Random(seed)
+    picks = rng.sample(range(total), count)
+    openings = []
+    for idx in picks:
+        moves = [0] * plies
+        for p in range(plies - 1, -1, -1):
+            moves[p] = idx % cols
+            idx //= cols
+        openings.append(moves)
+    return openings
+
+
+# --- one game ------------------------------------------------------------------------
+
+
+def play_match_game(p1, p2, rules, opening, rng):
+    """Play one game and return its record.
+
+    `rules` is `(rows, cols, tilt_every)`; `opening` is the move list played
+    from the empty board before the search takes over; `rng` is a numpy
+    Generator used by `select_action` for move selection. The loop is exactly
+    the BRIEF M8 one: at every non-terminal ply, the side to move's player
+    searches with `MCTS(player.evaluator, leaf_batch=1)` — no noise — at the
+    real state, or at `state.without_tilt()` for a blind player, and plays
+    `select_action(visits, player.temperature, rng)`.
+
+    The record is `{"moves", "outcome", "plies", "decided_by_tilt",
+    "tilt_trigger"}`. `decided_by_tilt` says the last ply tilted and produced
+    the outcome (a tilt that leaves no four and only fills the board counts as
+    not decided by it); `tilt_trigger` is the player who made that ply, else 0
+    — not necessarily the winner (a tilt can hand the win to the non-mover).
+    """
+    rows, cols, tilt_every = rules
+    state = TiltState(rows, cols, tilt_every)
+    for column in opening:
+        state = state.play(int(column))
+    while not state.is_terminal():
+        player = p1 if state.to_move == P1 else p2
+        root = state.without_tilt() if player.blind else state
+        result = MCTS(player.evaluator, leaf_batch=1).search(root, player.sims)
+        state = state.play(select_action(result.visits, player.temperature, rng))
+    last_mover = P1 if len(state.moves) % 2 == 1 else P2
+    decided = state.last_tilt is not None and bool(fours(state.board))
+    return {
+        "moves": list(state.moves),
+        "outcome": state.outcome,
+        "plies": len(state.moves),
+        "decided_by_tilt": decided,
+        "tilt_trigger": last_mover if decided else 0,
+    }
+
+
+def _play_one_game(a, b, rules, opening, select_seed, a_eval_seed, b_eval_seed, a_seat):
+    """Play one game in this process and add its seed record. Module level so
+    a spawn worker can import it by name. In a pool task `a` and `b` are
+    pickled copies made at submission time, so no evaluator state is shared
+    with the parent or with another game; the reseeds below still run, because
+    a reused evaluator (jobs=1, or a task replayed on its own) must restart
+    its stream. Evaluators without a `reseed` method are left alone."""
+    for player, eval_seed in ((a, a_eval_seed), (b, b_eval_seed)):
+        if hasattr(player.evaluator, "reseed"):
+            player.evaluator.reseed(eval_seed)
+    p1, p2 = (a, b) if a_seat == P1 else (b, a)
+    record = play_match_game(p1, p2, rules, opening, np.random.default_rng(select_seed))
+    record["select_seed"] = select_seed
+    record["a_eval_seed"] = a_eval_seed
+    record["b_eval_seed"] = b_eval_seed
+    record["a_seat"] = a_seat
+    return record
+
+
+# --- the match ------------------------------------------------------------------------
+
+
+def run_match(a, b, rules, openings, seed, jobs=1):
+    """Play every opening twice (`a` as P1, then as P2) and return the summary.
+
+    Game `g` (0-based, play order) uses `np.random.default_rng(seed *
+    1_000_003 + g)` for move selection, and each player's evaluator — when it
+    has a `reseed` method — is reseeded with `select_seed + 500_000 * (0 for
+    a, 1 for b)` before the game, so any single game is reproducible on its
+    own from the seeds in its record. `ValueError` if both players share one
+    evaluator object (the second reseed would overwrite the first). With
+    `jobs > 1` the games run in a `multiprocessing` pool with the spawn
+    context; every task carries its own pickled copies of the players.
+
+    Returns the BRIEF M8 dict: `"a"`, `"b"` (the player names), `"rules"`,
+    `"openings"`, `"games"`, `"a_wins"`, `"b_wins"`, `"draws"`, `"a_score"`
+    (wins + 0.5 * draws, over games), `"a_as_p1_score"`, `"a_as_p2_score"`,
+    `"decided_by_tilt"`, `"records"` (the per-game dicts in play order, each
+    with its seeds and `"a_seat"`), `"seed"` and `"time"`. Everything except
+    `"time"` is deterministic for a seed.
+    """
+    if a.evaluator is b.evaluator:
+        raise ValueError(
+            "a and b must not share one evaluator object: the second player's "
+            "reseed would overwrite the first player's"
+        )
+    rules = tuple(rules)
+    opening_lists = [[int(c) for c in o] for o in openings]
+    tasks = []
+    for g in range(2 * len(opening_lists)):
+        select_seed = seed * 1_000_003 + g
+        tasks.append((a, b, rules, opening_lists[g // 2], select_seed,
+                      select_seed, select_seed + 500_000,
+                      P1 if g % 2 == 0 else P2))
+    start = time.perf_counter()
+    if jobs > 1 and tasks:
+        ctx = multiprocessing.get_context("spawn")
+        with ctx.Pool(processes=min(int(jobs), len(tasks))) as pool:
+            records = pool.starmap(_play_one_game, tasks)
+    else:
+        records = [_play_one_game(*task) for task in tasks]
+    elapsed = time.perf_counter() - start
+
+    points = []  # a's points per game, in play order: 1.0 win, 0.5 draw, 0.0 loss
+    for g, record in enumerate(records):
+        seat = P1 if g % 2 == 0 else P2
+        if record["outcome"] == 0:
+            points.append(0.5)
+        elif record["outcome"] == seat:
+            points.append(1.0)
+        else:
+            points.append(0.0)
+    games = len(records)
+    a_wins = points.count(1.0)
+    b_wins = points.count(0.0)
+    draws = points.count(0.5)
+    as_p1 = points[0::2]
+    as_p2 = points[1::2]
+    return {
+        "a": a.name,
+        "b": b.name,
+        "rules": rules,
+        "openings": opening_lists,
+        "games": games,
+        "a_wins": a_wins,
+        "b_wins": b_wins,
+        "draws": draws,
+        "a_score": sum(points) / games if games else 0.0,
+        "a_as_p1_score": sum(as_p1) / len(as_p1) if as_p1 else 0.0,
+        "a_as_p2_score": sum(as_p2) / len(as_p2) if as_p2 else 0.0,
+        "decided_by_tilt": sum(1 for r in records if r["decided_by_tilt"]),
+        "records": records,
+        "seed": seed,
+        "time": elapsed,
+    }
