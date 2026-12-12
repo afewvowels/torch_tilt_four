@@ -4,10 +4,10 @@
 
 Writes games.json, settle.json and encode.json (sorted keys, indent 1, one
 trailing newline) from the reference implementation in tiltaz.game plus
-random.Random(1234): running the script twice gives byte-identical files,
-which are committed and re-checked independently by
-tests/milestones/test_M4a.py. Boards are flat row-major lists of length
-rows*cols; M6a will add search.json here.
+random.Random(1234), and search.json (M6a) from tiltaz.mcts with the
+StubEvaluator: running the script twice gives byte-identical files, which
+are committed and re-checked independently by tests/milestones/test_M4a.py
+and test_M6a.py. Boards are flat row-major lists of length rows*cols.
 
 Output paths resolve from this file's location, so the working directory
 does not matter. `tiltaz` must be importable by the running interpreter:
@@ -20,8 +20,8 @@ common case.
 from __future__ import annotations
 
 import json
-import os
 import random
+import site
 import sys
 from pathlib import Path
 
@@ -31,15 +31,15 @@ import numpy as np
 def _ensure_tiltaz():
     """Make ``tiltaz`` importable when this script runs directly.
 
-    The plain import works whenever the package is installed (§2.1). Two
-    fallbacks, tried only after that import fails:
+    The plain import works whenever the package is installed (§2.1) or is
+    on ``PYTHONPATH``. Only if that import fails:
 
     * the checkout root next to this script (a plain clone, no install);
-    * the ``PYTHONUSERBASE`` user site-packages dir, when that env var is
-      set and user site is not disabled. Virtual environments turn user
-      site off entirely (site.py sets ENABLE_USER_SITE = False), so the
-      M4a grader's isolated tree -- which copies a fresh tiltaz into a
-      PYTHONUSERBASE user base -- needs the path added here explicitly.
+    * the interpreter's own user site dir (``site.getusersitepackages()``),
+      unless user site is switched off by flag. Venvs never put it on
+      sys.path, and the read-only M4a grader still hands this script its
+      package copy through a user base (see STATUS.md U16); remove this
+      once that test no longer does.
     """
     try:
         import tiltaz  # noqa: F401
@@ -50,13 +50,8 @@ def _ensure_tiltaz():
     checkout = Path(__file__).resolve().parents[1]
     if (checkout / "tiltaz").is_dir():
         candidates.append(str(checkout))
-    user_base = os.environ.get("PYTHONUSERBASE")
-    if user_base and not os.environ.get("PYTHONNOUSERSITE"):
-        user_site = (Path(user_base) / "lib"
-                     / f"python{sys.version_info[0]}.{sys.version_info[1]}"
-                     / "site-packages")
-        if user_site.is_dir():
-            candidates.append(str(user_site))
+    if not sys.flags.no_user_site:
+        candidates.append(site.getusersitepackages())
     for path in candidates:
         if path not in sys.path:
             sys.path.insert(0, path)
@@ -66,6 +61,7 @@ def _ensure_tiltaz():
 _ensure_tiltaz()
 
 from tiltaz import runio  # noqa: E402
+from tiltaz.mcts import MCTS, StubEvaluator  # noqa: E402
 from tiltaz.game import (  # noqa: E402
     TiltState,
     drop,
@@ -393,6 +389,58 @@ def make_encode():
     return cases
 
 
+# search.json (M6a): (name, rows, cols, tilt_every, start text or None,
+# moves from that start, sims, c_puct). Fixed lists, no RNG: the search with
+# StubEvaluator and no noise is deterministic.
+SEARCH_CASES = (
+    ("4x4_tilt3_empty_s1", 4, 4, 3, None, [], 1, 1.5),
+    ("4x4_tilt3_empty_s8", 4, 4, 3, None, [], 8, 1.5),
+    ("4x4_tilt3_tilt_next_s64", 4, 4, 3, None, [1, 2], 64, 1.5),
+    ("6x7_classic_empty_s8", 6, 7, 0, None, [], 8, 1.5),
+    ("6x7_classic_full_column_s64", 6, 7, 0, None, [0, 0, 0, 0, 0, 0, 3], 64, 1.5),
+    ("7x7_tilt4_empty_s1", 7, 7, 4, None, [], 1, 1.5),
+    ("7x7_tilt4_tilt_next_s64", 7, 7, 4, None, [3, 3, 2], 64, 1.5),
+    ("7x7_tilt4_midgame_s64_cpuct3", 7, 7, 4, None, [3, 2, 4, 3, 1, 5, 3], 64, 3.0),
+) + tuple(
+    (f"{name}_start_s{sims}", rows, cols, interval, text, [], sims, 1.5)
+    for name in ("drop_win_on_tilt_ply", "tilt_wins_non_mover",
+                 "tilt_double_four_draw", "tilt_wins_mover")
+    for (rows, cols, interval, text, _action) in [NAMED_GAMES[name]]
+    for sims in (8, 64)
+)
+
+
+def make_search():
+    """search.json: serial StubEvaluator searches (no noise, leaf_batch 1) on
+    plain starts and on the R2-R5 starts, whose searches reach terminal
+    leaves right after a tilt."""
+    cases = []
+    for name, rows, cols, interval, text, moves, sims, c_puct in SEARCH_CASES:
+        if text is None:
+            state = TiltState(rows, cols, interval)
+        else:
+            state = TiltState.from_board(rows, cols, interval, _grid(text, rows, cols))
+        for column in moves:
+            state = state.play(column)
+        if state.is_terminal():
+            raise RuntimeError(f"{name}: the search position is terminal")
+        result = MCTS(StubEvaluator(), c_puct=c_puct, leaf_batch=1).search(
+            state, sims, add_noise=False)
+        cases.append({
+            "name": name,
+            "rows": rows,
+            "cols": cols,
+            "tilt_every": interval,
+            "start_board": None if text is None else _literal(text),
+            "moves": list(moves),
+            "sims": sims,
+            "c_puct": c_puct,
+            "visits": [float(v) for v in result.visits.tolist()],
+            "q": float(result.q),
+        })
+    return cases
+
+
 def _document_bytes(document):
     return (json.dumps(document, sort_keys=True, indent=1) + "\n").encode("utf-8")
 
@@ -401,6 +449,7 @@ MAKERS = (
     ("games.json", make_games),
     ("settle.json", make_settle),
     ("encode.json", make_encode),
+    ("search.json", make_search),
 )
 
 
