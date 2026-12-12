@@ -1,5 +1,5 @@
-# BRIEF for M6a
-Written by the orchestrator from SPEC.md for this milestone: the shared rules, then M6a's own section. The full SPEC (every milestone) is _dev/SPEC.md; you shouldn't need it.
+# BRIEF for M7
+Written by the orchestrator from SPEC.md for this milestone: the shared rules, then M7's own section. The full SPEC (every milestone) is _dev/SPEC.md; you shouldn't need it.
 
 
 The plan. Follows `_dev/OUTLINE.md` (approved, with the user's answers from `_dev/OUTLINE-NOTES.md` folded in). `_dev/DECISIONS.md` overrides this file.
@@ -239,9 +239,9 @@ All milestones:
 - M4b: JS rules port · impl: junior · tests: junior (done)
 - M5a: Pons wrapper and position sampler · impl: claude · tests: junior (done)
 - M5b: Label the 6×7 held-out set with Pons · impl: keith · tests: junior (later)
-- M6a: Python serial MCTS and the search fixture · impl: claude · tests: claude (this one)
+- M6a: Python serial MCTS and the search fixture · impl: claude · tests: claude (done)
 - M6b: Batched leaf evaluation with virtual loss · impl: claude · tests: claude (later)
-- M7: JS MCTS · impl: junior · tests: junior (later)
+- M7: JS MCTS · impl: junior · tests: junior (this one)
 - M8: Rollouts, openings and matches · impl: junior · tests: claude (later)
 - M9: Interval experiment tool · impl: junior · tests: junior (later)
 - M10: Interval experiment and play check · impl: keith · tests: none (later)
@@ -275,19 +275,19 @@ All milestones:
 - M29: Ship-ready build · impl: junior · tests: junior (later)
 - M30: Deploy and live verification · impl: keith · tests: none (later)
 
-### M6a: Python serial MCTS and the search fixture · impl: claude · tests: claude
-- Build: `tiltaz/mcts.py`, **serial search only** (`leaf_batch=1`; any other value raises `NotImplementedError` until M6b), following Hex SPEC M5's serial rules exactly (root expansion not counted, Dirichlet noise at the root, edge `N`/`W`/`P` with `W` from the perspective of the player who made the move, selection `q + c_puct * p * sqrt(total + 1) / (1 + n)` scanning actions ascending and keeping the first strict maximum, terminal leaves valued by `terminal_value()` without an evaluator call, alternating-sign backup), with these differences:
-  - Evaluator interface: `evaluate(states) -> (priors np.float64 [B, cols], masked and normalised; values np.float64 [B] from each state's side to move)`. No canonical maps: actions are columns.
-  - `StubEvaluator` (mirrored in JS): weights `w[a] = 1 + ((a*7 + ply) % 5)` over legal columns, priors `w / sum(w)`; value `((sum((i+1)*(m+1) for i, m in enumerate(moves)) % 9) - 4) / 4`. `UniformEvaluator`: uniform priors, value 0. `NetEvaluator(net, device="cpu")`: stacks `encode()`, runs the net under `torch.no_grad()`, sets illegal logits to `-inf`, softmaxes.
-  - `MCTS(evaluator, c_puct=1.5, dirichlet_alpha=1.0, dirichlet_frac=0.25, leaf_batch=1)`; `search(state, sims, add_noise=False, rng=None) -> SearchResult(visits, q, priors)` (visits float64 length `cols`, zeros on full columns; `q` = `sum(W)/sum(N)` over root children, root mover's perspective). A terminal root raises `ValueError`.
-  - `select_action(visits, temperature, rng)`: temperature 0 → argmax (lowest index on ties); otherwise sample proportional to `visits ** (1/temperature)` with a numpy `Generator`.
-  - Extend `scripts/make_fixtures.py` with `make_search()` writing `tests/fixtures/search.json`: list of `{"name", "rows", "cols", "tilt_every", "start_board" (or null), "moves", "sims", "c_puct", "visits", "q"}`, `StubEvaluator`, no noise, `leaf_batch=1`. Cover (4,4,3), (6,7,0), (7,7,4), the start positions of R2, R3, R4 and R5 (terminal leaves right after a tilt), and sims 1, 8, 64.
-- Acceptance checks:
-  - `search.json` regenerates byte-identical and replays exactly (visits equal, `q` within 1e-12).
-  - **Exact terminal signs** (`sims=1`, an evaluator putting prior 1.0 on the named column): R2 start, column 0 (drop win) → `q == 1.0`; R3 start, column 4 (tilt hands the opponent four) → `q == -1.0`; R5 start, column 3 (tilt gives the mover four) → `q == 1.0`; R4 start, column 4 (double four) → `q == 0.0`.
-  - **Value sign on literal positions:** the test file holds 10 literal 4×4 positions (5 with tilt 3, 5 with tilt off), each written as a board literal with its `expected_best` columns and at least one `losing` column (value -1) while the best value is ≥ 0. **Every position is a forced short line:** each `expected_best` column wins at once (by drop or by the tilt it triggers), or is the only column that stops the opponent's immediate win; and every column not in `expected_best` loses within 2 plies (the opponent's next move, or this ply's tilt). Each is hand-checked by the test-writer (the reason written in a comment, e.g. "column 2 blocks the vertical three; every other column loses next ply"), and the test also asserts `solver.best_actions` equals `expected_best` and each `losing` column has `move_values == -1` (the exact solver labels stay mandatory). With `UniformEvaluator` and 800 sims, the most-visited move is in `expected_best` for every position. The test-writer runs this before handing over; a position that fails only because the line is longer than 2 plies is replaced by a shorter one (never by changing the budget or the search).
-  - On a tilt ply where some drops hand the opponent a four after the tilt and others don't (a literal board, hand-checked like the above, every bad drop losing on this ply's tilt), 400 sims with `UniformEvaluator` never pick a losing drop.
-  - **Terminal leaves never reach the evaluator:** a recording evaluator on R2's, R3's, R4's and R5's starts (sims 64) is never called with a terminal state.
-  - `select_action` as Hex M5 (lowest-index argmax at temperature 0; sampled frequencies within 5% of visit proportions over 10,000 draws at temperature 1). `leaf_batch=8` raises `NotImplementedError`.
-- Depends on: M2, M3, M4a
+### M7: JS MCTS · impl: junior · tests: junior
+- Build: `web/mcts.js` per §2.6, mirroring `mcts.py` with `leaf_batch = 1` (serial) and no Dirichlet noise. `evaluate(state)` is async and returns `{priors: Float64Array(cols), value}`. Same selection formula evaluated in the same order (`q + cPuct * p * Math.sqrt(total + 1) / (1 + n)`), same tie rule, same backup, same terminal handling. `search` calls `onProgress({visits, q, sims})` every `progressEvery` sims, stops early with `stopped: true` if `shouldStop()` is true (checked before each simulation), and every `yieldEvery` sims awaits `new Promise(r => setTimeout(r, 0))`. `stubEvaluate` mirrors `StubEvaluator`. `selectAction(visits, temperature, rng)` mirrors Python with `rng()` in [0,1). `mulberry32(seed)` is the standard 32-bit PRNG.
+- Acceptance checks (`web/test/M7.test.js`):
+  - Every `search.json` case gives identical visits and `q` within 1e-12.
+  - `shouldStop` after 5 sims stops with `stopped: true` and 5 total visits; `onProgress` is called `floor(sims/progressEvery)` times.
+  - `selectAction` with temperature 0 picks the lowest-index argmax; with temperature 1 and a fixed seed it never returns a column with 0 visits.
+- Depends on: M4b, M6a
 
+## Test promises due by M7 (from _dev/PROMISES.md)
+Checks earlier test reviews asked for. They're the TEST-WRITER's job: add them to this milestone's test file (they may test earlier milestones' code) and tick them `- [x]` in _dev/PROMISES.md. The implementer and the code reviewers ignore this list: it never blocks a code review.
+
+- [ ] M7 (tests): pin three `web/tilt.js` behaviours the JS tests don't reach: a terminal state with empty columns (`fromMoves(4, 4, 0, [0, 1, 0, 1, 0, 1, 0])`) gives `legalActions() == []`; `copy()` of the R3 non-mover win keeps `outcome == P1`, `isTerminal()` and `terminalValue() == 1`; mutating the array passed to `fromBoard` after construction leaves the state's board unchanged (from R29, R30, R31 / M4b)
+- [ ] M6b (tests): Add a `NetEvaluator` test: it should run under no-grad (`torch.is_grad_enabled()` false inside the net's forward), give zero prior to illegal columns, and return priors that sum to 1. (from the M6a test review)
+- [ ] M6b (tests): `tests/milestones/test_M4a.py::test_script_reproduces_committed_fixture_bytes_twice` still hands the subprocess `tiltaz` through a `PYTHONUSERBASE` user base, so `_ensure_tiltaz` keeps a `site.getusersitepackages()` fallback for it. Retire or port that test (M6a's grader already covers the PYTHONPATH route), then the implementer drops the user-site fallback (from U16 / M6a)
+- [ ] M6b (tests): `NetEvaluator` uses both heads. Use a deterministic net with distinct non-uniform logits and distinct signed values for two states, check that the batch equals the stacked `encode()`s, and check that each prior row equals the masked softmax and each value is exact (from R33 / M6a)
+- [ ] M6b (tests): root noise consumes the caller's generator. Run two searches with one shared `rng` and check that the two root prior vectors match two successive `dirichlet` draws from an independently seeded generator (from R34 / M6a)

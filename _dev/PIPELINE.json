@@ -284,7 +284,7 @@
     },
     "M7": {
       "title": "JS MCTS \u00b7 impl: junior \u00b7 tests: junior",
-      "phase": "write_test",
+      "phase": "review_test",
       "attempts": 0,
       "review_rounds": 0,
       "escalations": 0,
@@ -293,17 +293,21 @@
       "lane_notes": [],
       "verdict_misses": 0,
       "step_started": {
-        "phase": "write_test",
+        "phase": "review_test",
         "counters": {
           "attempts": 0,
-          "test_attempts": 0,
+          "test_attempts": 1,
           "test_esc_tries": 0,
           "review_rounds": 0,
           "esc_fixes": 0,
           "escalations": 0,
           "verdict_misses": 0
         }
-      }
+      },
+      "test_attempts": 1,
+      "test_author": "codex",
+      "agent_errors": 0,
+      "test_feedback": "Validation passed (the run as a whole fails before the milestone is built, as it should).\n`web/test/M7.test.js` before M7 is built: exit 1\n  ...\n# Subtest: Python root noise uses successive Dirichlet draws from the caller's generator\nok 8 - Python root noise uses successive Dirichlet draws from the caller's generator\n  ---\n  duration_ms: 590.362456\n  ...\n1..8\n# tests 8\n# suites 0\n# pass 5\n# fail 3\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 6618.970084"
     },
     "M8": {
       "title": "Rollouts, openings and matches \u00b7 impl: junior \u00b7 tests: claude",
@@ -659,6 +663,8 @@
     }
   },
   "events": [
+    "2026-12-12 13:58  M7: test validation passed",
+    "2026-12-12 13:54  M7: test-writer (codex) attempt 1",
     "2026-12-12 13:54  M7: the test has no [M7] checks yet - the test-writer goes first",
     "2026-12-12 13:54  run started (M7 to M7)",
     "2026-12-12 13:17  M6a: _dev compacted for the next milestone: REVIEW + STATUS 17 KB -> 11 KB (history in _dev/archive/)",
@@ -736,9 +742,7 @@
     "2026-12-11 15:14  M3: junior exited 0; orchestrator ftest -> RESULT: M3 PASSED (248 passed, 3 deselected; node 1 passed)",
     "2026-12-11 14:57  M3: junior attempt 1/3",
     "2026-12-11 14:57  M3: test approved - the implementer starts",
-    "2026-12-11 14:57  M3: 1 test idea(s) from the review became promises for M4a's test-writer",
-    "2026-12-11 14:56  M3: claude reviews the new test",
-    "2026-12-11 14:56  M3: test validation passed"
+    "2026-12-11 14:57  M3: 1 test idea(s) from the review became promises for M4a's test-writer"
   ],
   "first_pass_turn": 1
 }
