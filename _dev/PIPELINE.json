@@ -241,7 +241,7 @@
     },
     "M6a": {
       "title": "Python serial MCTS and the search fixture \u00b7 impl: claude \u00b7 tests: claude",
-      "phase": "review",
+      "phase": "done",
       "attempts": 1,
       "review_rounds": 1,
       "escalations": 0,
@@ -647,6 +647,8 @@
     }
   },
   "events": [
+    "2026-12-12 13:17  M6a: _dev compacted for the next milestone: REVIEW + STATUS 17 KB -> 11 KB (history in _dev/archive/)",
+    "2026-12-12 13:17  M6a: VERDICT APPROVED",
     "2026-12-12 13:14  M6a: codex first pass recommends CHANGES",
     "2026-12-12 13:11  M6a: review round 1 by codex or gemini then claude",
     "2026-12-12 13:11  M6a: claude exited 0; orchestrator ftest -> RESULT: M6a PASSED (406 passed, 3 deselected; node 20 passed)",
@@ -724,9 +726,7 @@
     "2026-12-11 14:56  M3: claude reviews the new test",
     "2026-12-11 14:56  M3: test validation passed",
     "2026-12-11 14:55  M3: test-writer (codex) attempt 3",
-    "2026-12-11 14:55  M3: test-writer used 2 tries - escalating to codex",
-    "2026-12-11 14:55  M3: test review: CHANGES",
-    "2026-12-11 14:54  M3: claude reviews the new test (final say)"
+    "2026-12-11 14:55  M3: test-writer used 2 tries - escalating to codex"
   ],
   "first_pass_turn": 1
 }
