@@ -31,3 +31,6 @@ I read `tiltaz/selfplay.py`, `tiltaz/farm.py`, the `runio.validate_latest` and `
 **Tests:** I ran `/home/keith/ai-projects/docs/venv/bin/python -m pytest -q && node --test "web/test/*.test.js"`. Pytest gave 652 passed, 3 deselected. Node gave 38 passed, 0 failed. Exit code 0.
 
 VERDICT: APPROVED
+
+## Test ideas for later — M13 (from the test review, not blocking; for the test owner)
+- In `test_unreadable_npz_is_rejected_and_never_retried`, use a `read_shard` spy to show that the second `ingest()` doesn't open the rejected junk file again. Right now, a return of 0 and an unchanged ledger would still pass if the trainer re-read the file and rejected it a second time.
