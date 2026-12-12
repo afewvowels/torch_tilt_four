@@ -365,6 +365,7 @@ Machine-readable last lines (later milestones parse them): `docs/EXPERIMENT.md` 
 - Depends on: M4b, M6a
 
 ### M8: Rollouts, openings and matches · impl: junior · tests: claude
+- may edit: tests/milestones/test_M4a.py, tests/milestones/test_M6a.py
 - Build: `tiltaz/arena.py`, first part:
   - `rollout_value(state, rng)`: for a terminal state, `terminal_value()`. Otherwise play uniformly random legal columns (`rng` is a `random.Random`) until the game ends; return +1.0 / 0.0 / -1.0 from the perspective of `state`'s side to move.
   - `RolloutEvaluator(seed)`: uniform priors over legal columns; value = `rollout_value(state, self.rng)`; `reseed(seed)` replaces `self.rng = random.Random(seed)`.
