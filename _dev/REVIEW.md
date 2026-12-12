@@ -27,3 +27,17 @@ I read `tiltaz/mcts.py` line by line against SPEC M6a and Hex SPEC M5. I also di
 **Tests:** I ran `/home/keith/ai-projects/docs/venv/bin/python -m pytest -q && node --test "web/test/*.test.js"`. Pytest gave 406 passed, 3 deselected; Node gave 20 passed, 0 failed.
 
 VERDICT: APPROVED
+
+## Codex — 2026-12-12 — after M7 (first pass)
+
+The serial search follows the Python selection order, tie rule, terminal evaluation and alternating backup. R35 and R36 are marked done. There is no `_dev/DECISIONS.md` in this checkout. The M7 grader is `web/test/M7.test.js`, as specified by M7. The Factorio API and lifecycle checks do not apply to this project.
+
+- **R37** (test, for Claude) — The M6b test promise is still open and appears in the M7 BRIEF. `tests/milestones/test_M4a.py::test_script_reproduces_committed_fixture_bytes_twice` provisions the copied package through `PYTHONUSERBASE`, so `scripts/make_fixtures.py::_ensure_tiltaz` still adds the user site explicitly. Use the isolated `PYTHONPATH` setup from the M6a grader, retain the twice-generated fixture byte comparisons, and have the implementer remove the user-site fallback before ticking the promise. The M7 review request explicitly makes an open due promise blocking.
+- **R38** (test, for Claude) — `web/test/M7.test.js` checks progress Q only with an evaluator whose value is always zero. The progress test in `web/test/mcts.test.js` collects Q without asserting it. Returning a constant zero from `MCTS.search` progress reports passed both files in a temporary copy. Assert a nonzero intermediate Q. The existing stub-based progress test has visits `[0, 0, 2, 0]` and Q `0.5` after simulation 2. A constant zero would give the browser the wrong outlook during search.
+- **R39** (test, for Claude) — The cancellation/progress test in `web/test/M7.test.js` only checks that a timer has fired by simulation 4. Forcing `web/mcts.js::MCTS.search` to yield after every simulation passed both M7 test files in a temporary copy. Check that a queued timer is still pending at progress 2, and that it can request cancellation before simulation 3 when `yieldEvery` is 2. Exercise the default interval of 16 too. Excess yields add timer overhead to browser searches and late yields delay worker messages.
+- **R40** (nit, optional) — `web/mcts.js::selectAction` can fall through to a trailing zero-weight column when subtraction rounds the remaining draw to zero. `selectAction([1, 3, 11, 0], 1, () => 1 - 2 ** -53)` returns column 3 in Node. The reproducer uses a draw finer than the project's 32-bit generator can supply. Use the last positive-weight column as the rounding fallback and pin this draw in a regression check.
+- **R41** (nit, optional) — `web/mcts.js::mulberry32` leaves the running state as an unbounded Number. With seed 1 it first diverges from the 32-bit recurrence on draw 4,917,760, well beyond the draws needed for a game's move selection. Wrap the state to 32 bits on each increment.
+
+The requested suite exited 0 on my run. Pytest reported 406 passed and 3 deselected. Node reported all five test files passed.
+
+VERDICT: CHANGES
