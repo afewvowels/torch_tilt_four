@@ -23,8 +23,11 @@
   evaluator state is shared between games or with the parent. The two players
   must not share one evaluator object (`ValueError`).
 
-Everything except `time` is deterministic for a seed. Later milestones add
-the held-out, player-factory and CLI names of §2.2 to this module.
+Everything except `time` is deterministic for a seed.
+
+M14 adds the held-out names of §2.2: `load_heldout`, `score_choice`,
+`heldout_accuracy` and `GATE_SIMS`. The player factory, `append_result` and
+the CLI come with M20, and `BASELINE_SIMS` with it too.
 """
 
 from __future__ import annotations
@@ -36,7 +39,8 @@ import time
 
 import numpy as np
 
-from tiltaz.game import P1, P2, TiltState, fours
+from tiltaz import runio
+from tiltaz.game import P1, P2, EMPTY, TiltState, check_rules, fours
 from tiltaz.mcts import MCTS, select_action
 
 
@@ -279,4 +283,130 @@ def run_match(a, b, rules, openings, seed, jobs=1):
         "records": records,
         "seed": seed,
         "time": elapsed,
+    }
+
+
+# --- held-out sets and accuracy (M14, SPEC §2.2) -----------------------------------
+
+GATE_SIMS = 200
+
+_HELDOUT_KEYS = frozenset({"rows", "cols", "tilt_every", "source", "select", "gate"})
+_POSITION_KEYS = frozenset({"moves", "scores"})
+# Sentinel for runio.read_json: a missing held-out file is a FileNotFoundError;
+# a present one whose content is not an object is a ValueError.
+_MISSING = object()
+
+
+def load_heldout(path) -> dict:
+    """Parse a held-out file and validate it; returns the document unchanged.
+
+    The M5a format: keys exactly rows, cols, tilt_every, source, select,
+    gate; `rows`/`cols`/`tilt_every` pass `check_rules`; every position is a
+    {"moves", "scores"} dict whose `scores` has length `cols` and whose
+    `null` entries sit exactly on the full columns -- the columns whose top
+    cell is occupied after replaying `moves` from the empty board.
+    """
+    doc = runio.read_json(path, _MISSING)
+    if doc is _MISSING:
+        raise FileNotFoundError(f"held-out file not found: {path}")
+    if not isinstance(doc, dict):
+        raise ValueError(f"held-out document must be an object, got {type(doc).__name__}")
+    keys = set(doc)
+    if keys != _HELDOUT_KEYS:
+        missing = sorted(_HELDOUT_KEYS - keys)
+        extra = sorted(map(str, keys - _HELDOUT_KEYS))
+        raise ValueError(f"held-out keys: missing {missing}, unexpected {extra}")
+    rows, cols, tilt = doc["rows"], doc["cols"], doc["tilt_every"]
+    check_rules(rows, cols, tilt)  # ValueError naming the offending argument
+    for split in ("select", "gate"):
+        positions = doc[split]
+        if not isinstance(positions, list):
+            raise ValueError(f"held-out {split!r} must be a list, got {type(positions).__name__}")
+        for i, position in enumerate(positions):
+            _check_position(position, rows, cols, tilt, split, i)
+    return doc
+
+
+def _check_position(position, rows, cols, tilt, split, i):
+    """ValueError unless `position` is a valid {"moves", "scores"} entry."""
+    where = f"held-out {split}[{i}]"
+    if not isinstance(position, dict) or set(position) != _POSITION_KEYS:
+        raise ValueError(f"{where}: must be an object with exactly the keys moves and scores")
+    moves, scores = position["moves"], position["scores"]
+    if not isinstance(moves, list):
+        raise ValueError(f"{where}: moves must be a list, got {type(moves).__name__}")
+    if not isinstance(scores, list) or len(scores) != cols:
+        raise ValueError(f"{where}: scores must be a list of length cols={cols}, got {scores!r}")
+    # Replay first: any illegal move (or a move after the game is over) is a
+    # ValueError from play, and the settled board decides which columns are
+    # full (a column is full exactly when its top cell is occupied).
+    board = TiltState.from_moves(rows, cols, tilt, moves).board
+    for c in range(cols):
+        full = board[0, c] != EMPTY
+        if (scores[c] is None) != full:
+            state = "full" if full else "open"
+            raise ValueError(
+                f"{where}: column {c} is {state} but its score is {scores[c]!r}; "
+                f"a null score belongs exactly on full columns"
+            )
+
+
+def _sign(x):
+    """The outcome sign of a solver score: +1 win, 0 draw, -1 loss."""
+    return (x > 0) - (x < 0)
+
+
+def score_choice(scores, action) -> tuple[bool, bool]:
+    """(best, sign) for choosing column `action` under the solver's `scores`.
+
+    `m` is the maximum over the legal (non-null) scores. `best` is True when
+    `scores[action] == m`, so any of several tied best columns counts; `sign`
+    is True when `scores[action]` and `m` share an outcome sign (a slower loss
+    than the best still has the right sign). ValueError when `action` is
+    illegal -- a null score -- or when every column is full.
+    """
+    if scores[action] is None:
+        raise ValueError(f"column {action} is full (null score): an illegal action cannot be scored")
+    legal = [s for s in scores if s is not None]
+    if not legal:
+        raise ValueError("no legal scores: every column is full")
+    m = max(legal)
+    chosen = scores[action]
+    return chosen == m, _sign(chosen) == _sign(m)
+
+
+def heldout_accuracy(evaluator, heldout, split, sims) -> dict:
+    """Score `evaluator`'s search against one split of a held-out set.
+
+    For each position of `heldout[split]`: rebuild the state from its moves,
+    run `MCTS(evaluator, leaf_batch=1).search(state, sims)`, take
+    `select_action(visits, 0, None)` (temperature 0: argmax visits, no rng
+    needed) and score the column with `score_choice`. Returns
+    {"best", "sign", "count", "sims", "split"}: `best`/`sign` are the
+    fractions of positions whose choice was optimal / had the right outcome
+    sign. An empty split scores 0.0 on both. ValueError for an unknown split
+    or a sims below 1.
+    """
+    if split not in ("select", "gate"):
+        raise ValueError(f"split must be 'select' or 'gate', got {split!r}")
+    if isinstance(sims, bool) or not isinstance(sims, int) or sims < 1:
+        raise ValueError(f"sims must be an int >= 1, got {sims!r}")
+    positions = heldout[split]
+    best = sign = 0
+    for position in positions:
+        state = TiltState.from_moves(
+            heldout["rows"], heldout["cols"], heldout["tilt_every"], position["moves"]
+        )
+        result = MCTS(evaluator, leaf_batch=1).search(state, sims)
+        action = select_action(result.visits, 0, None)
+        is_best, is_sign = score_choice(position["scores"], action)
+        best += is_best
+        sign += is_sign
+    count = len(positions)
+    return {
+        "best": best / count if count else 0.0,
+        "sign": sign / count if count else 0.0,
+        "count": count,
+        "sims": sims,
+        "split": split,
     }

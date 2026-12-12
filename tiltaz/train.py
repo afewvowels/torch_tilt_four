@@ -124,19 +124,26 @@ def policy_value_loss(logits, value, pi, mask, z):
     return policy_loss + value_loss, policy_loss, value_loss
 
 
-def _check_checkpoint(payload, cfg, step):
-    """Fatal (ValueError) unless the checkpoint matches §2.5 and the config."""
+def _check_ckpt_keys(payload):
+    """ValueError unless `payload` is a dict with exactly the §2.5 keys."""
     if not isinstance(payload, dict) or set(payload) != _CKPT_KEYS:
         keys = set(payload) if isinstance(payload, dict) else type(payload).__name__
         raise ValueError(f"checkpoint keys {keys} != {sorted(_CKPT_KEYS)}")
+
+
+def _check_checkpoint(payload, cfg, step):
+    """Fatal (ValueError) unless the checkpoint matches §2.5 and the config."""
+    _check_ckpt_keys(payload)
     for key in ("rows", "cols", "tilt_intervals"):
         if payload[key] != cfg[key]:
             raise ValueError(f"checkpoint {key} {payload[key]!r} != config {key} {cfg[key]!r}")
     if payload["step"] != step:
         raise ValueError(f"checkpoint step {payload['step']!r} != latest.json step {step}")
     ledger = payload["ledger"]
+    games = ledger.get("games_ingested") if isinstance(ledger, dict) else None
     if (not isinstance(ledger, dict) or set(ledger) != _LEDGER_KEYS
-            or not isinstance(ledger["shards"], list) or not isinstance(ledger["rejected"], list)):
+            or not isinstance(ledger["shards"], list) or not isinstance(ledger["rejected"], list)
+            or isinstance(games, bool) or not isinstance(games, int) or games < 0):
         raise ValueError(f"checkpoint ledger is malformed: {ledger!r}")
 
 
@@ -168,6 +175,11 @@ class Trainer:
             checkpoint = self.paths.ckpt_dir / latest["file"]
             if runio.sha256_file(checkpoint) != latest["sha256"]:
                 raise RuntimeError(f"checkpoint checksum mismatch for {checkpoint}")
+            # R71: the key set is checked on the raw payload before load_net
+            # builds a net from ckpt["config"], so a checkpoint missing
+            # "config"/"model" fails as a clean ValueError, not a KeyError
+            # traceback from load_net's indexing.
+            _check_ckpt_keys(torch.load(checkpoint, map_location=device, weights_only=True))
             self.net, payload = load_net(checkpoint, device=device)
             _check_checkpoint(payload, self.cfg, latest["step"])
             self.step = self.committed_step = latest["step"]

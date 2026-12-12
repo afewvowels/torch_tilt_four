@@ -85,6 +85,37 @@ def test_resume_rejects_checkpoint_step_that_differs_from_pointer(tmp_path):
         Trainer(run)
 
 
+def _corrupt_committed_checkpoint(tmp_path, mutate):
+    """Commit step 0, then mutate the checkpoint payload and refresh the
+    pointer's sha256, so the resume reaches the checkpoint checks."""
+    run = _run(tmp_path)
+    Trainer(run)  # commits step 0
+    path = run / "ckpt" / "ckpt_0000000.pt"
+    payload = torch.load(path, map_location="cpu", weights_only=True)
+    mutate(payload)
+    torch.save(payload, path)
+    latest = json.loads((run / "latest.json").read_text())
+    latest["sha256"] = runio.sha256_file(path)
+    (run / "latest.json").write_text(json.dumps(latest))
+    return run
+
+
+def test_r71_resume_rejects_missing_checkpoint_keys_as_value_error(tmp_path):
+    # Before the fix, load_net indexed ckpt["config"] first and a keyless
+    # checkpoint failed with a KeyError traceback instead of a clean error.
+    run = _corrupt_committed_checkpoint(tmp_path, lambda payload: payload.pop("config"))
+    with pytest.raises(ValueError, match="checkpoint keys"):
+        Trainer(run)
+
+
+def test_r72_resume_rejects_a_ledger_with_a_bad_games_ingested(tmp_path):
+    run = _corrupt_committed_checkpoint(
+        tmp_path, lambda payload: payload["ledger"].update(games_ingested=True)
+    )
+    with pytest.raises(ValueError, match="ledger"):
+        Trainer(run)
+
+
 def test_empty_buffer_sample_is_value_error():
     with pytest.raises(ValueError):
         ReplayBuffer(4).sample(2, np.random.default_rng(0))
