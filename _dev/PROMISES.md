@@ -60,3 +60,4 @@ Rules:
 - [ ] M19a: `read_shard` must turn every decode failure of a readable-looking npz (at least `zlib.error`) into its named `ValueError`, so the hub rejects it and `Trainer.ingest` puts it in `rejected` instead of crashing on every restart; test with one damaged compressed member next to a valid shard (from R68 / M13)
 - [ ] M19d (tests): STOP placed after a real training chunk leaves the step short of a `ckpt_every` boundary: `main` exits 0, `latest.json` points at that step, and resume sees the new ledger and log rows (from R69 / M13)
 - [ ] M19d (tests): right after resume, before any step, the trainer's own `optimizer.state_dict()` (both Adam moment tensors, step counters, param groups) equals the committed checkpoint's optimizer state (from R70 / M13)
+- [ ] M20: add `BASELINE_SIMS = 200` to `tiltaz/arena.py` (§2.2 lists it beside `GATE_SIMS`; M14 added only `GATE_SIMS`, which the M14 grader pins) (from M14)
