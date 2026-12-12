@@ -3,7 +3,7 @@ Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_tilt_four  
 **Status:** running  
-**Updated:** 2026-12-12 15:12
+**Updated:** 2026-12-12 15:13
 
 To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_tilt_four`.
 
@@ -18,7 +18,7 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M5a Pons wrapper and position sampler · impl | done | 2 | 2 | 0 | RESULT: M5a PASSED (283 passed, 3 deselected; node 1 passed) |
 | M5b Label the 6×7 held-out set with Pons · i | implement | 0 | 0 | 0 |  |
 | M6a Python serial MCTS and the search fixtur | done | 1 | 1 | 0 | RESULT: M6a PASSED (406 passed, 3 deselected; node 20 passed) |
-| M6b Batched leaf evaluation with virtual los | review | 2 | 1 | 0 | RESULT: M6b PASSED (461 passed, 3 deselected; node 38 passed) |
+| M6b Batched leaf evaluation with virtual los | review | 2 | 2 | 0 | RESULT: M6b PASSED (461 passed, 3 deselected; node 38 passed) |
 | M7 JS MCTS · impl: junior · tests: junior | done | 1 | 1 | 0 | RESULT: M7 PASSED (406 passed, 3 deselected; node 36 passed) |
 | M8 Rollouts, openings and matches · impl: j | implement | 0 | 0 | 0 |  |
 | M9 Interval experiment tool · impl: junior  | implement | 0 | 0 | 0 |  |
@@ -54,6 +54,8 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M30 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-12 15:13  M6b: codex first pass recommends CHANGES
+- 2026-12-12 15:12  M6b: review round 2 by codex or gemini then claude
 - 2026-12-12 15:12  M6b: claude exited 0; orchestrator ftest -> RESULT: M6b PASSED (461 passed, 3 deselected; node 38 passed)
 - 2026-12-12 15:08  M6b: claude attempt 2/3 (fixing review items)
 - 2026-12-12 15:08  M6b: VERDICT CHANGES
@@ -135,5 +137,3 @@ I checked both requests from my last review. The two new terminal tests are in. 
 - 2026-12-12 13:04  M6a: test validation passed
 - 2026-12-12 13:03  M6a: test-writer (claude) attempt 2
 - 2026-12-12 13:03  M6a: test review: CHANGES
-- 2026-12-12 13:02  M6a: claude reviews the new test (final say)
-- 2026-12-12 13:02  M6a: codex first pass recommends CHANGES

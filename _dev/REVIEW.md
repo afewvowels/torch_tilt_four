@@ -61,3 +61,16 @@ VERDICT: CHANGES
 Agreed first-pass items, still to do (the first pass itself is in `_dev/archive/REVIEW-history.md`):
 - **R42** — `tiltaz/mcts.py::MCTS._run_batched` subtracts and adds virtual loss directly on floating-point real `W`. The operations are not inverse for evaluator values such as 0.1, so the final edge can differ from the sum of the real backups required by M6b. Reproduce on an empty 4×4 tilt-off board with `c_puct=10`, two simulations, column-0-only priors, and values −0.1 at depth one and 0 elsewhere. Both paths visit column 0 twice, but batched root `W` is 0.09999999999999998 instead of 0.1. Keep pending visits and penalties separate from real accumulators, include them in selection, and remove them before the ordered real backups. Preserve immediate terminal backups even when they share an edge with pending paths.  _(from Codex's first pass)_ — DONE (M6b)
 
+
+## Codex — 2026-12-12 — after M6b (first pass)
+
+The checkout already contains Claude's M6b review and the fix round, so this pass applies the later-round criteria. The virtual-loss fix keeps pending visits and penalties in `_Node.VL`, uses them in PUCT selection, and leaves real `N` and `W` to the backups. The new tests check exact per-edge totals with fractional values, backup order, and a terminal selection mixed with evaluated leaves. I found no remaining search-code blocker. The serial fixture replays pass. The JavaScript search remains serial under M7. There is no `_dev/DECISIONS.md` in this checkout.
+
+- **R45 remains open** (test, for Claude). Both copies of the due M4a fixture promise are unchecked. `tests/milestones/test_M4a.py::test_script_reproduces_committed_fixture_bytes_twice` still installs its isolated package copy via `PYTHONUSERBASE`, and `scripts/make_fixtures.py::_ensure_tiltaz` still calls `site.getusersitepackages()` to support that setup. Port the M4a test to the isolated `PYTHONPATH` setup from M6a and retain both runs, the committed-byte comparison, and the serialization check. Then remove the user-site fallback and tick both promise records. The current review request explicitly makes a due open promise blocking, including this one assigned to the test owner.
+- **R48** (test, for Claude) (nit, optional). `tests/milestones/test_M6a.py::test_promise_make_fixtures_drops_the_pythonuserbase_fallback` checks only for the string `PYTHONUSERBASE`. The current `_ensure_tiltaz` still adds the user-site path through `site.getusersitepackages()` and passes that assertion. When closing R45, have the guard check the actual behavior or the call it is meant to prevent.
+
+The requested command exited 0. Pytest reported 461 passed and 3 deselected. This Node runner reported five passing test files. Running them directly also confirmed all 38 individual tests passed.
+
+RESULT: M6b PASSED
+
+VERDICT: CHANGES
