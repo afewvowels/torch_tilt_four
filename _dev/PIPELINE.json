@@ -375,7 +375,7 @@
     },
     "M13": {
       "title": "Trainer with exactly-once ingest and resume (adapted from Hex M9) \u00b7 impl: claude \u00b7 tests: claude",
-      "phase": "write_test",
+      "phase": "review_test",
       "attempts": 0,
       "review_rounds": 0,
       "escalations": 0,
@@ -384,17 +384,24 @@
       "lane_notes": [],
       "verdict_misses": 0,
       "step_started": {
-        "phase": "write_test",
+        "phase": "review_test",
         "counters": {
           "attempts": 0,
-          "test_attempts": 0,
-          "test_esc_tries": 0,
+          "test_attempts": 1,
+          "test_esc_tries": 1,
           "review_rounds": 0,
           "esc_fixes": 0,
           "escalations": 0,
           "verdict_misses": 0
         }
-      }
+      },
+      "test_escalated": true,
+      "test_by_tag": true,
+      "test_attempts": 1,
+      "test_esc_tries": 1,
+      "test_author": "claude",
+      "agent_errors": 0,
+      "test_feedback": "Validation passed (the run as a whole fails before the milestone is built, as it should).\n`tests/milestones/test_M13.py` before M13 is built: exit 1\nFAILED tests/milestones/test_M13.py::test_save_writes_exact_keys_and_local_transport_fetches_it\nFAILED tests/milestones/test_M13.py::test_resume_fails_instead_of_starting_fresh[latest_extra_tilt_intervals]\nFAILED tests/milestones/test_M13.py::test_resume_fails_instead_of_starting_fresh[latest_is_list]\nFAILED tests/milestones/test_M13.py::test_resume_fails_instead_of_starting_fresh[latest_is_null]\nFAILED tests/milestones/test_M13.py::test_resume_fails_instead_of_starting_fresh[ckpt_tilt_intervals_differ]\nFAILED tests/milestones/test_M13.py::test_resume_fails_instead_of_starting_fresh[config_tilt_intervals_differ]\nFAILED tests/milestones/test_M13.py::test_resume_fails_instead_of_starting_fresh[ckpt_rows_differ]\nFAILED tests/milestones/test_M13.py::test_resume_fails_instead_of_starting_fresh[ckpt_extra_key]\nFAILED tests/milestones/test_M13.py::test_resume_fails_instead_of_starting_fresh[ckpt_missing_tilt_intervals]\nFAILED tests/milestones/test_M13.py::test_cli_resume_failure_exits_non_zero[latest_is_list]\nFAILED tests/milestones/test_M13.py::test_cli_resume_failure_exits_non_zero[ckpt_tilt_intervals_differ]\nFAILED tests/milestones/test_M13.py::test_promise_r63_null_latest_is_value_error_in_local_transport\nFAILED tests/milestones/test_M13.py::test_tilt_on_buffer_never_mirrors - Modu...\nFAILED tests/milestones/test_M13.py::test_tilt_off_samples_mirror_about_half_with_pi_and_mask_reversed\n30 failed, 2 passed in 2.67s"
     },
     "M14": {
       "title": "Held-out sets and accuracy \u00b7 impl: junior \u00b7 tests: junior",
@@ -684,6 +691,9 @@
     }
   },
   "events": [
+    "2026-12-12 23:08  M13: test validation passed",
+    "2026-12-12 23:01  M13: test-writer (claude) attempt 1",
+    "2026-12-12 23:01  M13: SPEC says claude writes this test",
     "2026-12-12 23:01  M13: the test has no [M13] checks yet - the test-writer goes first",
     "2026-12-12 23:01  run started (M13 to M13)",
     "2026-12-12 23:00  M12: _dev compacted for the next milestone: REVIEW + STATUS 28 KB -> 18 KB (history in _dev/archive/)",
@@ -760,10 +770,7 @@
     "2026-12-12 16:37  M8: test review: CHANGES",
     "2026-12-12 16:36  M8: claude reviews the new test (final say)",
     "2026-12-12 16:36  M8: codex first pass recommends CHANGES",
-    "2026-12-12 16:35  M8: codex reviews the new test (first pass)",
-    "2026-12-12 16:35  M8: its test was written but never approved - reviewing it before the build starts",
-    "2026-12-12 16:35  run started (M8 to M8)",
-    "2026-12-12 16:35  M8: --retry: counters reset, starting again with the junior"
+    "2026-12-12 16:35  M8: codex reviews the new test (first pass)"
   ],
   "first_pass_turn": 1
 }
