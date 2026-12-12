@@ -313,7 +313,7 @@
     },
     "M8": {
       "title": "Rollouts, openings and matches \u00b7 impl: junior \u00b7 tests: claude",
-      "phase": "write_test",
+      "phase": "review_test",
       "attempts": 0,
       "review_rounds": 0,
       "escalations": 0,
@@ -322,17 +322,24 @@
       "lane_notes": [],
       "verdict_misses": 0,
       "step_started": {
-        "phase": "write_test",
+        "phase": "review_test",
         "counters": {
           "attempts": 0,
-          "test_attempts": 0,
-          "test_esc_tries": 0,
+          "test_attempts": 1,
+          "test_esc_tries": 1,
           "review_rounds": 0,
           "esc_fixes": 0,
           "escalations": 0,
           "verdict_misses": 0
         }
-      }
+      },
+      "test_escalated": true,
+      "test_by_tag": true,
+      "test_attempts": 1,
+      "test_esc_tries": 1,
+      "test_author": "claude",
+      "agent_errors": 0,
+      "test_feedback": "Validation passed (the run as a whole fails before the milestone is built, as it should).\n`tests/milestones/test_M8.py` before M8 is built: exit 1\nFAILED tests/milestones/test_M8.py::test_make_openings_rejects_impossible_counts\nFAILED tests/milestones/test_M8.py::test_make_openings_gives_distinct_legal_seeded_move_lists\nFAILED tests/milestones/test_M8.py::test_play_match_game_follows_the_brief_loop_exactly\nFAILED tests/milestones/test_M8.py::test_run_match_plays_each_opening_in_both_seats_and_counts_add_up\nFAILED tests/milestones/test_M8.py::test_run_match_with_a_non_reseedable_opponent_counts_add_up\nFAILED tests/milestones/test_M8.py::test_run_match_is_deterministic_for_a_seed_and_reused_players\nFAILED tests/milestones/test_M8.py::test_run_match_jobs_2_equals_jobs_1 - Imp...\nFAILED tests/milestones/test_M8.py::test_run_match_rejects_one_evaluator_shared_by_both_players\nFAILED tests/milestones/test_M8.py::test_self_match_records_carry_the_formula_seeds_and_replay_alone\nFAILED tests/milestones/test_M8.py::test_self_match_jobs_1_and_jobs_2_records_are_equal\nFAILED tests/milestones/test_M8.py::test_blind_player_searches_tilt_off_copies_of_the_real_board[blind-P1]\nFAILED tests/milestones/test_M8.py::test_blind_player_searches_tilt_off_copies_of_the_real_board[blind-P2]\nFAILED tests/milestones/test_M8.py::test_exact_evaluator_with_one_simulation_always_picks_a_solver_best_move\nFAILED tests/milestones/test_M8.py::test_diagnostic_exact_player_vs_rollout_player_score\n22 failed in 1.46s"
     },
     "M9": {
       "title": "Interval experiment tool \u00b7 impl: junior \u00b7 tests: junior",
@@ -677,6 +684,9 @@
     }
   },
   "events": [
+    "2026-12-12 14:55  M8: test validation passed",
+    "2026-12-12 14:49  M8: test-writer (claude) attempt 1",
+    "2026-12-12 14:49  M8: SPEC says claude writes this test",
     "2026-12-12 14:49  M8: the test has no [M8] checks yet - the test-writer goes first",
     "2026-12-12 14:49  run started (M8 to M8)",
     "2026-12-12 14:18  M7: _dev compacted for the next milestone: REVIEW + STATUS 20 KB -> 12 KB (history in _dev/archive/)",
@@ -753,10 +763,7 @@
     "2026-12-11 15:35  M5a: codex first pass recommends CHANGES",
     "2026-12-11 15:34  M5a: review round 1 by codex or gemini then claude",
     "2026-12-11 15:34  M5a: claude exited 0; orchestrator ftest -> RESULT: M5a PASSED (279 passed, 3 deselected; node 1 passed)",
-    "2026-12-11 15:31  M5a: claude attempt 1/3",
-    "2026-12-11 15:31  M5a: test approved - the implementer starts",
-    "2026-12-11 15:29  M5a: claude reviews the new test",
-    "2026-12-11 15:29  M5a: test validation passed"
+    "2026-12-11 15:31  M5a: claude attempt 1/3"
   ],
   "first_pass_turn": 1
 }
