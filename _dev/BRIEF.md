@@ -290,7 +290,3 @@ All milestones:
   - `eval_heldout.py` on a temp run with a saved tiny checkpoint prints valid JSON for `--step` and `--untrained`; a 6×7 heldout file (written by the test) against a 4×4 run exits 2; `--append` adds one entry per call, including `split` and `step`; `--split gate` evaluates only the gate list.
 - Depends on: M3, M6a, M11
 
-## Test promises due by M14 (from _dev/PROMISES.md)
-Checks earlier test reviews asked for. They're the TEST-WRITER's job: add them to this milestone's test file (they may test earlier milestones' code) and tick them `- [x]` in _dev/PROMISES.md. The implementer and the code reviewers ignore this list: it never blocks a code review.
-
-- [ ] M14 (tests): In `test_unreadable_npz_is_rejected_and_never_retried`, use a `read_shard` spy to show that the second `ingest()` doesn't open the rejected junk file again. Right now, a return of 0 and an unchanged ledger would still pass if the trainer re-read the file and rejected it a second time. (from the M13 test review)
