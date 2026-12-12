@@ -1,5 +1,5 @@
-# BRIEF for M4b
-Written by the orchestrator from SPEC.md for this milestone: the shared rules, then M4b's own section. The full SPEC (every milestone) is _dev/SPEC.md; you shouldn't need it.
+# BRIEF for M6a
+Written by the orchestrator from SPEC.md for this milestone: the shared rules, then M6a's own section. The full SPEC (every milestone) is _dev/SPEC.md; you shouldn't need it.
 
 
 The plan. Follows `_dev/OUTLINE.md` (approved, with the user's answers from `_dev/OUTLINE-NOTES.md` folded in). `_dev/DECISIONS.md` overrides this file.
@@ -236,10 +236,10 @@ All milestones:
 - M2: Encoding, legal mask and mirroring · impl: junior · tests: junior (later)
 - M3: Exact solver for tiny boards · impl: junior · tests: junior (done)
 - M4a: Rules fixtures (done)
-- M4b: JS rules port · impl: junior · tests: junior (this one)
+- M4b: JS rules port · impl: junior · tests: junior (done)
 - M5a: Pons wrapper and position sampler · impl: claude · tests: junior (done)
 - M5b: Label the 6×7 held-out set with Pons · impl: keith · tests: junior (later)
-- M6a: Python serial MCTS and the search fixture · impl: claude · tests: claude (later)
+- M6a: Python serial MCTS and the search fixture · impl: claude · tests: claude (this one)
 - M6b: Batched leaf evaluation with virtual loss · impl: claude · tests: claude (later)
 - M7: JS MCTS · impl: junior · tests: junior (later)
 - M8: Rollouts, openings and matches · impl: junior · tests: claude (later)
@@ -275,13 +275,19 @@ All milestones:
 - M29: Ship-ready build · impl: junior · tests: junior (later)
 - M30: Deploy and live verification · impl: keith · tests: none (later)
 
-### M4b: JS rules port · impl: junior · tests: junior
-- Build: `web/tilt.js` exactly per §2.6, mirroring `game.py` (M1 + M2) in behaviour: same ply order, same settle-move order, same errors (throw `Error`). `encode()` returns a `Float32Array` laid out `[plane][r][c]`. No DOM or Node APIs.
-- Acceptance checks (`web/test/M4b.test.js`, reading the fixtures from `tests/fixtures/` via `fs` and `import.meta.url`):
-  - Every `games.json` game replays with identical boards, outcomes, `lastTilt` and terminal value after each ply. For entries with a `start_board` (R2–R6), `TiltState.fromBoard` first gives exactly `start_ply` and `start_to_move`, and the following `play` calls give the stored transitions.
-  - Every `settle.json` case gives identical rotated/settled boards and moves; every `encode.json` entry is checked by its `kind` exactly as M4a states (planes and mask for `encode`; display boards and display settle moves for `mirror`).
-  - `play` on a full column or a finished game throws; `play` doesn't mutate the original; `fromBoard` rejects a floating piece.
-- Depends on: M4a
-
-**Held-out file format** (all held-out files, M5b, M14 and M14b): `{"rows", "cols", "tilt_every", "source", "select": [{"moves", "scores"}], "gate": [{"moves", "scores"}]}`. `scores` has `cols` entries, `null` exactly on full columns. Positions are generated as one deterministic stream; kept position `i` (0-based, in stream order) goes to `select` if `i` is even, else to `gate`, so the two lists never share a board. `select` is used for every periodic evaluation and for choosing checkpoints; `gate` is evaluated **once**, on the checkpoint already chosen on `select`, and never used to tune anything.
+### M6a: Python serial MCTS and the search fixture · impl: claude · tests: claude
+- Build: `tiltaz/mcts.py`, **serial search only** (`leaf_batch=1`; any other value raises `NotImplementedError` until M6b), following Hex SPEC M5's serial rules exactly (root expansion not counted, Dirichlet noise at the root, edge `N`/`W`/`P` with `W` from the perspective of the player who made the move, selection `q + c_puct * p * sqrt(total + 1) / (1 + n)` scanning actions ascending and keeping the first strict maximum, terminal leaves valued by `terminal_value()` without an evaluator call, alternating-sign backup), with these differences:
+  - Evaluator interface: `evaluate(states) -> (priors np.float64 [B, cols], masked and normalised; values np.float64 [B] from each state's side to move)`. No canonical maps: actions are columns.
+  - `StubEvaluator` (mirrored in JS): weights `w[a] = 1 + ((a*7 + ply) % 5)` over legal columns, priors `w / sum(w)`; value `((sum((i+1)*(m+1) for i, m in enumerate(moves)) % 9) - 4) / 4`. `UniformEvaluator`: uniform priors, value 0. `NetEvaluator(net, device="cpu")`: stacks `encode()`, runs the net under `torch.no_grad()`, sets illegal logits to `-inf`, softmaxes.
+  - `MCTS(evaluator, c_puct=1.5, dirichlet_alpha=1.0, dirichlet_frac=0.25, leaf_batch=1)`; `search(state, sims, add_noise=False, rng=None) -> SearchResult(visits, q, priors)` (visits float64 length `cols`, zeros on full columns; `q` = `sum(W)/sum(N)` over root children, root mover's perspective). A terminal root raises `ValueError`.
+  - `select_action(visits, temperature, rng)`: temperature 0 → argmax (lowest index on ties); otherwise sample proportional to `visits ** (1/temperature)` with a numpy `Generator`.
+  - Extend `scripts/make_fixtures.py` with `make_search()` writing `tests/fixtures/search.json`: list of `{"name", "rows", "cols", "tilt_every", "start_board" (or null), "moves", "sims", "c_puct", "visits", "q"}`, `StubEvaluator`, no noise, `leaf_batch=1`. Cover (4,4,3), (6,7,0), (7,7,4), the start positions of R2, R3, R4 and R5 (terminal leaves right after a tilt), and sims 1, 8, 64.
+- Acceptance checks:
+  - `search.json` regenerates byte-identical and replays exactly (visits equal, `q` within 1e-12).
+  - **Exact terminal signs** (`sims=1`, an evaluator putting prior 1.0 on the named column): R2 start, column 0 (drop win) → `q == 1.0`; R3 start, column 4 (tilt hands the opponent four) → `q == -1.0`; R5 start, column 3 (tilt gives the mover four) → `q == 1.0`; R4 start, column 4 (double four) → `q == 0.0`.
+  - **Value sign on literal positions:** the test file holds 10 literal 4×4 positions (5 with tilt 3, 5 with tilt off), each written as a board literal with its `expected_best` columns and at least one `losing` column (value -1) while the best value is ≥ 0. **Every position is a forced short line:** each `expected_best` column wins at once (by drop or by the tilt it triggers), or is the only column that stops the opponent's immediate win; and every column not in `expected_best` loses within 2 plies (the opponent's next move, or this ply's tilt). Each is hand-checked by the test-writer (the reason written in a comment, e.g. "column 2 blocks the vertical three; every other column loses next ply"), and the test also asserts `solver.best_actions` equals `expected_best` and each `losing` column has `move_values == -1` (the exact solver labels stay mandatory). With `UniformEvaluator` and 800 sims, the most-visited move is in `expected_best` for every position. The test-writer runs this before handing over; a position that fails only because the line is longer than 2 plies is replaced by a shorter one (never by changing the budget or the search).
+  - On a tilt ply where some drops hand the opponent a four after the tilt and others don't (a literal board, hand-checked like the above, every bad drop losing on this ply's tilt), 400 sims with `UniformEvaluator` never pick a losing drop.
+  - **Terminal leaves never reach the evaluator:** a recording evaluator on R2's, R3's, R4's and R5's starts (sims 64) is never called with a terminal state.
+  - `select_action` as Hex M5 (lowest-index argmax at temperature 0; sampled frequencies within 5% of visit proportions over 10,000 draws at temperature 1). `leaf_batch=8` raises `NotImplementedError`.
+- Depends on: M2, M3, M4a
 
