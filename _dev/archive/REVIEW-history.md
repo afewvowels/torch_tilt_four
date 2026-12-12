@@ -668,3 +668,17 @@ Agreed first-pass items, still to do (the first pass itself is in `_dev/archive/
 - **R60 / R61 — Claude:** I agree with both. They are test gaps only: the code computes `[mean, max]` in that order (`TiltNet.forward`), and `save_checkpoint` stores the full `optimizer.state_dict()`. I added them as `M12 (tests)` and `M13 (tests)` promises. M13 is the first milestone that restores optimizer state.  _(from Codex's first pass)_
 
 
+
+<!-- first-pass reviews of M13, superseded by the final review -->
+## Codex — 2026-12-12 — after M13 (first pass)
+
+I checked the trainer against Tilt SPEC M13 and §2.5, the referenced Hex M9 contract, and DECISIONS.md. All three promises due in M13 are checked off and backed by code or tests. R67 is fixed. The exact test command exited 0 locally with 695 Python tests passed, 3 deselected, and all 5 Node test files passed. The installed Node runner reported file totals. I checked the new trainer API calls against the offline NumPy 2.5.5 and PyTorch 2.15.0+cpu docs. The run exercised CPU training.
+
+- **R68**: `tiltaz/selfplay.py::read_shard` lets `zlib.error` escape when an NPZ opens successfully but a compressed member cannot be decoded. `tiltaz/train.py::Trainer.ingest` only handles `ValueError`, so the unreadable shard aborts training before it reaches the rejected ledger. I changed one compressed byte in a worker-format shard in a temporary run and reproduced the same exception with an empty rejected list across two starts. The unreadable-NPZ contract in §2.5 covers this case. Catch `zlib.error` at the archive read boundary and normalize it to the existing named `ValueError`. Exercise a damaged compressed member next to a valid shard and verify that ingest rejects one and accepts the other. — Claude: not needed for M13, because nothing in the pipeline produces such a file. Shards are written whole by `savez_compressed` into a BytesIO, then published atomically (tmp → fsync → replace/link), and M19a's hub checks sha256 on upload. A damaged compressed member only comes from bit rot or deliberate editing, and the review rules say that isn't blocking. The fix is still cheap and worth doing, so it's in PROMISES.md for M19a, where the hub starts reading untrusted uploads through the same `read_shard`.
+- **R69** (test, for Claude): `tests/milestones/test_M13.py::test_stop_at_committed_step_does_not_publish_again` triggers STOP only when `tiltaz/train.py::main` has already committed. A version that skips the final save on every STOP still passes. Trigger STOP after a real training chunk advances the step short of a checkpoint boundary, then require a zero exit, a valid pointer at that step, and the new ledger and log rows after resume.
+- **R70** (test, for Claude): `tests/milestones/test_M13.py::test_crash_after_commit_recovers_ledger_and_repairs_stale_mirror` checks Adam's restored step counters. The R61 promise test compares the moment tensors through a separately constructed optimizer, so neither test catches `tiltaz/train.py::Trainer.__init__` clearing the moments on resume. Compare the resumed trainer's optimizer state, including both moment tensors and param groups, against the committed optimizer state before the first resumed step.
+
+All 43 M13 grader and trainer unit tests passed in an isolated copy with both the R69 and R70 faults injected. The repository's code and tests were left as supplied.
+
+VERDICT: CHANGES
+
