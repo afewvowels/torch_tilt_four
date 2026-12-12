@@ -3,7 +3,7 @@ Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_tilt_four  
 **Status:** running  
-**Updated:** 2026-12-12 17:21
+**Updated:** 2026-12-12 17:22
 
 To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_tilt_four`.
 
@@ -21,7 +21,7 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M6b Batched leaf evaluation with virtual los | done | 2 | 2 | 0 | RESULT: M6b PASSED (461 passed, 3 deselected; node 38 passed) |
 | M7 JS MCTS · impl: junior · tests: junior | done | 1 | 1 | 0 | RESULT: M7 PASSED (406 passed, 3 deselected; node 36 passed) |
 | M8 Rollouts, openings and matches · impl: j | done | 2 | 2 | 0 | RESULT: M8 PASSED (501 passed, 3 deselected; node 38 passed) |
-| M9 Interval experiment tool · impl: junior  | review | 1 | 0 | 0 | RESULT: M9 PASSED (522 passed, 3 deselected; node 38 passed) |
+| M9 Interval experiment tool · impl: junior  | review | 1 | 1 | 0 | RESULT: M9 PASSED (522 passed, 3 deselected; node 38 passed) |
 | M10 Interval experiment and play check · imp | implement | 0 | 0 | 0 |  |
 | M11 Network · impl: junior · tests: junior | implement | 0 | 0 | 0 |  |
 | M12 Self-play and shards (single box) · impl | implement | 0 | 0 | 0 |  |
@@ -54,6 +54,8 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M30 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-12 17:22  M9: codex first pass recommends CHANGES
+- 2026-12-12 17:21  M9: review round 1 by codex or gemini then claude
 - 2026-12-12 17:21  M9: junior exited 0; orchestrator ftest -> RESULT: M9 PASSED (522 passed, 3 deselected; node 38 passed)
 - 2026-12-12 17:07  M9: junior attempt 1/3
 - 2026-12-12 17:07  M9: test approved - the implementer starts
@@ -139,5 +141,3 @@ I checked the test file against last round's list and against BRIEF's M8 section
 - 2026-12-12 14:55  M8: codex reviews the new test (first pass)
 - 2026-12-12 14:55  M8: test validation passed
 - 2026-12-12 14:49  M8: test-writer (claude) attempt 1
-- 2026-12-12 14:49  M8: SPEC says claude writes this test
-- 2026-12-12 14:49  M8: the test has no [M8] checks yet - the test-writer goes first
