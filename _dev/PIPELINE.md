@@ -3,7 +3,7 @@ Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_tilt_four  
 **Status:** running  
-**Updated:** 2026-12-12 22:29
+**Updated:** 2026-12-12 22:31
 
 To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_tilt_four`.
 
@@ -54,6 +54,7 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M30 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-12 22:31  M11: kept 1 open first-pass item(s) in REVIEW.md
 - 2026-12-12 22:29  M11: codex first pass recommends CHANGES
 - 2026-12-12 22:28  M11: review round 1 by codex or gemini then claude
 - 2026-12-12 22:28  M11: junior exited 0; orchestrator ftest -> RESULT: M11 PASSED (546 passed, 3 deselected; node 38 passed)
@@ -137,7 +138,3 @@ the `posix_user` purelib (lines 325–326). Port it the same way as `test_M6a.py
 - 2026-12-12 15:26  M8: its test was written but never approved - reviewing it before the build starts
 - 2026-12-12 15:26  run started (M8 to M8)
 - 2026-12-12 15:26  M8: --retry: counters reset, starting again with the junior
-- 2026-12-12 15:01  PAUSED: M8: the test-writer and claude couldn't produce a valid test. Last problems: The test reviewer asked for changes (this list is final):
-$ claude -p --max-turns 60 --allowedTools Read,Grep,Glob,Edit(_dev/REVIEW.md),Edit(//home/keith/ai-pro...
-
-I checked the test file against last round's list and against BRIEF's M8 section. All three required fixes are in, but one line I had m. Needs you; resume with --retry.

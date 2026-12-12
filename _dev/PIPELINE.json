@@ -651,6 +651,7 @@
     }
   },
   "events": [
+    "2026-12-12 22:31  M11: kept 1 open first-pass item(s) in REVIEW.md",
     "2026-12-12 22:29  M11: codex first pass recommends CHANGES",
     "2026-12-12 22:28  M11: review round 1 by codex or gemini then claude",
     "2026-12-12 22:28  M11: junior exited 0; orchestrator ftest -> RESULT: M11 PASSED (546 passed, 3 deselected; node 38 passed)",
@@ -729,8 +730,7 @@
     "2026-12-12 15:26  M8: codex reviews the new test (first pass)",
     "2026-12-12 15:26  M8: its test was written but never approved - reviewing it before the build starts",
     "2026-12-12 15:26  run started (M8 to M8)",
-    "2026-12-12 15:26  M8: --retry: counters reset, starting again with the junior",
-    "2026-12-12 15:01  PAUSED: M8: the test-writer and claude couldn't produce a valid test. Last problems: The test reviewer asked for changes (this list is final):\n$ claude -p --max-turns 60 --allowedTools Read,Grep,Glob,Edit(_dev/REVIEW.md),Edit(//home/keith/ai-pro...\n\nI checked the test file against last round's list and against BRIEF's M8 section. All three required fixes are in, but one line I had m. Needs you; resume with --retry."
+    "2026-12-12 15:26  M8: --retry: counters reset, starting again with the junior"
   ],
   "first_pass_turn": 1
 }
