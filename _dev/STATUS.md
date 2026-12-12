@@ -88,22 +88,6 @@
 - **PROMISES:** the only line due (`M6b (tests)`, the M4a `PYTHONUSERBASE` test) is the test-writer's; the M6b grader did not port it, so the user-site fallback in `_ensure_tiltaz` stays. Nothing new deferred.
 - **Test run: passed here.** `/home/keith/ai-projects/docs/venv/bin/python -m pytest -q && node --test "web/test/*.test.js"`: 454 Python passed, 3 deselected; 38 Node passed, 0 failed (exit 0).
 
-### M7: JS MCTS (attempt 1, 2026-12-12)
-
-- **New `web/mcts.js`**, exports per §2.6: `MCTS`, `selectAction`, `stubEvaluate`, `mulberry32`. It mirrors `tiltaz/mcts.py` (M6a) exactly, with the structure of Hex's finished `web/mcts.js` (Hex's M6-equivalent JS port) adapted to Tilt's column actions:
-  - same selection formula in the same evaluation order (`q + cPuct * P * Math.sqrt(total + 1) / (1 + n)`, first strict maximum in ascending column order), same backup (negate at every ply, tilting plies included), same terminal handling (a terminal leaf is valued by `terminalValue()` with no evaluator call and still counts as a simulation), root expansion is one evaluator call that is not a simulation, a terminal root throws.
-  - `search(state, sims, {onProgress, shouldStop, progressEvery = 16, yieldEvery = 16})` returns `{visits: Float64Array(cols), q, stopped}`. `shouldStop()` is checked before each simulation; `onProgress({visits, q, sims})` fires every `progressEvery` completed simulations; every `yieldEvery` simulations awaits `setTimeout(r, 0)`. `sims` is truncated like Python's `int(sims)`.
-  - `q` is a sequential left-to-right sum of the root's W over its N (the spec formula's order; the values are exact multiples of 0.25 here).
-  - `stubEvaluate(state)` mirrors Python's `StubEvaluator` for one state: `w[a] = 1 + ((a*7 + ply) % 5)` over legal columns, priors `w / sum(w)`; value `((Σ (j+1)*(m+1)) % 9 - 4) / 4` over `state.moves` (a `fromBoard` start's moves count from that start, as in Python).
-  - `selectAction(visits, temperature, rng)` mirrors `select_action`: temperature 0 is argmax (lowest index on ties); otherwise visits are scaled by the maximum, raised to `1/temperature`, normalised, and drawn by inverse CDF from `rng()` in [0,1); throws for a negative temperature or an all-zero vector.
-  - `mulberry32(seed)` is the standard 32-bit PRNG (the same implementation Hex's port uses); the grader's pinned first three draws for seed 1 reproduce exactly.
-- **New `web/test/mcts.test.js` (8 tests)** for what the grader does not reach: hand-computed `stubEvaluate` values (empty 4×4, after one move, the R2 `fromBoard` start at ply 7), terminal-root throw, 0 simulations (one evaluator call, all-zero result), immediate cancellation, `floor(3/2)` progress calls with the root snapshot, `selectAction` error cases and the all-zero temperature-0 argmax, `mulberry32` determinism/range/seed-dependence, and a full column carrying prior and visit zero through a search.
-- **Review nits from the M6a review (both optional, both closed):**
-  - R35: the `NetEvaluator` docstring in `tiltaz/mcts.py` now documents that the caller's net is moved to `device` and left in eval mode, and to pass a net nothing else needs.
-  - R36: `scripts/make_fixtures.py::_ensure_tiltaz` now inserts the checkout root at `sys.path[0]` and appends the user site after it, so a stale `~/.local` `tiltaz` cannot shadow the checkout. The M4a grader (user-base-only fallback path) and the M6a grader (PYTHONPATH route) both still pass in the full run below.
-- **PROMISES:** nothing due for the implementer (the only line due by M7 is the `M6b (tests)` line, which the BRIEF assigns to the test-writer); nothing deferred, so no new lines added.
-- **Test run: passed here.** `/home/keith/ai-projects/docs/venv/bin/python -m pytest -q && node --test "web/test/*.test.js"`: 406 Python passed, 3 deselected; 36 Node passed, 0 failed (exit 0). `./scripts/referee.sh M7` -> RESULT: PASS.
-
 ## New names (not in SPEC §2)
 - `runio.TMP_PREFIX = ".tmp_"` (internal constant, as in Hex).
 - The referee's `RESULT: FAIL (missing root)` reason (a guard only, as in Hex). A malformed milestone argument (e.g. `m10`, `M10 M16`) gives `RESULT: FAIL (missing test)`.
@@ -121,9 +105,9 @@ M1 (attempt 1): this session COULD run code. The full command passed here: 224 P
 M7 (attempt 1): the full command passed here: 406 Python passed, 3 deselected (exit 0) and 36 Node tests passed (`web/test/*.test.js` = smoke + M4b + tilt + M7 + mcts). `./scripts/referee.sh M7` -> RESULT: PASS.
 
 ## UNSURE
-- M7: none.
 - U21 (M6b fix round): R46 asks for the root's column-0 "`W * N`" to equal exactly 0.1. In that fixture `W` is 0.1 and `N` is 2, so I read it as `W`. The test asserts `W == 0.1`, and that `N`, `W` and `q` equal the serial `leaf_batch=1` result.
 - U19 (M6b): RESOLVED by commit 7567223 (the assert is retired). Original note: `tests/milestones/test_M6a.py:342` requires `NotImplementedError` for an empty 4×4 board with tilt interval 3, `leaf_batch=8` and 8 simulations. M6b requires that search to run and back up exactly 8 simulations. The test owner needs to retire the obsolete assertion while retaining the terminal-root `ValueError` check. The existing U19 promise tracks that change.
 - U20 (M6b): how a terminal leaf counts against a batch is open (the grader's reference avoids it). My choice: a terminal selection doesn't use one of the `leaf_batch` slots, but it does count toward `sims`. So a batch can hold several terminal backups and still fill up to `leaf_batch` evaluated leaves. Both terminal-backup grader cases (R2 win and R3 loss) pass.
+
 
 
