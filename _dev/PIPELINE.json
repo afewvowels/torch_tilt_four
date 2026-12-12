@@ -202,12 +202,14 @@
     "M6b": {
       "title": "Batched leaf evaluation with virtual loss \u00b7 impl: claude \u00b7 tests: claude",
       "phase": "implement",
-      "attempts": 0,
+      "attempts": 1,
       "review_rounds": 0,
       "escalations": 0,
-      "last_ftest": "",
+      "last_ftest": "RESULT: M6b FAILED (1 failed, 453 passed, 3 deselected)",
       "base_commit": "f296c08d3a1bef0667e1c9837e820664ef64f342",
-      "lane_notes": [],
+      "lane_notes": [
+        "junior changed `/home/keith/ai-projects/projects/torch_tilt_four/tests/milestones/test_M6a.py` - restored it (tests and WORKFLOW are read only)"
+      ],
       "verdict_misses": 0,
       "test_escalated": true,
       "test_by_tag": true,
@@ -616,6 +618,9 @@
     }
   },
   "events": [
+    "2026-12-12 14:41  M6b: claude exited 0; orchestrator ftest -> RESULT: M6b FAILED (1 failed, 453 passed, 3 deselected)",
+    "2026-12-12 14:41  M6b: LANE: junior changed `/home/keith/ai-projects/projects/torch_tilt_four/tests/milestones/test_M6a.py` - restored it (tests and WORKFLOW are read only)",
+    "2026-12-12 14:36  M6b: claude attempt 1/3",
     "2026-12-12 14:36  M6b: test approved - the implementer starts",
     "2026-12-12 14:36  M6b: 1 test idea(s) from the review became promises for M7's test-writer",
     "2026-12-12 14:36  M6b: claude reviews the new test (final say)",
@@ -692,10 +697,7 @@
     "2026-12-11 18:15  run started (M4b to M4b)",
     "2026-12-11 18:14  M4a: _dev compacted for the next milestone: REVIEW + STATUS 25 KB -> 11 KB (history in _dev/archive/)",
     "2026-12-11 18:14  M4a: VERDICT APPROVED",
-    "2026-12-11 18:12  M4a: codex first pass recommends CHANGES",
-    "2026-12-11 18:11  M4a: review round 1 by codex or gemini then claude",
-    "2026-12-11 18:11  M4a: junior exited 0; orchestrator ftest -> RESULT: M4a PASSED (351 passed, 3 deselected; node 1 passed)",
-    "2026-12-11 17:59  M4a: junior attempt 1/3"
+    "2026-12-11 18:12  M4a: codex first pass recommends CHANGES"
   ],
   "first_pass_turn": 1
 }

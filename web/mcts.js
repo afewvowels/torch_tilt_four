@@ -17,7 +17,8 @@
 export function mulberry32(seed) {
   let a = seed | 0;
   return function () {
-    let t = (a += 0x6d2b79f5);
+    a = (a + 0x6d2b79f5) | 0; // keep the state 32-bit (R41)
+    let t = a;
     t = Math.imul(t ^ (t >>> 15), t | 1);
     t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
@@ -249,11 +250,16 @@ export function selectAction(visits, temperature, rng) {
     total += w;
   }
   let x = rng() * total;
+  let lastPositive = 0;
   for (let i = 0; i < len; i++) {
+    if (weights[i] > 0) {
+      lastPositive = i;
+    }
     x -= weights[i];
     if (x < 0) {
       return i;
     }
   }
-  return len - 1; // unreachable for rng() in [0, 1): float guard only
+  // Rounding fallback (R40): never a zero-weight column.
+  return lastPositive;
 }

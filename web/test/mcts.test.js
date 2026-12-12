@@ -134,3 +134,29 @@ test("full columns carry prior and visit zero through the search", async () => {
   assert.equal(result.visits[0], 0);
   assert.equal(result.visits.reduce((total, v) => total + v, 0), 4);
 });
+test("selectAction never falls through to a trailing zero-weight column (R40)", () => {
+  assert.equal(selectAction([1, 3, 11, 0], 1, () => 1 - 2 ** -53), 2);
+  assert.equal(selectAction([0, 5, 0, 0], 1, () => 1 - 2 ** -53), 1);
+});
+
+test("mulberry32 keeps a 32-bit state and still yields the pinned stream (R41)", () => {
+  // Reference: the textbook recurrence with an explicitly wrapped state.
+  const ref = (seed) => {
+    let a = seed >>> 0;
+    return () => {
+      a = (a + 0x6d2b79f5) >>> 0;
+      let t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  };
+  const got = mulberry32(1);
+  const want = ref(1);
+  // Past the 4,917,760-draw point where an unwrapped state used to diverge.
+  for (let i = 0; i < 5_000_000; i++) {
+    const g = got();
+    const w = want();
+    if (g !== w) assert.fail(`draw ${i}: ${g} !== ${w}`);
+  }
+});

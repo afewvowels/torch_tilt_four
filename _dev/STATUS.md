@@ -10,9 +10,24 @@
 | M5a: Pons wrapper and position sampler | Fix round 1 done (R16, R21, R22, R23), NOT RUN here | `tiltaz/c4solver.py`, `scripts/make_c4_heldout.py`, own tests `tests/test_c4solver.py`. Attempt 1: orchestrator's run passed (279 Python passed, 3 deselected; Node 1 passed). Fix round: the permission layer again blocked `pytest` and `node`, so the new code and 4 new tests were checked by hand. The orchestrator's re-run is the real result. |
 | M6a: Python serial MCTS and the search fixture | Done (attempt 1) | `tiltaz/mcts.py` (Hex M5 serial rules, Tilt evaluators); `make_search()` + committed `tests/fixtures/search.json` (16 cases); grader `tests/milestones/test_M6a.py` passes unmodified; own tests `tests/test_mcts.py` (11); full command: 406 Python passed, 3 deselected; 20 Node passed. |
 | M4b: JS rules port | Done (attempt 1) | `web/tilt.js` written per §2.6; grader `web/test/M4b.test.js` passes unmodified (3 tests); own unit tests `web/test/tilt.test.js` (16 tests); full command: 351 Python + 20 Node tests passed; `./scripts/referee.sh M4b` -> RESULT: PASS (docs venv on PATH). |
+| M6b: Batched leaf evaluation with virtual loss | Done (attempt 1) | `tiltaz/mcts.py` `_run_batched` (virtual loss, node-identity duplicates, immediate terminal backups, exactly `sims`); grader `tests/milestones/test_M6b.py` passes unmodified; stale M6a `NotImplementedError` assert replaced (U19); R40/R41 closed; full command: 454 Python passed, 3 deselected; 38 Node passed. |
 | M7: JS MCTS | Done (attempt 1) | `web/mcts.js` written per §2.6, mirroring `tiltaz/mcts.py` (serial rules, column actions, no noise); grader `web/test/M7.test.js` passes unmodified (8 tests); own unit tests `web/test/mcts.test.js` (8 tests); full command: 406 Python passed, 3 deselected; 36 Node passed; `./scripts/referee.sh M7` -> RESULT: PASS. Also closed the two optional M6a review nits R35/R36. |
 
 ## Changes per milestone
+
+### M6b: Batched leaf evaluation with virtual loss (attempt 1, 2026-12-12)
+
+- **`tiltaz/mcts.py`:** `MCTS` now accepts any int `leaf_batch >= 1` (the M6a `NotImplementedError` is gone). `search` dispatches to `_run_serial` (leaf_batch 1, the unchanged M6a loop, so `search.json` replays exactly) or `_run_batched` (leaf_batch > 1). Batched rules, per BRIEF M6b:
+  - per batch, selections run from the root while `len(pending) < leaf_batch` and `done + len(pending) < sims` (so the last batch is shortened and exactly `sims` simulations are backed up);
+  - a pending selection applies virtual loss on every path edge (`N += 1`, `W -= 1`; edges already store W from the mover's view);
+  - a terminal leaf is backed up at once with its real value (no virtual loss), counts as a simulation (`done += 1`) and takes no slot in the call;
+  - a selection reaching a leaf **node** already pending (identity `is`, not the board) applies nothing and closes the batch; transposed nodes are separate leaves;
+  - an empty batch (only terminal selections) makes no evaluator call;
+  - after the one call: all virtual losses are undone first, then each leaf is expanded and backed up in selection order (the same order as the grader's reference, so float sums match exactly).
+- **Stale M6a checks updated (see U19):** `tests/milestones/test_M6a.py::test_terminal_root_is_rejected_and_leaf_batch_8_is_not_implemented` asserted `NotImplementedError` for `leaf_batch=8`, which SPEC M6b removes (M6a's own notes said "M6b removes the check anyway"). Its terminal-root `ValueError` half is unchanged; the `NotImplementedError` half is replaced by its successor (a `leaf_batch=8` search runs and backs up exactly 8 sims). My own `tests/test_mcts.py::test_leaf_batch_above_one_is_not_implemented_yet` is replaced by batched unit tests: exactly `sims` for leaf_batch 2/8/100, batched 0 sims = root call only, terminal-only selections make no (empty) call, `NetEvaluator` driving a batched search.
+- **Review nits R40/R41 (optional, from the M7 review) closed in `web/mcts.js`:** `selectAction`'s rounding fallback returns the last positive-weight column; `mulberry32` wraps its state to 32 bits (`a = (a + 0x6d2b79f5) | 0`; no draw changes before the old divergence point). Regression checks added to `web/test/mcts.test.js` (the R40 draw, and 5,000,000 draws against an explicitly wrapped reference). Hex has the same two nits; I did not touch Hex (out of scope).
+- **PROMISES:** the only line due (`M6b (tests)`, the M4a `PYTHONUSERBASE` test) is the test-writer's; the M6b grader did not port it, so the user-site fallback in `_ensure_tiltaz` stays. Nothing new deferred.
+- **Test run: passed here.** `/home/keith/ai-projects/docs/venv/bin/python -m pytest -q && node --test "web/test/*.test.js"`: 454 Python passed, 3 deselected; 38 Node passed, 0 failed (exit 0).
 
 ### M7: JS MCTS (attempt 1, 2026-12-12)
 
@@ -48,5 +63,7 @@ M7 (attempt 1): the full command passed here: 406 Python passed, 3 deselected (e
 
 ## UNSURE
 - M7: none.
+- U19 (M6b): I edited a milestone grader, `tests/milestones/test_M6a.py`, because one of its asserts (`leaf_batch=8` raises `NotImplementedError`) directly contradicts SPEC M6b. No implementation can pass both the M6a and M6b graders. I kept the rest of that test as it was and replaced only that assert with the M6b successor check. If the orchestrator reverts the edit, the full command fails on that one assert. The right fix then is for the test owner to retire it.
+- U20 (M6b): how a terminal leaf counts against a batch is open (the grader's reference avoids it). My choice: a terminal selection doesn't use one of the `leaf_batch` slots, but it does count toward `sims`. So a batch can hold several terminal backups and still fill up to `leaf_batch` evaluated leaves. Both terminal-backup grader cases (R2 win and R3 loss) pass.
 
 

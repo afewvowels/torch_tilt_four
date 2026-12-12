@@ -57,10 +57,67 @@ def test_leaf_batch_must_be_a_positive_int(bad):
         MCTS(UniformEvaluator(), leaf_batch=bad)
 
 
-def test_leaf_batch_above_one_is_not_implemented_yet():
-    for batch in (2, 8):
-        with pytest.raises(NotImplementedError):
-            MCTS(UniformEvaluator(), leaf_batch=batch)
+class _Recorder:
+    """Wraps an evaluator and records the size of every call."""
+
+    def __init__(self, inner):
+        self.inner = inner
+        self.sizes = []
+
+    def evaluate(self, states):
+        states = list(states)
+        self.sizes.append(len(states))
+        return self.inner.evaluate(states)
+
+
+@pytest.mark.parametrize("batch", [2, 8, 100])
+def test_leaf_batch_above_one_searches_exactly_sims(batch):
+    """M6b replaced M6a's NotImplementedError: any int >= 1 is accepted."""
+    rec = _Recorder(StubEvaluator())
+    result = MCTS(rec, leaf_batch=batch).search(TiltState(5, 5, 3), 37)
+    assert result.visits.sum() == 37
+    assert rec.sizes[0] == 1 and max(rec.sizes) <= batch and min(rec.sizes) >= 1
+    assert sum(rec.sizes[1:]) <= 37
+
+
+def test_batched_zero_sims_makes_only_the_root_call():
+    rec = _Recorder(StubEvaluator())
+    result = MCTS(rec, leaf_batch=8).search(TiltState(4, 4, 0), 0)
+    assert rec.sizes == [1] and result.visits.sum() == 0 and result.q == 0.0
+
+
+def test_batched_terminal_only_selections_make_no_empty_call():
+    """R2 (4x4, tilt 4): column 0 is a drop win. With a prior of 1 on it every
+    selection after the first reaches the same terminal child, so after the
+    root no evaluator call is needed at all (and none may be empty)."""
+
+    class WinPrior:
+        def __init__(self):
+            self.sizes = []
+
+        def evaluate(self, states):
+            states = list(states)
+            self.sizes.append(len(states))
+            pri = np.zeros((len(states), states[0].cols))
+            pri[:, 0] = 1.0
+            return pri, np.zeros(len(states))
+
+    board = np.array([[0, 0, 0, 0], [-1, 0, 0, 0], [-1, 1, 0, 0], [-1, 1, 1, 1]], dtype=np.int8)
+    state = TiltState.from_board(4, 4, 4, board)
+    assert state.play(0).is_terminal()
+    ev = WinPrior()
+    result = MCTS(ev, leaf_batch=8).search(state, 20)
+    assert ev.sizes == [1]
+    assert result.visits.tolist() == [20.0, 0.0, 0.0, 0.0] and result.q == 1.0
+
+
+def test_net_evaluator_drives_a_batched_search_in_one_forward_per_batch():
+    torch.manual_seed(2)
+    net = TinyNet(5, 5)
+    state = TiltState(5, 5, 3)
+    result = MCTS(NetEvaluator(net), leaf_batch=8).search(state, 40)
+    assert result.visits.sum() == 40 and -1 <= result.q <= 1
+    assert len(net.grad_seen) < 41  # fewer forwards than root + 40 serial calls
 
 
 def test_zero_sims_returns_root_priors_and_no_visits():
