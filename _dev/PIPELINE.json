@@ -1,7 +1,7 @@
 {
   "mod": "torch_tilt_four",
   "started": "2026-12-11 10:48",
-  "status": "running",
+  "status": "idle",
   "note": "",
   "order": [
     "M0",
@@ -383,18 +383,6 @@
       "base_commit": "8f1bcdce5e21cacbc2737c994c787cba1f72d5e1",
       "lane_notes": [],
       "verdict_misses": 0,
-      "step_started": {
-        "phase": "review",
-        "counters": {
-          "attempts": 1,
-          "test_attempts": 2,
-          "test_esc_tries": 2,
-          "review_rounds": 0,
-          "esc_fixes": 0,
-          "escalations": 0,
-          "verdict_misses": 0
-        }
-      },
       "test_escalated": true,
       "test_by_tag": true,
       "test_attempts": 2,
@@ -693,6 +681,7 @@
     }
   },
   "events": [
+    "2026-12-12 23:26  finished the requested range (M13 to M13)",
     "2026-12-12 23:26  M13: _dev compacted for the next milestone: REVIEW + STATUS 27 KB -> 18 KB (history in _dev/archive/)",
     "2026-12-12 23:26  M13: VERDICT APPROVED",
     "2026-12-12 23:21  M13: codex first pass recommends CHANGES",
@@ -771,8 +760,7 @@
     "2026-12-12 16:59  M8: codex first pass recommends APPROVED",
     "2026-12-12 16:58  M8: review round 2 by codex or gemini then claude",
     "2026-12-12 16:58  M8: junior exited 0; orchestrator ftest -> RESULT: M8 PASSED (501 passed, 3 deselected; node 38 passed)",
-    "2026-12-12 16:53  M8: junior attempt 2/3 (fixing review items)",
-    "2026-12-12 16:53  M8: VERDICT CHANGES"
+    "2026-12-12 16:53  M8: junior attempt 2/3 (fixing review items)"
   ],
   "first_pass_turn": 1
 }
