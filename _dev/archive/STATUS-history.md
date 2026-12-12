@@ -577,3 +577,36 @@ game. Reseeding masked it for rollout self-matches, but any stateful evaluator w
 - U26 (M11): I updated one stale pin in `tests/test_config.py` (`EXPECTED["tilt_7x7"]`: `[4]` -> `[4, 6, 8]`). M10's merge (`bf8e7b7`, tests: none) changed `configs/tilt_7x7.toml` per DECISIONS.md ("offered set [4, 6, 8]") without refreshing M0's unit test, so the full command was failing before M11 started (verified at HEAD `b457141`). I treated the committed config as the source of truth (DECISIONS.md overrides SPEC.md) and updated the pin rather than reverting the config; the test still asserts exact content and types, so nothing is weakened. `test_config.py` is the implementer's own unit test per the M0 review history (R3 precedent); the M11 grader was untouched. If the reviewer prefers the other resolution (config back to `[4]`), that contradicts DECISIONS.md — please say so and I'll flip it.
 - U25 (M11): the M10 docs have an internal inconsistency I did not touch (not my milestone): `docs/EXPERIMENT.md`'s Choice prose says "Default **<6>**" and DECISIONS.md says "default tilt interval 6", but the machine-readable last line says `default_interval = 4`. §2.7 says later milestones parse that last line, and M23 writes `docs/tilt_offer.json` from it — I added an `M23` promise line to reconcile before parsing (DECISIONS.md wins).
 
+
+<!-- archived after M13 -->
+## Changes per milestone (archived)
+### M12: Self-play and shards (attempt 1, 2026-12-12)
+
+Port of Hex M8 from Hex commit `8069abc` (`hexaz/selfplay.py`, `hexaz/farm.py`), with the §2.8 renames and the M12 differences. I left out anything Hex added after its M8: the remote CLI form, the pid file, `HubClient`, `serve_hub` and the hub CLI (M19a/M19b).
+- **`tiltaz/runio.py`:** added `validate_latest(obj, rows, cols)` per §2.5. It needs a dict with exactly the 5 keys; `step` an int ≥ 0 (not bool); `file == ckpt_name(step)`; `sha256` matching `[0-9a-f]{64}`; `rows`/`cols` ints equal to the given ones. It returns `obj`.
+- **`tiltaz/farm.py` (new, local part):** `ChecksumError`, `HubError`, `HubRejected`, `ShardConflict(HubRejected)`, `HubForbidden(HubRejected)`. `LocalTransport(run_dir)` reads `config.toml` once, at construction, for rows/cols. `latest()` returns None when `latest.json` is missing; otherwise it returns the result of `validate_latest`. `fetch_checkpoint(info)` calls `validate_latest(info, ...)` before reading any file, then checks the sha256 (`ChecksumError`). `push_shard` publishes through `runio.publish_no_replace`: created → "accepted", same → "duplicate", conflict → `ShardConflict`.
+- **`tiltaz/selfplay.py` (new):**
+  - `play_game(evaluator, rules, cfg, rng)` records `rel`/`until`/`interval`/`mask`/`pi` before each move. `pi = visits/sum`. The temperature is 1 for plies < `temp_moves`, else 0. `z` comes from `outcome` (0 for a draw), never from "the last mover", so a tilt win for the non-mover scores correctly. It calls `MCTS` and `select_action` through module-level names, so the grader can patch them.
+  - `new_shard_id`, `write_shard` (fills `rows`/`cols`/`intervals`/`game_lengths`/`n_games`/`n_positions`/`created`/`shard_id`/`worker`; ValueError for a bad worker name before anything is written), `read_shard` (raw arrays, no conversion; ValueError for a non-npz, a bare `.npy` or missing names; a missing file stays `FileNotFoundError`), and `validate_shard`.
+  - `validate_shard` checks the §2.5 rules in order: meta key set (exact), run/rows/cols, worker/shard_id, list lengths, game_lengths, the meta intervals inside `tilt_intervals`, array dtypes/shapes, then the per-position rules (interval vs meta, until, rel values and piece count, mask values and the open top row, at least one legal column, pi finite/≥0/sum within 1e-4/0 on masked columns, z ∈ {-1,0,1}).
+  - `worker_main` is Hex M8's loop and error routing, with `tilt_every = int(rng.choice(cfg["tilt_intervals"]))` for each game. A `ValueError` from an invalid pointer is never caught, so the worker raises (fatal); the CLI turns it into exit 1.
+  - CLI (local form): a bad `--worker` exits 2 via `parser.error`, before anything is created. A run-identity mismatch exits 1. CPU workers use one torch thread, as Hex does (`WORKER_CPU_THREADS = 1`).
+- **R62 (`tiltaz/model.py`):** `load_net` now calls `make_net(ckpt["config"])`.
+- **Own unit tests `tests/test_selfplay.py` (17):**
+  - `validate_latest` returns the same object and rejects bool rows.
+  - `z` signs follow the outcome on tilt-off games.
+  - `write_shard` guards: meta rows that disagree with the games, an empty list.
+  - Extra `validate_shard` rules: extra meta key, shard_id of another worker, bool `n_games`, short `ckpt_steps`, other run, NaN in pi, missing array.
+  - `read_shard` on a bare `.npy` and on a missing file.
+  - `worker_main`: refuses a run-dir name mismatch; retries a `ChecksumError`, then switches to the newer pointer (so a permanently bad checkpoint does not block); retries a `HubError` push.
+  - `LocalTransport`: a missing checkpoint file propagates `FileNotFoundError`.
+- **API lookup:** `docs.py` was broken in this session. It printed NOT FOUND for every query, even `torch.nn.Linear` and `numpy -s argmax`; the system `python3` that runs it apparently cannot see the doc venv, and running the venv python directly needed approval. The only numpy/torch calls I used are `np.savez_compressed`, `np.load(allow_pickle=False)`, `np.repeat`, `np.cumsum`, `np.isin`, `np.count_nonzero`, `np.isfinite`, `Generator.choice`/`dirichlet` and `torch.get/set_num_threads`. Hex's identical code and the grader use the same calls, and the passing tests exercise all of them on numpy 2.5.5 / torch 2.15.0+cpu. See U27.
+- **Hardware rule:** no device is hard-coded. `worker_main` and the CLI take `device` (default "cpu", from the command line).
+- **Test run:** full command: 652 Python passed, 3 deselected (exit 0); 38 Node passed, 0 failed.
+
+
+## UNSURE (archived)
+- U27 (M12): `python3 /home/keith/ai-projects/docs/docs.py py ...` printed NOT FOUND for everything in this session, even known APIs (`torch.nn.Linear`, `numpy -s argmax`; `docs.py list` still lists numpy 2.5.5 / torch 2.15.0+cpu). Running it with the venv python needed approval I couldn't get. I used only numpy/torch calls that Hex's M8 code and the grader already use, and the passing tests exercise every one on the installed versions. A reviewer with a working `docs.py` may want to re-check them (list under M12 changes).
+- U29 (M12): `LocalTransport(run_dir)` reads `config.toml` in its constructor, so it can check pointers against the config's rows/cols. Building one for a run dir without a config raises at construction. The CLI already waits for `config.toml` before building it, as Hex does.
+- U30 (M12): the CLI turns a fatal `ValueError` (invalid pointer) or `HubRejected`/`HubForbidden` from `worker_main` into exit 1 with a message on stderr, instead of a traceback. The grader only needs a non-zero exit.
+

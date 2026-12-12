@@ -3,7 +3,7 @@ Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_tilt_four  
 **Status:** running  
-**Updated:** 2026-12-12 23:21
+**Updated:** 2026-12-12 23:26
 
 To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_tilt_four`.
 
@@ -25,7 +25,7 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M10 Interval experiment and play check · imp | implement | 0 | 0 | 0 |  |
 | M11 Network · impl: junior · tests: junior | done | 1 | 1 | 0 | RESULT: M11 PASSED (546 passed, 3 deselected; node 38 passed) |
 | M12 Self-play and shards (single box) · impl | done | 1 | 1 | 0 | RESULT: M12 PASSED (652 passed, 3 deselected; node 38 passed) |
-| M13 Trainer with exactly-once ingest and res | review | 1 | 1 | 0 | RESULT: M13 PASSED (695 passed, 3 deselected; node 38 passed) |
+| M13 Trainer with exactly-once ingest and res | done | 1 | 1 | 0 | RESULT: M13 PASSED (695 passed, 3 deselected; node 38 passed) |
 | M14 Held-out sets and accuracy · impl: junio | implement | 0 | 0 | 0 |  |
 | M14b Generate the 4×5 held-out set · impl: ke | implement | 0 | 0 | 0 |  |
 | M15 Local launcher and benchmark script (por | implement | 0 | 0 | 0 |  |
@@ -54,6 +54,8 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M30 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-12 23:26  M13: _dev compacted for the next milestone: REVIEW + STATUS 27 KB -> 18 KB (history in _dev/archive/)
+- 2026-12-12 23:26  M13: VERDICT APPROVED
 - 2026-12-12 23:21  M13: codex first pass recommends CHANGES
 - 2026-12-12 23:19  M13: review round 1 by codex or gemini then claude
 - 2026-12-12 23:19  M13: claude exited 0; orchestrator ftest -> RESULT: M13 PASSED (695 passed, 3 deselected; node 38 passed)
@@ -132,5 +134,3 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 - 2026-12-12 16:58  M8: junior exited 0; orchestrator ftest -> RESULT: M8 PASSED (501 passed, 3 deselected; node 38 passed)
 - 2026-12-12 16:53  M8: junior attempt 2/3 (fixing review items)
 - 2026-12-12 16:53  M8: VERDICT CHANGES
-- 2026-12-12 16:53  M8: kept 1 open first-pass item(s) in REVIEW.md
-- 2026-12-12 16:50  M8: codex first pass recommends CHANGES
