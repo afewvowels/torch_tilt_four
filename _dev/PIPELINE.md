@@ -2,7 +2,7 @@
 Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_tilt_four  
-**Status:** running  
+**Status:** idle  
 **Updated:** 2026-12-12 22:32
 
 To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_tilt_four`.
@@ -54,6 +54,7 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M30 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-12 22:32  finished the requested range (M11 to M11)
 - 2026-12-12 22:32  M11: _dev compacted for the next milestone: REVIEW + STATUS 25 KB -> 17 KB (history in _dev/archive/)
 - 2026-12-12 22:31  M11: VERDICT APPROVED
 - 2026-12-12 22:31  M11: kept 1 open first-pass item(s) in REVIEW.md
@@ -137,4 +138,3 @@ the `posix_user` purelib (lines 325–326). Port it the same way as `test_M6a.py
 - 2026-12-12 15:33  M8: claude reviews the new test (final say)
 - 2026-12-12 15:33  M8: codex first pass recommends CHANGES
 - 2026-12-12 15:26  M8: codex reviews the new test (first pass)
-- 2026-12-12 15:26  M8: its test was written but never approved - reviewing it before the build starts

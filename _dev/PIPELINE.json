@@ -1,7 +1,7 @@
 {
   "mod": "torch_tilt_four",
   "started": "2026-12-11 10:48",
-  "status": "running",
+  "status": "idle",
   "note": "",
   "order": [
     "M0",
@@ -322,18 +322,6 @@
       "base_commit": "bf8e7b71610bed23cf8fa6f8034ef14076739672",
       "lane_notes": [],
       "verdict_misses": 0,
-      "step_started": {
-        "phase": "review",
-        "counters": {
-          "attempts": 1,
-          "test_attempts": 1,
-          "test_esc_tries": 0,
-          "review_rounds": 0,
-          "esc_fixes": 0,
-          "escalations": 0,
-          "verdict_misses": 0
-        }
-      },
       "test_attempts": 1,
       "test_author": "codex",
       "agent_errors": 0,
@@ -651,6 +639,7 @@
     }
   },
   "events": [
+    "2026-12-12 22:32  finished the requested range (M11 to M11)",
     "2026-12-12 22:32  M11: _dev compacted for the next milestone: REVIEW + STATUS 25 KB -> 17 KB (history in _dev/archive/)",
     "2026-12-12 22:31  M11: VERDICT APPROVED",
     "2026-12-12 22:31  M11: kept 1 open first-pass item(s) in REVIEW.md",
@@ -729,8 +718,7 @@
     "2026-12-12 15:34  M8: test review: CHANGES",
     "2026-12-12 15:33  M8: claude reviews the new test (final say)",
     "2026-12-12 15:33  M8: codex first pass recommends CHANGES",
-    "2026-12-12 15:26  M8: codex reviews the new test (first pass)",
-    "2026-12-12 15:26  M8: its test was written but never approved - reviewing it before the build starts"
+    "2026-12-12 15:26  M8: codex reviews the new test (first pass)"
   ],
   "first_pass_turn": 1
 }
