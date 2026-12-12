@@ -583,7 +583,7 @@ def main(argv=None):
     try:
         worker_main(
             transport,
-            run_dir,
+            run_dir.resolve(),  # R67: the same identity rule as the check above
             args.worker,
             cfg,
             device=args.device,
