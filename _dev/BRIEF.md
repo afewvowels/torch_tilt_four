@@ -1,5 +1,5 @@
-# BRIEF for M8
-Written by the orchestrator from SPEC.md for this milestone: the shared rules, then M8's own section. The full SPEC (every milestone) is _dev/SPEC.md; you shouldn't need it.
+# BRIEF for M9
+Written by the orchestrator from SPEC.md for this milestone: the shared rules, then M9's own section. The full SPEC (every milestone) is _dev/SPEC.md; you shouldn't need it.
 
 
 The plan. Follows `_dev/OUTLINE.md` (approved, with the user's answers from `_dev/OUTLINE-NOTES.md` folded in). `_dev/DECISIONS.md` overrides this file.
@@ -242,8 +242,8 @@ All milestones:
 - M6a: Python serial MCTS and the search fixture · impl: claude · tests: claude (done)
 - M6b: Batched leaf evaluation with virtual loss · impl: claude · tests: claude (done)
 - M7: JS MCTS · impl: junior · tests: junior (done)
-- M8: Rollouts, openings and matches · impl: junior · tests: claude (this one)
-- M9: Interval experiment tool · impl: junior · tests: junior (later)
+- M8: Rollouts, openings and matches · impl: junior · tests: claude (done)
+- M9: Interval experiment tool · impl: junior · tests: junior (this one)
 - M10: Interval experiment and play check · impl: keith · tests: none (later)
 - M11: Network · impl: junior · tests: junior (later)
 - M12: Self-play and shards (later)
@@ -275,22 +275,22 @@ All milestones:
 - M29: Ship-ready build · impl: junior · tests: junior (later)
 - M30: Deploy and live verification · impl: keith · tests: none (later)
 
-### M8: Rollouts, openings and matches · impl: junior · tests: claude
-- may edit: tests/milestones/test_M4a.py, tests/milestones/test_M6a.py
-- Build: `tiltaz/arena.py`, first part:
-  - `rollout_value(state, rng)`: for a terminal state, `terminal_value()`. Otherwise play uniformly random legal columns (`rng` is a `random.Random`) until the game ends; return +1.0 / 0.0 / -1.0 from the perspective of `state`'s side to move.
-  - `RolloutEvaluator(seed)`: uniform priors over legal columns; value = `rollout_value(state, self.rng)`; `reseed(seed)` replaces `self.rng = random.Random(seed)`.
-  - `Player(name, evaluator, sims, temperature=0.0, blind=False)`. A **blind** player searches `state.without_tilt()` instead of `state` at every root (it sees the real board but simulates as if tilt were off).
-  - `make_openings(cols, count, seed, plies=2)`: `count` distinct move lists of length `plies` (each column `0..cols-1`), drawn with `random.Random(seed)`; `ValueError` if `count < 1` or `count > cols ** plies`.
-  - `play_match_game(p1, p2, rules, opening, rng) -> dict`: `rules = (rows, cols, tilt_every)`; plays the opening, then alternates: `MCTS(player.evaluator, leaf_batch=1).search(root, player.sims)` (no noise; `root` = the state, or `without_tilt()` for a blind player) and `select_action(visits, player.temperature, rng)` with a numpy `Generator`. Returns `{"moves", "outcome", "plies", "decided_by_tilt", "tilt_trigger"}` (`decided_by_tilt` = the last ply tilted and produced the outcome; `tilt_trigger` = the player who made that move, else 0).
-  - `run_match(a, b, rules, openings, seed, jobs=1) -> dict`: each opening twice, `a` as P1 then as P2. Game `g` (0-based, play order) uses `np.random.default_rng(seed * 1_000_003 + g)` for move selection, and each player's evaluator with a `reseed` method is reseeded with `seed * 1_000_003 + g + 500_000 * (0 for a, 1 for b)` before the game, so any single game is reproducible on its own. **The two players must not share an evaluator object** (`a.evaluator is b.evaluator` → `ValueError`), or the second reseed would overwrite the first. Each record gets `"select_seed"`, `"a_eval_seed"`, `"b_eval_seed"` (the three seeds used). With `jobs > 1` games run in a `multiprocessing` pool (`spawn` context): each task receives the two `Player`s (pickled copies), the rules, the opening and its seeds, so no evaluator state is shared between games or with the parent. Returns `{"a", "b", "rules", "openings", "games", "a_wins", "b_wins", "draws", "a_score", "a_as_p1_score", "a_as_p2_score", "decided_by_tilt", "records", "seed", "time"}` (`a_score` = (wins + 0.5 × draws) / games; `records` = the per-game dicts in play order, each with `"a_seat"` added); every field except `time` is deterministic.
-- Acceptance checks:
-  - `rollout_value` on R2's start after column 0 (terminal) equals `terminal_value()`; on a non-terminal 4×4 position whose only legal column makes the side to move win, it is +1.0 for every seed; on R6's start (one legal column, which draws) it is 0.0 for every seed.
-  - `make_openings(7, 50, 0)` raises; `make_openings(7, 10, 0)` gives 10 distinct legal 2-move lists, the same for the same seed.
-  - `run_match` plays `2 * len(openings)` games, seats balanced, counts add up; two runs with the same seed give equal dicts once `time` is removed; `jobs=1` and `jobs=2` give equal dicts once `time` is removed.
-  - `run_match` with the same evaluator object for both players raises `ValueError`. For a self-match with two separate `RolloutEvaluator`s (the sweep case): every record's three seeds equal the formula; replaying any single game `g` alone with those seeds reproduces its record; `jobs=1` and `jobs=2` give equal results.
-  - Blind player: with a recording evaluator, every state a blind player's search evaluates has `tilt_every == 0`, while the game's states have tilt on; a normal player's evaluated states have the real `tilt_every`.
-  - **Exact-evaluator move choice (mandatory):** an evaluator with priors spread evenly over `solver.best_actions(state)` (0 elsewhere) and value `solver.solve(state)`, on 30 seeded random non-terminal 4×4 tilt-3 positions, `select_action(MCTS(evaluator, leaf_batch=1).search(state, 1).visits, 0, rng)` is always in `best_actions(state)` (with 1 sim the only visited child is the highest-prior one, so this is exact).
-  - **Diagnostic only (printed and noted in STATUS.md, never asserted):** that exact-evaluator player vs a `RolloutEvaluator` player with 8 sims on 4×4 tilt 3, 8 openings, both seats: its `a_score`.
-- Depends on: M6a
+### M9: Interval experiment tool · impl: junior · tests: junior
+- Build: `tiltaz/experiment.py`:
+  - `sweep(size, intervals, sims, openings, seed, jobs=1) -> list[dict]`: for interval 0 (always included first, as a reference) and each given interval, `run_match` of a rollout player against itself (two players, each with **its own** evaluator: `Player("aware_a", RolloutEvaluator(0), sims)` and `Player("aware_b", RolloutEvaluator(0), sims)`) on `(size, size, interval)` with `make_openings(size, openings, seed)`. One dict per interval: `{"interval", "games", "p1_win", "p2_win", "draw", "mean_plies", "decided_by_tilt", "tilt_win_trigger", "tilt_win_other", "tilt_draw"}` (rates as fractions of games; the last three split the tilt-decided games: won by the player who triggered the tilt, won by the other player, double-four draws).
+  - `aware_vs_blind(size, interval, sims, openings, seed, jobs=1) -> dict`: `run_match` of an aware rollout player vs a blind one (same sims) → `{"interval", "games", "aware_score", "aware_as_p1_score", "aware_as_p2_score"}`.
+  - `play_cli(size, interval, direction="cw", sims=400, human=1, seed=0, input_fn=input, print_fn=print)`: a text game against a rollout MCTS. Before each human move it prints the **displayed** board (mirrored for `ccw`), a header with displayed column numbers 1..size, and `Tilt in k moves` / `Tilt after this move`; input is a displayed column number (re-prompt on bad input, `q` quits). After a tilting ply it prints `TILT!`, the board right after the drop, then the settled board. At the end it prints the result. Returns the outcome.
+  - CLI: `python -m tiltaz.experiment sweep --size 7 --intervals 2,3,4,5,6,8 --sims 200 --openings 24 --seed 0 --jobs J --out docs/experiment_sweep.json`; `... blind --size 7 --intervals 2,3,4,5,6,8 --sims 200 --openings 24 --seed 0 --jobs J --out docs/experiment_blind.json`; `... play --size 7 --interval 4 [--dir cw|ccw] [--sims 400] [--human 1|2] [--seed 0]`. `sweep` and `blind` print a markdown table and write the JSON (atomic).
+- Acceptance checks (tiny budgets: size 4 or 5, sims 4–8, 2–3 openings):
+  - `sweep` returns interval 0 first, then the given intervals; for each, `p1_win + p2_win + draw == 1` and the three tilt splits add up to `decided_by_tilt`; interval 0 has `decided_by_tilt == 0`; `jobs=2` gives the same numbers as `jobs=1`.
+  - `aware_vs_blind` returns scores in [0, 1] with `games == 2 * openings`.
+  - `play_cli` with scripted `input_fn` (including one bad input and a quit) runs without error; with `direction="ccw"` the printed boards are the mirrors of the internal boards (checked by capturing `print_fn`); the `TILT!` line appears exactly on tilt plies.
+  - The CLI `sweep` subprocess (`sys.executable`) writes a JSON file that parses.
+- Depends on: M8
 
+## Test promises due by M9 (from _dev/PROMISES.md)
+Checks earlier test reviews asked for. They're the TEST-WRITER's job: add them to this milestone's test file (they may test earlier milestones' code) and tick them `- [x]` in _dev/PROMISES.md. The implementer and the code reviewers ignore this list: it never blocks a code review.
+
+- [ ] M9 (tests): **Check which multiprocessing context is used (Codex's point, kept as a promise).** The marker catches `fork`, but a `forkserver` pool would also pass. In practice forkserver also gives fresh module state, so this is minor. The next test-writer can wrap `multiprocessing.get_context` with monkeypatch to record which method was asked for, and assert it is `"spawn"` (through the public `multiprocessi (from the M8 test review)
+- [ ] M9 (tests): pin per-game player copies in `run_match`: a non-reseedable stateful evaluator (like M8's `CountingEvaluator`) on a match with more than 8 games, `jobs=1` and `jobs=2`; every record equals a lone `play_match_game` with brand-new players, both results are equal without `time`, and the parent's evaluators are untouched (from R50, R51 / M8)
+- [ ] M9 (tests): verify that a full-board draw with a final tilt and no four is excluded from the double-four draw count, using the replay in R52 (from R52 / M8)

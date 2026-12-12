@@ -3,7 +3,7 @@ Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_tilt_four  
 **Status:** running  
-**Updated:** 2026-12-12 17:02
+**Updated:** 2026-12-12 17:04
 
 To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_tilt_four`.
 
@@ -21,7 +21,7 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M6b Batched leaf evaluation with virtual los | done | 2 | 2 | 0 | RESULT: M6b PASSED (461 passed, 3 deselected; node 38 passed) |
 | M7 JS MCTS · impl: junior · tests: junior | done | 1 | 1 | 0 | RESULT: M7 PASSED (406 passed, 3 deselected; node 36 passed) |
 | M8 Rollouts, openings and matches · impl: j | done | 2 | 2 | 0 | RESULT: M8 PASSED (501 passed, 3 deselected; node 38 passed) |
-| M9 Interval experiment tool · impl: junior  | write_test | 0 | 0 | 0 |  |
+| M9 Interval experiment tool · impl: junior  | review_test | 0 | 0 | 0 |  |
 | M10 Interval experiment and play check · imp | implement | 0 | 0 | 0 |  |
 | M11 Network · impl: junior · tests: junior | implement | 0 | 0 | 0 |  |
 | M12 Self-play and shards (single box) · impl | implement | 0 | 0 | 0 |  |
@@ -54,6 +54,8 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M30 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-12 17:04  M9: test validation passed
+- 2026-12-12 17:02  M9: test-writer (codex) attempt 1
 - 2026-12-12 17:02  M9: the test has no [M9] checks yet - the test-writer goes first
 - 2026-12-12 17:02  run started (M9 to M9)
 - 2026-12-12 17:01  M8: _dev compacted for the next milestone: REVIEW + STATUS 39 KB -> 20 KB (history in _dev/archive/)
@@ -139,5 +141,3 @@ I checked the test file against last round's list and against BRIEF's M8 section
 - 2026-12-12 14:10  M7: junior exited 0; orchestrator ftest -> RESULT: M7 PASSED (406 passed, 3 deselected; node 36 passed)
 - 2026-12-12 14:00  M7: junior attempt 1/3
 - 2026-12-12 13:59  M7: test approved - the implementer starts
-- 2026-12-12 13:58  M7: claude reviews the new test
-- 2026-12-12 13:58  M7: test validation passed
