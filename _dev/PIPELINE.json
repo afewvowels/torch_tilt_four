@@ -274,14 +274,26 @@
     },
     "M9": {
       "title": "Interval experiment tool \u00b7 impl: junior \u00b7 tests: junior",
-      "phase": "implement",
+      "phase": "write_test",
       "attempts": 0,
       "review_rounds": 0,
       "escalations": 0,
       "last_ftest": "",
-      "base_commit": "",
+      "base_commit": "49fda1f7d09db6353fc53e5ec6a08a1f27fca615",
       "lane_notes": [],
-      "verdict_misses": 0
+      "verdict_misses": 0,
+      "step_started": {
+        "phase": "write_test",
+        "counters": {
+          "attempts": 0,
+          "test_attempts": 0,
+          "test_esc_tries": 0,
+          "review_rounds": 0,
+          "esc_fixes": 0,
+          "escalations": 0,
+          "verdict_misses": 0
+        }
+      }
     },
     "M10": {
       "title": "Interval experiment and play check \u00b7 impl: keith \u00b7 tests: none",
@@ -615,6 +627,8 @@
     }
   },
   "events": [
+    "2026-12-12 17:02  M9: the test has no [M9] checks yet - the test-writer goes first",
+    "2026-12-12 17:02  run started (M9 to M9)",
     "2026-12-12 17:01  M8: _dev compacted for the next milestone: REVIEW + STATUS 39 KB -> 20 KB (history in _dev/archive/)",
     "2026-12-12 17:01  M8: VERDICT APPROVED",
     "2026-12-12 16:59  M8: codex first pass recommends APPROVED",
@@ -692,9 +706,7 @@
     "2026-12-12 14:00  M7: junior attempt 1/3",
     "2026-12-12 13:59  M7: test approved - the implementer starts",
     "2026-12-12 13:58  M7: claude reviews the new test",
-    "2026-12-12 13:58  M7: test validation passed",
-    "2026-12-12 13:54  M7: test-writer (codex) attempt 1",
-    "2026-12-12 13:54  M7: the test has no [M7] checks yet - the test-writer goes first"
+    "2026-12-12 13:58  M7: test validation passed"
   ],
   "first_pass_turn": 1
 }
