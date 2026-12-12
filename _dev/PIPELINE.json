@@ -284,7 +284,7 @@
     },
     "M7": {
       "title": "JS MCTS \u00b7 impl: junior \u00b7 tests: junior",
-      "phase": "review",
+      "phase": "done",
       "attempts": 1,
       "review_rounds": 1,
       "escalations": 0,
@@ -665,6 +665,8 @@
     }
   },
   "events": [
+    "2026-12-12 14:18  M7: _dev compacted for the next milestone: REVIEW + STATUS 20 KB -> 12 KB (history in _dev/archive/)",
+    "2026-12-12 14:18  M7: VERDICT APPROVED",
     "2026-12-12 14:18  M7: kept 2 open first-pass item(s) in REVIEW.md",
     "2026-12-12 14:12  M7: codex first pass recommends CHANGES",
     "2026-12-12 14:10  M7: review round 1 by codex or gemini then claude",
@@ -742,9 +744,7 @@
     "2026-12-11 15:29  M5a: claude reviews the new test",
     "2026-12-11 15:29  M5a: test validation passed",
     "2026-12-11 15:27  M5a: test-writer (codex) attempt 1",
-    "2026-12-11 15:27  M5a: the test has no [M5a] checks yet - the test-writer goes first",
-    "2026-12-11 15:27  run started (M5a to M5a)",
-    "2026-12-11 15:17  M3: _dev compacted for the next milestone: REVIEW + STATUS 17 KB -> 9 KB (history in _dev/archive/)"
+    "2026-12-11 15:27  M5a: the test has no [M5a] checks yet - the test-writer goes first"
   ],
   "first_pass_turn": 1
 }
