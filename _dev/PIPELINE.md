@@ -2,11 +2,8 @@
 Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_tilt_four  
-**Status:** paused: M8: the test-writer and claude couldn't produce a valid test. Last problems: The test reviewer asked for changes (this list is final):
-$ claude -p --max-turns 60 --allowedTools Read,Grep,Glob,Edit(_dev/REVIEW.md),Edit(//home/keith/ai-pro...
-
-I checked the test file against last round's list and against BRIEF's M8 section. All three required fixes are in, but one line I had m. Needs you; resume with --retry.  
-**Updated:** 2026-12-12 15:01
+**Status:** running  
+**Updated:** 2026-12-12 15:26
 
 To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_tilt_four`.
 
@@ -21,9 +18,9 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M5a Pons wrapper and position sampler · impl | done | 2 | 2 | 0 | RESULT: M5a PASSED (283 passed, 3 deselected; node 1 passed) |
 | M5b Label the 6×7 held-out set with Pons · i | implement | 0 | 0 | 0 |  |
 | M6a Python serial MCTS and the search fixtur | done | 1 | 1 | 0 | RESULT: M6a PASSED (406 passed, 3 deselected; node 20 passed) |
-| M6b Batched leaf evaluation with virtual los | implement | 0 | 0 | 0 |  |
+| M6b Batched leaf evaluation with virtual los | done | 2 | 2 | 0 | RESULT: M6b PASSED (461 passed, 3 deselected; node 38 passed) |
 | M7 JS MCTS · impl: junior · tests: junior | done | 1 | 1 | 0 | RESULT: M7 PASSED (406 passed, 3 deselected; node 36 passed) |
-| M8 Rollouts, openings and matches · impl: j | write_test | 0 | 0 | 0 |  |
+| M8 Rollouts, openings and matches · impl: j | review_test | 0 | 0 | 0 |  |
 | M9 Interval experiment tool · impl: junior  | implement | 0 | 0 | 0 |  |
 | M10 Interval experiment and play check · imp | implement | 0 | 0 | 0 |  |
 | M11 Network · impl: junior · tests: junior | implement | 0 | 0 | 0 |  |
@@ -57,6 +54,9 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M30 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-12 15:26  M8: its test was written but never approved - reviewing it before the build starts
+- 2026-12-12 15:26  run started (M8 to M8)
+- 2026-12-12 15:26  M8: --retry: counters reset, starting again with the junior
 - 2026-12-12 15:01  PAUSED: M8: the test-writer and claude couldn't produce a valid test. Last problems: The test reviewer asked for changes (this list is final):
 $ claude -p --max-turns 60 --allowedTools Read,Grep,Glob,Edit(_dev/REVIEW.md),Edit(//home/keith/ai-pro...
 
@@ -137,6 +137,3 @@ I checked the test file against last round's list and against BRIEF's M8 section
 - 2026-12-11 17:44  M4a: claude reviews the new test
 - 2026-12-11 17:44  M4a: test validation passed
 - 2026-12-11 17:41  M4a: test-writer (codex) attempt 1
-- 2026-12-11 17:41  M4a: the test has no [M4a] checks yet - the test-writer goes first
-- 2026-12-11 17:41  run started (M4a to M4a)
-- 2026-12-11 15:42  M5a: _dev compacted for the next milestone: REVIEW + STATUS 23 KB -> 16 KB (history in _dev/archive/)
