@@ -288,9 +288,3 @@ All milestones:
   - The CLI `sweep` subprocess (`sys.executable`) writes a JSON file that parses.
 - Depends on: M8
 
-## Test promises due by M9 (from _dev/PROMISES.md)
-Checks earlier test reviews asked for. They're the TEST-WRITER's job: add them to this milestone's test file (they may test earlier milestones' code) and tick them `- [x]` in _dev/PROMISES.md. The implementer and the code reviewers ignore this list: it never blocks a code review.
-
-- [ ] M9 (tests): **Check which multiprocessing context is used (Codex's point, kept as a promise).** The marker catches `fork`, but a `forkserver` pool would also pass. In practice forkserver also gives fresh module state, so this is minor. The next test-writer can wrap `multiprocessing.get_context` with monkeypatch to record which method was asked for, and assert it is `"spawn"` (through the public `multiprocessi (from the M8 test review)
-- [ ] M9 (tests): pin per-game player copies in `run_match`: a non-reseedable stateful evaluator (like M8's `CountingEvaluator`) on a match with more than 8 games, `jobs=1` and `jobs=2`; every record equals a lone `play_match_game` with brand-new players, both results are equal without `time`, and the parent's evaluators are untouched (from R50, R51 / M8)
-- [ ] M9 (tests): verify that a full-board draw with a final tilt and no four is excluded from the double-four draw count, using the replay in R52 (from R52 / M8)
