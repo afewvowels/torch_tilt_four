@@ -54,6 +54,9 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M30 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-12 22:47  M12: claude reviews the new test (final say)
+- 2026-12-12 22:47  M12: codex first pass recommends APPROVED
+- 2026-12-12 22:47  M12: codex reviews the new test (first pass)
 - 2026-12-12 22:47  M12: test validation passed
 - 2026-12-12 22:45  M12: test-writer (claude) attempt 2
 - 2026-12-12 22:45  M12: test review: CHANGES
@@ -135,6 +138,3 @@ the `posix_user` purelib (lines 325–326). Port it the same way as `test_M6a.py
 - 2026-12-12 15:39  M8: LANE: test_writer changed `tests/milestones/test_M6a.py`, which isn't theirs to edit - restored it
 - 2026-12-12 15:39  M8: LANE: test_writer changed `tests/milestones/test_M4a.py`, which isn't theirs to edit - restored it
 - 2026-12-12 15:38  M8: test-writer (claude) attempt 3
-- 2026-12-12 15:38  M8: test review: CHANGES
-- 2026-12-12 15:38  M8: claude reviews the new test (final say)
-- 2026-12-12 15:38  M8: codex first pass recommends CHANGES
