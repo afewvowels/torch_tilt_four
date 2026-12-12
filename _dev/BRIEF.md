@@ -289,12 +289,6 @@ All milestones:
   - Sampling from a buffer of tilt-on samples never mirrors (planes equal the stored ones); from tilt-off samples, about half are mirrored (between 40% and 60% over 2,000 draws with a fixed rng), and a mirrored sample's `pi` and `mask` are reversed with its planes.
 - Depends on: M12
 
-## Test promises due by M13 (from _dev/PROMISES.md)
-Checks earlier test reviews asked for. They're the TEST-WRITER's job: add them to this milestone's test file (they may test earlier milestones' code) and tick them `- [x]` in _dev/PROMISES.md. The implementer and the code reviewers ignore this list: it never blocks a code review.
-
-- [ ] M13 (tests): `save_checkpoint` → load keeps the optimizer's per-parameter state: take a real Adam step before saving, assert the state is populated, and compare the restored `optimizer.state_dict()` tensors and param groups (from R61 / M11)
-- [ ] M13 (tests): spy on `runio.atomic_write_bytes` in a `write_shard` test and assert it receives the final `<out_dir>/<id>.npz` path and the complete archive bytes (from R65 / M12)
-
 ## Promises due by M13 (from _dev/PROMISES.md)
 Earlier milestones put these off until now. They are part of this milestone: do each one and tick it `- [x]` in _dev/PROMISES.md. Reviewers treat an open one as a blocking item.
 
