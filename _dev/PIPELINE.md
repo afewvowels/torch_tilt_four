@@ -3,7 +3,7 @@ Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_tilt_four  
 **Status:** running  
-**Updated:** 2026-12-12 14:45
+**Updated:** 2026-12-12 14:47
 
 To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_tilt_four`.
 
@@ -18,7 +18,7 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M5a Pons wrapper and position sampler · impl | done | 2 | 2 | 0 | RESULT: M5a PASSED (283 passed, 3 deselected; node 1 passed) |
 | M5b Label the 6×7 held-out set with Pons · i | implement | 0 | 0 | 0 |  |
 | M6a Python serial MCTS and the search fixtur | done | 1 | 1 | 0 | RESULT: M6a PASSED (406 passed, 3 deselected; node 20 passed) |
-| M6b Batched leaf evaluation with virtual los | escalate | 3 | 0 | 0 | RESULT: M6b FAILED (1 failed, 453 passed, 3 deselected) |
+| M6b Batched leaf evaluation with virtual los | escalate | 3 | 0 | 1 | RESULT: M6b FAILED (1 failed, 453 passed, 3 deselected) |
 | M7 JS MCTS · impl: junior · tests: junior | done | 1 | 1 | 0 | RESULT: M7 PASSED (406 passed, 3 deselected; node 36 passed) |
 | M8 Rollouts, openings and matches · impl: j | implement | 0 | 0 | 0 |  |
 | M9 Interval experiment tool · impl: junior  | implement | 0 | 0 | 0 |  |
@@ -54,6 +54,8 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M30 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-12 14:47  M6b: codex exited 0; orchestrator ftest -> RESULT: M6b FAILED (1 failed, 453 passed, 3 deselected)
+- 2026-12-12 14:45  M6b: escalating to codex
 - 2026-12-12 14:45  M6b: junior used 3 attempts without a pass - escalating
 - 2026-12-12 14:45  M6b: claude exited 0; orchestrator ftest -> RESULT: M6b FAILED (1 failed, 453 passed, 3 deselected)
 - 2026-12-12 14:43  M6b: claude attempt 3/3
@@ -135,5 +137,3 @@ I checked both requests from my last review. The two new terminal tests are in. 
 - 2026-12-11 18:18  M4b: junior attempt 1/3
 - 2026-12-11 18:17  M4b: test approved - the implementer starts
 - 2026-12-11 18:16  M4b: claude reviews the new test
-- 2026-12-11 18:16  M4b: test validation passed
-- 2026-12-11 18:15  M4b: test-writer (codex) attempt 1
