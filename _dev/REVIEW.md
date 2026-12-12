@@ -49,3 +49,6 @@ This is round 2. I read the fix-round diff (`tiltaz/mcts.py` and `tests/test_mct
 **Tests:** I ran `/home/keith/ai-projects/docs/venv/bin/python -m pytest -q && node --test "web/test/*.test.js"`. Pytest gave 461 passed, 3 deselected. Node gave 38 passed, 0 failed.
 
 VERDICT: APPROVED
+
+## Test ideas for later — M8 (from the test review, not blocking; for the test owner)
+- **Check which multiprocessing context is used (Codex's point, kept as a promise).** The marker catches `fork`, but a `forkserver` pool would also pass. In practice forkserver also gives fresh module state, so this is minor. The next test-writer can wrap `multiprocessing.get_context` with monkeypatch to record which method was asked for, and assert it is `"spawn"` (through the public `multiprocessing` API, not the implementer's private names).

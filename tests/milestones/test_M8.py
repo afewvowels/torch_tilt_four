@@ -13,6 +13,7 @@ Expected values come from methods written here, not from the implementation:
 import itertools
 import os
 import random
+import sys
 
 import numpy as np
 import pytest
@@ -42,12 +43,13 @@ def board_state(text, size, tilt_every):
     return TiltState.from_board(size, size, tilt_every, board)
 
 
-def seat_sign(value):
-    """a_seat as P1/P2: accepts the player constants or the labels "P1"/"P2"."""
-    if isinstance(value, str):
-        return {"P1": P1, "P2": P2}[value.upper()]
-    assert int(value) in (P1, P2), value
-    return int(value)
+def check_a_seats(records):
+    """SPEC only says `a_seat` is added, not how it is written. Play order fixes the seat
+    (even g: a is P1, odd g: a is P2), so check one value for every even game, another for
+    every odd game, and that the two differ."""
+    even = {repr(r["a_seat"]) for r in records[0::2]}
+    odd = {repr(r["a_seat"]) for r in records[1::2]}
+    assert len(even) == 1 and len(odd) == 1 and even != odd, (even, odd)
 
 
 def without_time(result):
@@ -142,10 +144,16 @@ class RecordingEvaluator:
         return priors, np.zeros(len(states), dtype=np.float64)
 
 
+# Set (by monkeypatch) in the parent only. A spawned worker re-imports this module and
+# sees None; a forked worker inherits the parent's patched value.
+_PARENT_MARK = None
+
+
 class ChildOnlyEvaluator:
     """Uniform priors, value 0, but refuses to run in the process that built it, so a
-    match only succeeds if its games really run in worker processes. Module level so a
-    spawned child can import it when unpickling."""
+    match only succeeds if its games really run in worker processes; also refuses to run
+    where `_PARENT_MARK` is set, so a forked worker fails too. Module level so a spawned
+    child can import it when unpickling."""
 
     def __init__(self):
         self.parent_pid = os.getpid()
@@ -153,11 +161,32 @@ class ChildOnlyEvaluator:
     def evaluate(self, states):
         if os.getpid() == self.parent_pid:
             raise RuntimeError("evaluated in the parent process")
+        if _PARENT_MARK is not None:
+            raise RuntimeError(f"worker inherited the parent's state (pid {_PARENT_MARK}): "
+                               "not a spawn pool")
         states = list(states)
         priors = np.zeros((len(states), states[0].cols), dtype=np.float64)
         for i, s in enumerate(states):
             legal = s.legal_actions()
             priors[i, legal] = 1.0 / len(legal)
+        return priors, np.zeros(len(states), dtype=np.float64)
+
+
+class CountingEvaluator:
+    """Stateful and not reseedable: call n puts all prior mass on legal[n % len(legal)],
+    value 0. A worker that reuses an evaluator across games (instead of a fresh pickled
+    copy per task) plays different moves from a fresh replay."""
+
+    def __init__(self):
+        self.count = 0
+
+    def evaluate(self, states):
+        states = list(states)
+        priors = np.zeros((len(states), states[0].cols), dtype=np.float64)
+        for i, s in enumerate(states):
+            legal = s.legal_actions()
+            priors[i, legal[self.count % len(legal)]] = 1.0
+            self.count += 1
         return priors, np.zeros(len(states), dtype=np.float64)
 
 
@@ -448,11 +477,16 @@ def match(jobs, tag="fresh"):
     return _MATCHES[(jobs, tag)]
 
 
-def a_points(record):
-    """a's score in one game: 1 win, 0.5 draw, 0 loss."""
+def a_seat_of(g):
+    """a's seat in game g (play order): P1 for even g, P2 for odd g."""
+    return P1 if g % 2 == 0 else P2
+
+
+def a_points(record, g):
+    """a's score in game g: 1 win, 0.5 draw, 0 loss."""
     if record["outcome"] == 0:
         return 0.5
-    return 1.0 if record["outcome"] == seat_sign(record["a_seat"]) else 0.0
+    return 1.0 if record["outcome"] == a_seat_of(g) else 0.0
 
 
 def test_run_match_plays_each_opening_in_both_seats_and_counts_add_up():
@@ -461,25 +495,22 @@ def test_run_match_plays_each_opening_in_both_seats_and_counts_add_up():
     assert set(result) == MATCH_KEYS
     records = result["records"]
     assert result["games"] == 2 * len(ops) == len(records) == 6
-    for o in ops:
-        mine = [r for r in records if [int(c) for c in r["moves"][:2]] == o]
-        assert sorted(seat_sign(r["a_seat"]) for r in mine) == [P2, P1], o
     # Play order: opening k is games 2k (a as P1) and 2k+1 (a as P2).
     for g, r in enumerate(records):
         assert [int(c) for c in r["moves"][:2]] == ops[g // 2], g
-        assert seat_sign(r["a_seat"]) == (P1 if g % 2 == 0 else P2), g
+    check_a_seats(records)
     assert "alpha-roll" in str(result["a"]) and "beta-roll" in str(result["b"])
     for r in records:
         assert set(r) == GAME_KEYS | SEED_KEYS
         check_game_record(r, RULES, [int(c) for c in r["moves"][:2]])
-    points = [a_points(r) for r in records]
+    points = [a_points(r, g) for g, r in enumerate(records)]
     assert result["a_wins"] == points.count(1.0)
     assert result["b_wins"] == points.count(0.0)
     assert result["draws"] == points.count(0.5)
     assert result["a_wins"] + result["b_wins"] + result["draws"] == result["games"]
     assert result["a_score"] == pytest.approx(sum(points) / 6, abs=1e-12)
-    as_p1 = [a_points(r) for r in records if seat_sign(r["a_seat"]) == P1]
-    as_p2 = [a_points(r) for r in records if seat_sign(r["a_seat"]) == P2]
+    as_p1 = points[0::2]
+    as_p2 = points[1::2]
     assert result["a_as_p1_score"] == pytest.approx(sum(as_p1) / 3, abs=1e-12)
     assert result["a_as_p2_score"] == pytest.approx(sum(as_p2) / 3, abs=1e-12)
     assert result["decided_by_tilt"] == sum(1 for r in records if r["decided_by_tilt"])
@@ -496,11 +527,11 @@ def test_run_match_with_a_non_reseedable_opponent_counts_add_up():
     result = mod.run_match(a, b, (5, 5, 4), ops, 11)
     assert result["games"] == len(result["records"]) == 4
     assert result["a_wins"] + result["b_wins"] + result["draws"] == 4
-    points = [a_points(r) for r in result["records"]]
+    points = [a_points(r, g) for g, r in enumerate(result["records"])]
     assert result["a_score"] == pytest.approx(sum(points) / 4, abs=1e-12)
+    check_a_seats(result["records"])
     for g, r in enumerate(result["records"]):
         assert [int(c) for c in r["moves"][:2]] == ops[g // 2], g
-        assert seat_sign(r["a_seat"]) == (P1 if g % 2 == 0 else P2), g
         assert r["select_seed"] == 11 * 1_000_003 + g
         check_game_record(r, (5, 5, 4), [int(c) for c in r["moves"][:2]])
 
@@ -521,8 +552,10 @@ def test_run_match_jobs_2_equals_jobs_1():
     assert without_time(match(2)) == without_time(match(1))
 
 
-def test_run_match_jobs_2_runs_games_in_worker_processes():
-    """jobs=2 must really play in a spawn pool: these evaluators raise in the parent."""
+def test_run_match_jobs_2_runs_games_in_spawned_worker_processes(monkeypatch):
+    """jobs=2 must really play in a spawn pool: these evaluators raise in the parent, and
+    in any worker that inherited the parent's module state (a fork pool)."""
+    monkeypatch.setattr(sys.modules[__name__], "_PARENT_MARK", os.getpid())
     mod = arena()
     a = mod.Player("alpha-child", ChildOnlyEvaluator(), 4)
     b = mod.Player("beta-child", ChildOnlyEvaluator(), 4)
@@ -533,6 +566,50 @@ def test_run_match_jobs_2_runs_games_in_worker_processes():
     # Sanity: the same match in-process hits the parent-pid guard.
     with pytest.raises(RuntimeError):
         mod.run_match(a, b, RULES, [[0, 1]], 0, jobs=1)
+
+
+def counting_players():
+    mod = arena()
+    return (mod.Player("count-a", CountingEvaluator(), 4, temperature=0.0),
+            mod.Player("count-b", CountingEvaluator(), 4, temperature=0.0))
+
+
+def test_run_match_jobs_2_gives_each_game_fresh_copies_of_the_players():
+    """No evaluator state is shared between games or with the parent: each record equals a
+    lone game with brand-new players, and the parent's evaluators are never called."""
+    mod = arena()
+    ops = [[0, 1], [2, 3]]
+    a, b = counting_players()
+    result = mod.run_match(a, b, RULES, ops, 5, jobs=2)
+    assert result["games"] == len(result["records"]) == 4
+    assert a.evaluator.count == 0 and b.evaluator.count == 0
+    fresh = []
+    for g, record in enumerate(result["records"]):
+        assert record["select_seed"] == 5 * 1_000_003 + g
+        fa, fb = counting_players()
+        p1, p2 = (fa, fb) if a_seat_of(g) == P1 else (fb, fa)
+        alone = mod.play_match_game(p1, p2, RULES, ops[g // 2],
+                                    np.random.default_rng(record["select_seed"]))
+        fresh.append(alone)
+        assert {k: record[k] for k in GAME_KEYS} == alone, g
+    # Teeth: carrying the counters over from game to game changes at least one game, so a
+    # worker that reused its evaluators would be caught above.
+    assert counting_games_differ_when_carried(ops, 5)
+
+
+def counting_games_differ_when_carried(ops, seed):
+    """Reference loop: fresh CountingEvaluators per game vs one pair carried through."""
+    shared = (CountingEvaluator(), CountingEvaluator())
+    fresh_moves, carried_moves = [], []
+    for g in range(2 * len(ops)):
+        for out, (ea, eb) in ((fresh_moves, (CountingEvaluator(), CountingEvaluator())),
+                              (carried_moves, shared)):
+            a_spec, b_spec = (ea, 4, 0.0, False), (eb, 4, 0.0, False)
+            specs = (a_spec, b_spec) if a_seat_of(g) == P1 else (b_spec, a_spec)
+            record, _ = reference_game(*specs, RULES, ops[g // 2],
+                                       np.random.default_rng(seed * 1_000_003 + g))
+            out.append(record["moves"])
+    return fresh_moves != carried_moves
 
 
 def test_run_match_rejects_one_evaluator_shared_by_both_players():
@@ -555,7 +632,7 @@ def test_self_match_records_carry_the_formula_seeds_and_replay_alone():
         assert record["b_eval_seed"] == select + 500_000
         opening = [int(c) for c in record["moves"][:2]]
         assert opening in ops
-        a_first = seat_sign(record["a_seat"]) == P1
+        a_first = a_seat_of(g) == P1
         # (1) play_match_game alone, with reseeded players.
         a, b = rollout_players()
         a.evaluator.reseed(record["a_eval_seed"])

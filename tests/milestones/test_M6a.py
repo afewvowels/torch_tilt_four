@@ -580,6 +580,34 @@ def test_promise_make_fixtures_drops_the_pythonuserbase_fallback():
     assert "PYTHONUSERBASE" not in source
 
 
+def test_promise_make_fixtures_adds_no_user_site_path(monkeypatch, tmp_path):
+    """Behaviour, not text (from R45, R48 / M6b): with `tiltaz` unimportable,
+    `_ensure_tiltaz` puts the checkout root first on sys.path and adds no
+    `site.getusersitepackages()` path (the patched sentinel or the real one)."""
+    import site
+    import types
+
+    from scripts import make_fixtures
+
+    real = site.getusersitepackages()
+    sentinel = str(tmp_path / "usersite")
+    monkeypatch.setattr(site, "getusersitepackages", lambda: sentinel)
+    # User site counts as on (as in a plain interpreter), whatever this run's flags say.
+    flags = {name: getattr(sys.flags, name) for name in dir(sys.flags)
+             if not name.startswith("_") and not callable(getattr(sys.flags, name))}
+    flags["no_user_site"] = 0
+    monkeypatch.setattr(sys, "flags", types.SimpleNamespace(**flags))
+    monkeypatch.setattr(sys, "path", [p for p in sys.path if p not in (str(ROOT), real)])
+    monkeypatch.setitem(sys.modules, "tiltaz", None)  # `import tiltaz` -> ImportError
+    try:
+        make_fixtures._ensure_tiltaz()
+    except ImportError:
+        pass
+    assert sentinel not in sys.path
+    assert real not in sys.path
+    assert sys.path[0] == str(ROOT)
+
+
 def test_promise_fixture_makers_seed_every_rng_with_1234(monkeypatch):
     """(from R28 / M4a)"""
     from scripts import make_fixtures
