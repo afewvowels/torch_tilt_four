@@ -1,7 +1,7 @@
 {
   "mod": "torch_tilt_four",
   "started": "2026-12-11 10:48",
-  "status": "running",
+  "status": "idle",
   "note": "",
   "order": [
     "M0",
@@ -292,18 +292,6 @@
       "base_commit": "f296c08d3a1bef0667e1c9837e820664ef64f342",
       "lane_notes": [],
       "verdict_misses": 0,
-      "step_started": {
-        "phase": "review",
-        "counters": {
-          "attempts": 1,
-          "test_attempts": 1,
-          "test_esc_tries": 0,
-          "review_rounds": 0,
-          "esc_fixes": 0,
-          "escalations": 0,
-          "verdict_misses": 0
-        }
-      },
       "test_attempts": 1,
       "test_author": "codex",
       "agent_errors": 0,
@@ -665,6 +653,7 @@
     }
   },
   "events": [
+    "2026-12-12 14:18  finished the requested range (M7 to M7)",
     "2026-12-12 14:18  M7: _dev compacted for the next milestone: REVIEW + STATUS 20 KB -> 12 KB (history in _dev/archive/)",
     "2026-12-12 14:18  M7: VERDICT APPROVED",
     "2026-12-12 14:18  M7: kept 2 open first-pass item(s) in REVIEW.md",
@@ -743,8 +732,7 @@
     "2026-12-11 15:31  M5a: test approved - the implementer starts",
     "2026-12-11 15:29  M5a: claude reviews the new test",
     "2026-12-11 15:29  M5a: test validation passed",
-    "2026-12-11 15:27  M5a: test-writer (codex) attempt 1",
-    "2026-12-11 15:27  M5a: the test has no [M5a] checks yet - the test-writer goes first"
+    "2026-12-11 15:27  M5a: test-writer (codex) attempt 1"
   ],
   "first_pass_turn": 1
 }
