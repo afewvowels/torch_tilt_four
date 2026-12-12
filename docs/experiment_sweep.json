@@ -1,0 +1,86 @@
+[
+  {
+    "interval": 0,
+    "games": 48,
+    "p1_win": 0.5625,
+    "p2_win": 0.3958333333333333,
+    "draw": 0.041666666666666664,
+    "mean_plies": 34.895833333333336,
+    "decided_by_tilt": 0.0,
+    "tilt_win_trigger": 0.0,
+    "tilt_win_other": 0.0,
+    "tilt_draw": 0.0
+  },
+  {
+    "interval": 2,
+    "games": 48,
+    "p1_win": 0.375,
+    "p2_win": 0.5625,
+    "draw": 0.0625,
+    "mean_plies": 15.3125,
+    "decided_by_tilt": 0.3125,
+    "tilt_win_trigger": 0.22916666666666666,
+    "tilt_win_other": 0.020833333333333332,
+    "tilt_draw": 0.0625
+  },
+  {
+    "interval": 3,
+    "games": 48,
+    "p1_win": 0.7083333333333334,
+    "p2_win": 0.2708333333333333,
+    "draw": 0.020833333333333332,
+    "mean_plies": 13.4375,
+    "decided_by_tilt": 0.2916666666666667,
+    "tilt_win_trigger": 0.2708333333333333,
+    "tilt_win_other": 0.0,
+    "tilt_draw": 0.020833333333333332
+  },
+  {
+    "interval": 4,
+    "games": 48,
+    "p1_win": 0.5625,
+    "p2_win": 0.375,
+    "draw": 0.0625,
+    "mean_plies": 16.9375,
+    "decided_by_tilt": 0.16666666666666666,
+    "tilt_win_trigger": 0.10416666666666667,
+    "tilt_win_other": 0.0,
+    "tilt_draw": 0.0625
+  },
+  {
+    "interval": 5,
+    "games": 48,
+    "p1_win": 0.5,
+    "p2_win": 0.3958333333333333,
+    "draw": 0.10416666666666667,
+    "mean_plies": 17.041666666666668,
+    "decided_by_tilt": 0.2916666666666667,
+    "tilt_win_trigger": 0.1875,
+    "tilt_win_other": 0.0,
+    "tilt_draw": 0.10416666666666667
+  },
+  {
+    "interval": 6,
+    "games": 48,
+    "p1_win": 0.4166666666666667,
+    "p2_win": 0.5,
+    "draw": 0.08333333333333333,
+    "mean_plies": 20.5,
+    "decided_by_tilt": 0.2708333333333333,
+    "tilt_win_trigger": 0.1875,
+    "tilt_win_other": 0.0,
+    "tilt_draw": 0.08333333333333333
+  },
+  {
+    "interval": 8,
+    "games": 48,
+    "p1_win": 0.4791666666666667,
+    "p2_win": 0.3958333333333333,
+    "draw": 0.125,
+    "mean_plies": 20.333333333333332,
+    "decided_by_tilt": 0.2916666666666667,
+    "tilt_win_trigger": 0.14583333333333334,
+    "tilt_win_other": 0.020833333333333332,
+    "tilt_draw": 0.125
+  }
+]
