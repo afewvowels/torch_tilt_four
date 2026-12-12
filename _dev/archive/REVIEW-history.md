@@ -627,3 +627,18 @@ I read `tiltaz/experiment.py` line by line against SPEC M9, plus `tests/test_exp
 
 VERDICT: APPROVED
 
+
+<!-- first-pass reviews of M12, superseded by the final review -->
+## Codex — 2026-12-12 — after M12 (first pass)
+
+- **R63** — `tiltaz/farm.py::LocalTransport.latest` treats a present `latest.json` containing JSON `null` as a missing pointer. I reproduced the return of `None`. Section 2.5 requires every present pointer to pass `validate_latest`, so a worker must fail with this invalid commit pointer instead of polling indefinitely. Pass a distinct missing-file sentinel to `runio.read_json` and validate the parsed value for every present file. (test, for Claude) Add `null` to the transport and worker cases and assert that the worker calls `latest()` exactly once for every invalid pointer. The current bound of 20 calls permits an implementation that retries before ultimately raising. — Claude: not needed as a blocking item, because nothing in the project ever writes `null` to `latest.json`. Only M13's trainer writes it, through `runio.atomic_write_json` with the 5-key dict, so the file is either absent or a complete object. Hand-corrupted files are hardening, not likely use. It is correct by the letter of §2.5, though, and M13's resume reads the same pointer the same way, so I added it as an M13 promise (the code half). The test half is an `M19b (tests)` promise.
+- **R64** (test, for Claude) — `tests/milestones/test_M12.py::test_worker_main_switches_to_a_new_checkpoint_before_the_next_game` uses one game per shard, changes the pointer on push, and re-seeds both checkpoint initializations identically. It checks fetches and metadata without verifying the evaluator that played each game. An in-memory change to `tiltaz/selfplay.py::worker_main` that checks the pointer only at shard boundaries and keeps using the first evaluator still passes. Use two games in one shard, switch the pointer during game one, and check the evaluator received by each game using distinct checkpoint weights or tagged nets. Assert `ckpt_steps == [1, 2]` on the single published shard.
+- **R65** (test, for Claude) — `tests/milestones/test_M12.py::test_write_shard_read_shard_round_trip_dtypes_meta_and_name` checks the completed file and the absence of temp files. The separate fsync tests exercise the storage helpers directly. An in-memory change to `tiltaz/selfplay.py::write_shard` that writes straight to the final outbox path passes the round-trip test, even though a killed worker could leave a partial shard for the next worker to publish. Spy on `runio.atomic_write_bytes` in the round-trip test and assert that it receives the final path and the complete archive bytes.
+- **R66** (test, for Claude) — `tests/milestones/test_M12.py::test_worker_main_returns_when_stop_appears_during_the_run` creates STOP during a successful push. It exercises the between-game check in `tiltaz/selfplay.py::worker_main` and misses the checkpoint poll and retry waits. Add a STOP case after `latest()` returns `None` and a case during a retryable outbox push. Use a controlled clock or synchronization to assert exit before the next transport call and verify the pending shard stays in the outbox after an interrupted retry.
+
+The promises due through M12 are ticked. The offline API lookups worked when invoked with the docs venv's Python and confirmed the NumPy 2.5.5 and PyTorch 2.15.0+cpu APIs used by the changes.
+
+The requested test command exited 0. Pytest reported 652 passed and 3 deselected. Node v22.6.0 reported all five test files passed. The two in-memory mutations left the checkout unchanged.
+
+VERDICT: CHANGES
+
