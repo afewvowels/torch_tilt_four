@@ -287,7 +287,4 @@ All milestones:
 ## Test promises due by M6b (from _dev/PROMISES.md)
 Checks earlier test reviews asked for. They're the TEST-WRITER's job: add them to this milestone's test file (they may test earlier milestones' code) and tick them `- [x]` in _dev/PROMISES.md. The implementer and the code reviewers ignore this list: it never blocks a code review.
 
-- [ ] M6b (tests): Add a `NetEvaluator` test: it should run under no-grad (`torch.is_grad_enabled()` false inside the net's forward), give zero prior to illegal columns, and return priors that sum to 1. (from the M6a test review)
 - [ ] M6b (tests): `tests/milestones/test_M4a.py::test_script_reproduces_committed_fixture_bytes_twice` still hands the subprocess `tiltaz` through a `PYTHONUSERBASE` user base, so `_ensure_tiltaz` keeps a `site.getusersitepackages()` fallback for it. Retire or port that test (M6a's grader already covers the PYTHONPATH route), then the implementer drops the user-site fallback (from U16 / M6a)
-- [ ] M6b (tests): `NetEvaluator` uses both heads. Use a deterministic net with distinct non-uniform logits and distinct signed values for two states, check that the batch equals the stacked `encode()`s, and check that each prior row equals the masked softmax and each value is exact (from R33 / M6a)
-- [ ] M6b (tests): root noise consumes the caller's generator. Run two searches with one shared `rng` and check that the two root prior vectors match two successive `dirichlet` draws from an independently seeded generator (from R34 / M6a)
