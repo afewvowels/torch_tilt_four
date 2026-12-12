@@ -201,7 +201,7 @@
     },
     "M6b": {
       "title": "Batched leaf evaluation with virtual loss \u00b7 impl: claude \u00b7 tests: claude",
-      "phase": "review_test",
+      "phase": "write_test",
       "attempts": 0,
       "review_rounds": 0,
       "escalations": 0,
@@ -215,12 +215,12 @@
       "test_esc_tries": 0,
       "test_author": "claude",
       "agent_errors": 0,
-      "test_feedback": "",
-      "test_asked": "",
+      "test_feedback": "The test reviewer asked for changes (this list is final):\nlueError` on a terminal root. Nothing else in the M6b file needs to change.\n\n2. **Later (not blocking): the M4a `PYTHONUSERBASE` promise.** I'm keeping Codex's point but deferring it. `test_M4a.py::test_script_reproduces_committed_fixture_bytes_twice` still uses `PYTHONUSERBASE`. `test_M6a.py:544` already covers the same byte reproduction through `PYTHONPATH`, plus `search.json`. So the M4a test can simply be retired, with the orchestrator's authorization, since the M4a file is outside this test-writer's reach. None of M6b's acceptance checks depend on it, and the implementer doesn't act on promises. It only has to land before anyone removes the user-site fallback in `_ensure_tiltaz`.\n   - Housekeeping: `_dev/PROMISES.md` has this promise twice, ticked on line 31 and unticked on line 35. Leave it unticked until it is actually done.\n\n3. **Optional, dropped: checking final per-edge `N`/`W`.** `SearchResult` only exposes `visits`, `q` and `priors`, so per-edge `W` and deeper edges can't be tested through the names SPEC fixes. The parts that can be tested already are:\n   - Root `N` per column matches the independent reference.\n   - Root `q` matches to 1e-12.\n   - The full sequence of evaluator calls must equal the reference's for every batch, including 300 sims. Any leftover virtual loss on an edge that gets revisited, or a wrong-sign backup, changes a later selection and fails this.\n\n   A stale value on a deep edge that is never revisited can't be seen from outside, so it isn't worth chasing.\n\n**On the five criteria:**\n\n- **Coverage:** every M6b acceptance check has a test.\n  - `search.json` with `leaf_batch=1`, and that path makes one state per call.\n  - The empty 7\u00d77 board with `leaf_batch=8` and 64 sims: some call has at least 2 states, no call has more than 8, no duplicate nodes in a call, 64 root visits, and no virtual loss left at the root.\n  - Win-in-one and the M6a value-sign positions at 800 sims.\n  - No terminal state reaches the evaluator, on R2\u2013R5.\n- **Teeth:** strong. The tests also check that batches are keyed by tree node, not by board (a transposition case is asserted to occur), that the last batch is shortened (61 and 50 sims), and that terminal leaves are backed up at once (two hand-worked cases). A serial-only search, de-duplication by board, or a delayed terminal backup would each fail.\n- **Fairness:** the tests use only public names (`MCTS`, `SearchResult`, the evaluators, `select_action`). The reference search is written independently in the test file. One point SPEC leaves open is how terminal leaves count against a batch. The reference is never used where that matters, and the terminal-leaf tests use `sims=2`, where every reading agrees.\n- **Safety:** the file writes nothing, reads only the committed `search.json`, and doesn't rely on any other test.\n- **Speed:** Codex's run before implementation took 2.32 seconds (6 pass, 35 fail). How long the batched search takes once it exists hasn't been measured yet.\n\nVERDICT: CHANGES\n\n",
+      "test_asked": "lueError` on a terminal root. Nothing else in the M6b file needs to change.\n\n2. **Later (not blocking): the M4a `PYTHONUSERBASE` promise.** I'm keeping Codex's point but deferring it. `test_M4a.py::test_script_reproduces_committed_fixture_bytes_twice` still uses `PYTHONUSERBASE`. `test_M6a.py:544` already covers the same byte reproduction through `PYTHONPATH`, plus `search.json`. So the M4a test can simply be retired, with the orchestrator's authorization, since the M4a file is outside this test-writer's reach. None of M6b's acceptance checks depend on it, and the implementer doesn't act on promises. It only has to land before anyone removes the user-site fallback in `_ensure_tiltaz`.\n   - Housekeeping: `_dev/PROMISES.md` has this promise twice, ticked on line 31 and unticked on line 35. Leave it unticked until it is actually done.\n\n3. **Optional, dropped: checking final per-edge `N`/`W`.** `SearchResult` only exposes `visits`, `q` and `priors`, so per-edge `W` and deeper edges can't be tested through the names SPEC fixes. The parts that can be tested already are:\n   - Root `N` per column matches the independent reference.\n   - Root `q` matches to 1e-12.\n   - The full sequence of evaluator calls must equal the reference's for every batch, including 300 sims. Any leftover virtual loss on an edge that gets revisited, or a wrong-sign backup, changes a later selection and fails this.\n\n   A stale value on a deep edge that is never revisited can't be seen from outside, so it isn't worth chasing.\n\n**On the five criteria:**\n\n- **Coverage:** every M6b acceptance check has a test.\n  - `search.json` with `leaf_batch=1`, and that path makes one state per call.\n  - The empty 7\u00d77 board with `leaf_batch=8` and 64 sims: some call has at least 2 states, no call has more than 8, no duplicate nodes in a call, 64 root visits, and no virtual loss left at the root.\n  - Win-in-one and the M6a value-sign positions at 800 sims.\n  - No terminal state reaches the evaluator, on R2\u2013R5.\n- **Teeth:** strong. The tests also check that batches are keyed by tree node, not by board (a transposition case is asserted to occur), that the last batch is shortened (61 and 50 sims), and that terminal leaves are backed up at once (two hand-worked cases). A serial-only search, de-duplication by board, or a delayed terminal backup would each fail.\n- **Fairness:** the tests use only public names (`MCTS`, `SearchResult`, the evaluators, `select_action`). The reference search is written independently in the test file. One point SPEC leaves open is how terminal leaves count against a batch. The reference is never used where that matters, and the terminal-leaf tests use `sims=2`, where every reading agrees.\n- **Safety:** the file writes nothing, reads only the committed `search.json`, and doesn't rely on any other test.\n- **Speed:** Codex's run before implementation took 2.32 seconds (6 pass, 35 fail). How long the batched search takes once it exists hasn't been measured yet.\n\nVERDICT: CHANGES\n\n",
       "owner": "",
       "esc_fixes": 0,
       "step_started": {
-        "phase": "review_test",
+        "phase": "write_test",
         "counters": {
           "attempts": 0,
           "test_attempts": 1,
@@ -615,6 +615,10 @@
     }
   },
   "events": [
+    "2026-12-12 14:33  M6b: test review: CHANGES",
+    "2026-12-12 14:32  M6b: claude reviews the new test (final say)",
+    "2026-12-12 14:32  M6b: codex first pass recommends CHANGES",
+    "2026-12-12 14:19  M6b: codex reviews the new test (first pass)",
     "2026-12-12 14:19  M6b: its test was written but never approved - reviewing it before the build starts",
     "2026-12-12 14:19  run started (M6b to M6b)",
     "2026-12-12 14:19  M6b: --retry: counters reset, starting again with the junior",
@@ -690,11 +694,7 @@
     "2026-12-11 15:42  M5a: VERDICT APPROVED",
     "2026-12-11 15:40  M5a: codex first pass recommends CHANGES",
     "2026-12-11 15:39  M5a: review round 2 by codex or gemini then claude",
-    "2026-12-11 15:39  M5a: claude exited 0; orchestrator ftest -> RESULT: M5a PASSED (283 passed, 3 deselected; node 1 passed)",
-    "2026-12-11 15:37  M5a: claude attempt 2/3 (fixing review items)",
-    "2026-12-11 15:37  M5a: VERDICT CHANGES",
-    "2026-12-11 15:37  M5a: kept 1 open first-pass item(s) in REVIEW.md",
-    "2026-12-11 15:35  M5a: codex first pass recommends CHANGES"
+    "2026-12-11 15:39  M5a: claude exited 0; orchestrator ftest -> RESULT: M5a PASSED (283 passed, 3 deselected; node 1 passed)"
   ],
   "first_pass_turn": 1
 }

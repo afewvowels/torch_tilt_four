@@ -241,7 +241,7 @@ All milestones:
 - M5b: Label the 6×7 held-out set with Pons · impl: keith · tests: junior (later)
 - M6a: Python serial MCTS and the search fixture · impl: claude · tests: claude (done)
 - M6b: Batched leaf evaluation with virtual loss · impl: claude · tests: claude (this one)
-- M7: JS MCTS · impl: junior · tests: junior (later)
+- M7: JS MCTS · impl: junior · tests: junior (done)
 - M8: Rollouts, openings and matches · impl: junior · tests: claude (later)
 - M9: Interval experiment tool · impl: junior · tests: junior (later)
 - M10: Interval experiment and play check · impl: keith · tests: none (later)
@@ -284,3 +284,7 @@ All milestones:
   - Recording evaluator: no terminal state is ever passed in, with `leaf_batch=8`, on R2–R5 starts.
 - Depends on: M6a
 
+## Test promises due by M6b (from _dev/PROMISES.md)
+Checks earlier test reviews asked for. They're the TEST-WRITER's job: add them to this milestone's test file (they may test earlier milestones' code) and tick them `- [x]` in _dev/PROMISES.md. The implementer and the code reviewers ignore this list: it never blocks a code review.
+
+- [ ] M6b (tests): `tests/milestones/test_M4a.py::test_script_reproduces_committed_fixture_bytes_twice` still hands the subprocess `tiltaz` through a `PYTHONUSERBASE` user base, so `_ensure_tiltaz` keeps a `site.getusersitepackages()` fallback for it. Retire or port that test (M6a's grader already covers the PYTHONPATH route), then the implementer drops the user-site fallback (from U16 / M6a)
