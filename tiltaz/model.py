@@ -133,8 +133,7 @@ def load_net(path, device="cpu"):
     callers (M13's trainer resume) can read step/ledger/optimizer from it.
     """
     ckpt = torch.load(path, map_location=device, weights_only=True)
-    cfg = ckpt["config"]
-    net = TiltNet(blocks=cfg["blocks"], channels=cfg["channels"])
+    net = make_net(ckpt["config"])  # R62: the one place a config becomes a net
     net.load_state_dict(ckpt["model"])
     net.to(device)
     net.eval()

@@ -1,5 +1,5 @@
-# BRIEF for M11
-Written by the orchestrator from SPEC.md for this milestone: the shared rules, then M11's own section. The full SPEC (every milestone) is _dev/SPEC.md; you shouldn't need it.
+# BRIEF for M12
+Written by the orchestrator from SPEC.md for this milestone: the shared rules, then M12's own section. The full SPEC (every milestone) is _dev/SPEC.md; you shouldn't need it.
 
 
 The plan. Follows `_dev/OUTLINE.md` (approved, with the user's answers from `_dev/OUTLINE-NOTES.md` folded in). `_dev/DECISIONS.md` overrides this file.
@@ -245,8 +245,8 @@ All milestones:
 - M8: Rollouts, openings and matches · impl: junior · tests: claude (done)
 - M9: Interval experiment tool · impl: junior · tests: junior (done)
 - M10: Interval experiment and play check · impl: keith · tests: none (later)
-- M11: Network · impl: junior · tests: junior (this one)
-- M12: Self-play and shards (later)
+- M11: Network · impl: junior · tests: junior (done)
+- M12: Self-play and shards (this one)
 - M13: Trainer with exactly-once ingest and resume (later)
 - M14: Held-out sets and accuracy · impl: junior · tests: junior (later)
 - M14b: Generate the 4×5 held-out set · impl: keith · tests: junior (later)
@@ -275,15 +275,21 @@ All milestones:
 - M29: Ship-ready build · impl: junior · tests: junior (later)
 - M30: Deploy and live verification · impl: keith · tests: none (later)
 
-### M11: Network · impl: junior · tests: junior
-- Build: `tiltaz/model.py`.
-  - `TiltNet(blocks=6, channels=64)`: stem `Conv2d(4, C, 3, padding=1)` → `BatchNorm2d` → ReLU; `blocks` residual blocks (conv3x3-BN-ReLU-conv3x3-BN, add the input, ReLU); policy head: `Conv2d(C, 2, 1)` → `BatchNorm2d(2)` → ReLU → `[B,2,R,C]`, then concatenate the mean and the max over rows → `[B,4,C]` → `Conv1d(4, 1, 1)` → `[B, C]` logits; value head: global average pool → `Linear(C, 64)` → ReLU → `Linear(64, 1)` → `tanh` → `[B, 1]`. `forward(x)` returns `(policy_logits, value)`. No layer may depend on `rows` or `cols`.
-  - `make_net(cfg)` uses `cfg["blocks"]`, `cfg["channels"]`.
-  - `save_checkpoint(path, net, optimizer, step, cfg, *, ledger=None)` writes the §2.5 dict (`rows`, `cols`, `tilt_intervals` from `cfg`) through `runio.atomic_write_bytes` (`torch.save` into a `BytesIO`); `ledger=None` stores the empty ledger, otherwise a copy of the given one. This is the only checkpoint writer. `load_net(path, device)` builds the net from the stored config, loads weights, sets `eval()`, returns `(net, ckpt_dict)`.
-- Acceptance checks:
-  - Output shapes for 6×7, 7×7 and 4×4 inputs with the same weights; values in [-1, 1].
-  - The default net has fewer than 600,000 parameters; the `tilt_4x4` net fewer than 60,000.
-  - `save_checkpoint` → `load_net` gives identical outputs; no `.tmp_` files left; the dict's keys are exactly the §2.5 ones; a given ledger comes back unchanged.
-  - `NetEvaluator(net)` (M6a) on an untrained net gives priors that sum to 1 and are 0 on full columns, for P1 and P2 to move, tilt on and off.
-- Depends on: M0, M6a
+### M12: Self-play and shards (single box) · impl: claude · tests: claude
+- Build: `tiltaz/selfplay.py` and the local part of `tiltaz/farm.py`, following Hex SPEC M8 with these differences:
+  - `play_game(evaluator, rules, cfg, rng)` with `rules = (rows, cols, tilt_every)`: plays one game from the empty board with `MCTS(evaluator, cfg c_puct/dirichlet/leaf_batch)` and `add_noise=True`, `sims = cfg["sims_selfplay"]`. Before each move it records `rel = board * to_move`, `until = plies_until_tilt()`, `interval = tilt_every`, `mask = legal_mask()`, `pi = visits / sum(visits)`. Move choice: `select_action`, temperature 1 for plies `< cfg["temp_moves"]`, else 0. At the end `z` = +1 for positions whose side to move won, -1 lost, 0 for a draw. Returns `(samples, record)` with `samples = {"rel", "until", "interval", "pi", "mask", "z"}` and `record = {"moves", "outcome", "tilt_every"}`.
+  - `new_shard_id`, `write_shard`, `read_shard`, `validate_shard` per §2.5 (`write_shard` fills `meta.intervals` and `meta.game_lengths` from the games and raises `ValueError` if the worker name fails `WORKER_RE`). The CLI rejects a `--worker` that fails `WORKER_RE` (exit 2).
+  - `runio.validate_latest` per §2.5 (this milestone owns it).
+  - In `farm.py`: the exception classes (§2.2) and `LocalTransport(run_dir)` as Hex M8 (`latest()`, `fetch_checkpoint(info)` with sha256 check, `push_shard` via `publish_no_replace`), except that `latest()` passes the parsed pointer through `validate_latest(obj, cfg rows, cfg cols)` and `fetch_checkpoint(info)` calls it again on `info` before reading any file; `worker_main` treats that `ValueError` as fatal (exits non-zero) per §2.5's failure classes.
+  - `worker_main(transport, run, worker, cfg, device="cpu", max_shards=None, outbox=None, seed=None, stop_path=None, retry_wait=15)`: exactly Hex M8's loop and error rules, except that each game's `tilt_every = int(rng.choice(cfg["tilt_intervals"]))` and `rules = (cfg["rows"], cfg["cols"], tilt_every)`.
+  - CLI (local form): `python -m tiltaz.selfplay runs/<run> --worker NAME [--shards K] [--device cpu] [--seed S]`, as Hex M8. M19b adds the remote form.
+- Acceptance checks (`StubEvaluator` or a tiny untrained net, 4×4, small sims):
+  - Shapes and dtypes per §2.5; each `pi` row sums to 1 and is 0 wherever `mask` is 0; consecutive `z` values are negatives of each other (or all 0 for a drawn game), **including across a tilt ply**; `until` and `interval` match the replayed states.
+  - With `tilt_intervals = [2, 3]`, over 20 games both intervals occur, and `meta.intervals` lists each game's interval.
+  - A recorded game replays legally, and its outcome matches the first position's `z` (P1 to move: `z = +1` iff P1 won, 0 iff draw).
+  - `write_shard` → `read_shard` round-trips with identical arrays **and dtypes** (`mask` is `uint8`, no `planes` key); the file name matches `^[A-Za-z0-9-]+_[0-9a-f]{32}\.npz$`; a real self-play shard passes `validate_shard`.
+  - `validate_shard` rejects each of these (built by editing a valid 2-game shard and re-saving it, then `read_shard` → `validate_shard`): one game's per-position `interval` rows changed to a value **not** in `tilt_intervals` while `meta.intervals` still looks valid; `interval` rows not matching `meta.intervals[g]`; `game_lengths` not summing to `T`; an `until` value off by one; a `rel` with the wrong piece count for its ply; a `rel` cell equal to 2 (piece count unchanged: replace a 1); a `mask` value 2; a `mask` 0 on a column whose top cell is empty (with `pi` 0 there); `pi` non-zero on a masked column; a row with legal weights `-0.25` and `1.25` (sum 1, masking fine); a worker name with `_`; `meta.rows` 5. **This list is the shared mutation list**: M13 (trainer ingest) and M19a (hub upload) each test the same mutations through their own path.
+  - `validate_latest`: accepts a correct pointer; raises for an extra key, a missing key, `step` as a string or bool, `file` not equal to `ckpt_name(step)`, a 63-char or uppercase `sha256`, wrong `rows`/`cols`. Through `LocalTransport`: a `latest.json` with the right sha256 but an extra key, and one with a wrong shape (a list), each raise `ValueError` from `latest()` and from `fetch_checkpoint`; `worker_main` given such a pointer exits with an error instead of retrying; a valid pointer naming a file with a different sha256 raises `ChecksumError`.
+  - The `push_shard`, `fetch_checkpoint` and `worker_main` checks of Hex M8 (duplicate/conflict, wrong sha256, `HubForbidden` keeps the shard in `outbox`, `HubRejected` moves it to `rejected/`, `max_shards=1`, outbox re-push on start, `stop_path`).
+- Depends on: M6b, M11
 

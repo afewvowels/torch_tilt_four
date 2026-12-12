@@ -495,3 +495,85 @@ game. Reseeding masked it for rollout self-matches, but any stateful evaluator w
 - U22 (M8): RESOLVED — the reviewer confirmed my reading: a tilt never adds a piece, so on a full-board draw it is the drop that fills the board; `decided_by_tilt = last_tilt is not None and fours(board)` stands (M9's split of tilt-decided games depends on it).
 
 
+
+<!-- archived after M12 -->
+## Changes per milestone (archived)
+### M11: Network (attempt 1, 2026-12-12)
+
+- **`tiltaz/model.py` (new):** the M11 part of §2.2 —
+  - `TiltNet(blocks=6, channels=64)`: stem `Conv2d(4, C, 3, padding=1)` →
+    `BatchNorm2d` → ReLU; `blocks` residual blocks (conv3x3-BN-ReLU-conv3x3-BN,
+    add the input, ReLU); policy head `Conv2d(C, 2, 1)` → `BatchNorm2d(2)` →
+    ReLU → `[B,2,R,C]`, then the mean and the max over rows concatenated →
+    `[B,4,C]` → `Conv1d(4, 1, 1)` → `[B, C]` logits; value head global-average
+    pool → `Linear(C, 64)` → ReLU → `Linear(64, 1)` → `tanh` → `[B, 1]`.
+    `forward(x)` returns `(policy_logits, value)`; no layer depends on `rows`
+    or `cols` (own test checks every size 4..9 x 4..9 with one weight set).
+    Structure mirrors Hex's `hexaz/model.py` (Hex commit `8069abc`) with the
+    §2.8 renames and the M11 column-policy head.
+  - `make_net(cfg)` uses `cfg["blocks"]`, `cfg["channels"]`.
+  - `save_checkpoint(path, net, optimizer, step, cfg, *, ledger=None)`: the
+    §2.5 dict with exactly the keys `{"model", "optimizer", "step", "config",
+    "rows", "cols", "tilt_intervals", "ledger"}`; `rows`/`cols`/
+    `tilt_intervals` from `cfg`; `torch.save` into a `BytesIO`, written through
+    `runio.atomic_write_bytes` (module-style call, §2.5). `ledger=None` stores
+    the empty ledger; a given ledger is stored with its lists copied, so later
+    mutation of the caller's ledger cannot reach the file.
+  - `load_net(path, device="cpu")`: `torch.load(..., map_location=device,
+    weights_only=True)`, rebuilds the net from the stored config, loads the
+    weights (incl. BatchNorm running stats), `.to(device)`, `eval()`, returns
+    `(net, ckpt_dict)`.
+- **Own unit tests `tests/test_model.py` (11):** size invariance over the whole
+  legal range (every rows/cols 4..9, one weight set); extreme-input value
+  bounds; `make_net` depth/width from cfg; tanh-after-final-linear hook check
+  (the grader's structure, on a small net); gradients reach every parameter
+  (M13's trainer needs this); parameter budgets (default 451,532 < 600k;
+  `tilt_4x4` net 40,748 < 60k); checkpoint roundtrip incl. BN buffers updated
+  by a train-mode forward, exact key set, nested target dir, no `.tmp_`
+  residue; ledger copy semantics (mutate the original after saving);
+  `save_checkpoint` writes through `runio.atomic_write_bytes` (spy, real
+  bytes re-loadable with `weights_only=True`); `load_net` honours the device
+  argument; `NetEvaluator(TiltNet)` drives a real search and terminal roots
+  are rejected.
+- **`tests/test_config.py` (one pin updated, see U26):** M10's merge changed
+  `configs/tilt_7x7.toml` to `tilt_intervals = [4, 6, 8]` per DECISIONS.md but
+  M0's `EXPECTED` still pinned `[4]`, so `test_committed_configs[tilt_7x7]`
+  failed before any M11 change (verified at HEAD `b457141`). Updated the pin
+  to `[4, 6, 8]` with a comment citing DECISIONS.md; the test still pins the
+  exact config content and types. `test_config.py` is the implementer's own
+  unit test (M0 review history, R3 precedent), not a grader; the M11 grader
+  was not touched.
+- **M0 promise delivered (ticked in PROMISES.md):** "Verify the documented
+  dependency install and editable import from outside the checkout with an
+  index that provides torch." Verified twice, both from fresh venvs outside
+  the checkout:
+  1. CPU torch index `https://download.pytorch.org/whl/cpu` (the index the
+     team's own `docs/fetch.sh` standardises on): `python3 -m venv` →
+     `pip install torch --index-url <cpu>` → `pip install -r
+     requirements.txt` (torch satisfied; numpy 2.5.5, onnx 1.23.2, onnxruntime
+     1.32.0, pytest 9.2.0 from PyPI) → `pip install -e <checkout>`.
+  2. The literal documented commands against the default index (PyPI):
+     `python3 -m venv .venv` → `.venv/bin/pip install -r requirements.txt`
+     (resolves torch 2.15.0 + the full CUDA stack; a `--dry-run` first proved
+     PyPI provides torch) → `.venv/bin/pip install -e .`.
+  In both venvs, from cwd `/tmp` with `PYTHONPATH` unset: `import tiltaz`
+  resolves to `<checkout>/tiltaz/__init__.py`, `tiltaz.__version__ == "0.1.0"`,
+  `tiltaz.model.TiltNet()` builds and a 7x7 forward returns the right shapes
+  with values in [-1, 1]. (The verification venvs lived in the scratch dir and
+  were left to the 24h prune; scripts were scratch-local, nothing added to the
+  repo.)
+- **API lookup:** `torch.nn.Conv2d/Conv1d/Linear/BatchNorm2d/ReLU/Tanh/
+  Sequential/ModuleList`, `torch.save`, `torch.load` (weights_only), `torch.max`
+  (dim form), `torch.relu`, `torch.optim.SGD` looked up with `docs.py` against
+  torch 2.15.0+cpu before writing; nothing NOT FOUND.
+- **Hardware rule:** no device hard-coded — `model.py` never picks a device
+  (callers pass it); `load_net` takes `device` (default "cpu"); own device test
+  picks with `torch.cuda.is_available()`. This box is CPU-only.
+- **Test run:** full command: 546 Python passed, 3 deselected (exit 0);
+  38 Node passed, 0 failed. `./scripts/referee.sh M11` -> RESULT: PASS (exit 0).
+
+
+## UNSURE (archived)
+- U26 (M11): I updated one stale pin in `tests/test_config.py` (`EXPECTED["tilt_7x7"]`: `[4]` -> `[4, 6, 8]`). M10's merge (`bf8e7b7`, tests: none) changed `configs/tilt_7x7.toml` per DECISIONS.md ("offered set [4, 6, 8]") without refreshing M0's unit test, so the full command was failing before M11 started (verified at HEAD `b457141`). I treated the committed config as the source of truth (DECISIONS.md overrides SPEC.md) and updated the pin rather than reverting the config; the test still asserts exact content and types, so nothing is weakened. `test_config.py` is the implementer's own unit test per the M0 review history (R3 precedent); the M11 grader was untouched. If the reviewer prefers the other resolution (config back to `[4]`), that contradicts DECISIONS.md — please say so and I'll flip it.
+- U25 (M11): the M10 docs have an internal inconsistency I did not touch (not my milestone): `docs/EXPERIMENT.md`'s Choice prose says "Default **<6>**" and DECISIONS.md says "default tilt interval 6", but the machine-readable last line says `default_interval = 4`. §2.7 says later milestones parse that last line, and M23 writes `docs/tilt_offer.json` from it — I added an `M23` promise line to reconcile before parsing (DECISIONS.md wins).
+
