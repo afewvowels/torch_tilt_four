@@ -521,3 +521,17 @@ This is round 2. I read the fix-round diff (`tiltaz/mcts.py` and `tests/test_mct
 
 VERDICT: APPROVED
 
+
+<!-- first-pass reviews of M9, superseded by the final review -->
+## Codex — 2026-12-12 — after M9 (first pass)
+
+The implementation matches the M9 experiment flow. The sweep uses distinct evaluators and paired openings, the blind comparison assigns points to the aware player in both seats, and the interactive game checks `last_tilt` after applying the move, so a drop win scheduled for a tilt produces no tilt output. The three M9 test promises are exercised and no open promise is due. There is no `_dev/DECISIONS.md` in this checkout. For U24, returning `None` on quit and treating the sweep intervals as a set are acceptable for the documented runs.
+
+- **R53** (test, for Claude) — `tiltaz/experiment.py::sweep`, `aware_vs_blind`, `_cmd_sweep`, and `_cmd_blind`: The M9 tests do not establish that the requested worker count reaches the arena. I forced the experiment's `run_match` calls to use `jobs=1` in memory and the grader's serial/parallel equality check still passed. Both CLI fixtures explicitly request one worker, and the spawn regression exercises the arena directly. Dropping the flag would silently serialize the M10 runs. Add a forwarding check for `--jobs 2` on both subcommands that observes the worker count at the experiment's `run_match` boundary. Keep the real serial/parallel result comparison.
+- **R54** (test, for Claude) — `tiltaz/experiment.py::_write_out` and `_cmd_sweep`: The subprocess tests only read the completed JSON. A direct destination write would also pass, leaving M10's output vulnerable to a partial overwrite if a run is interrupted. Spy on `runio.atomic_write_json` through both commands and assert the output path and rows. The sweep subprocess also ignores stdout, so assert the Markdown header and interval order to catch a missing table.
+- **R55** (test, for Claude) — `tiltaz/experiment.py::_cmd_play` and `play_cli`: Every gameplay fixture uses the default human seat or passes `human=1`. A CLI that ignores `--human 2`, or a game loop that always assigns the human P1, would pass. M10 explicitly requires a P2 game. Drive `main(["play", ...])` with `--human 2` and a scripted quit at the first prompt. Observe that the AI searches the empty board first and its move appears in the board shown to the P2 human before the prompt.
+
+The requested command exited 0 with 522 pytest cases passed, 3 deselected, and all 5 Node test files passed under Node v22.6.0. The implementation is ready on the reviewed paths. R53–R55 block on acceptance coverage and go to the test owner.
+
+VERDICT: CHANGES
+

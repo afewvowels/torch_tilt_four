@@ -57,14 +57,26 @@ VERDICT: APPROVED
 - `aware_vs_blind` assumes the aware player is `a`.
 - `sweep` assumes the tilt rates are fractions of all games, not counts.
 
-## Codex — 2026-12-12 — after M9 (first pass)
+## Claude — 2026-12-12 — after M9
 
-The implementation matches the M9 experiment flow. The sweep uses distinct evaluators and paired openings, the blind comparison assigns points to the aware player in both seats, and the interactive game checks `last_tilt` after applying the move, so a drop win scheduled for a tilt produces no tilt output. The three M9 test promises are exercised and no open promise is due. There is no `_dev/DECISIONS.md` in this checkout. For U24, returning `None` on quit and treating the sweep intervals as a set are acceptable for the documented runs.
+I read `tiltaz/experiment.py` line by line against SPEC M9, plus `tests/test_experiment.py` and the grader. There is still no `_dev/DECISIONS.md`, and no promise was due by M9 (the three `M9 (tests)` lines are ticked and exercised by the grader).
+- **What's right:** `sweep` puts interval 0 first and gives each player its own `RolloutEvaluator(0)`. It uses `make_openings(size, openings, seed)` and the match seed. The row has exactly the ten keys, the rates are fractions of all games, and the tilt split comes from `decided_by_tilt`/`tilt_trigger` (so U22's rule carries through). `aware_vs_blind` scores the aware player by the seat `run_match` gives it (even `g` = P1) and counts a draw as half. In `play_cli`, the internal game stays CW. For `ccw`, the board is displayed through `mirror_board` and the input goes through `mirror_action`. `TILT!` is keyed on `last_tilt is not None` after `play()`, so a drop win on a tilt ply prints no tilt, and a tilting full-board draw does print it. The drop board is computed with `drop()` before `play()`. `select_action(..., 0.0, None)` is safe, because temperature 0 never touches `rng`. The CLI forwards `--jobs` to both subcommands and writes through `runio.atomic_write_json`. The `if __name__ == "__main__"` guard keeps the spawn pool safe under `python -m`.
+- **Scope:** nothing beyond M9.
 
-- **R53** (test, for Claude) — `tiltaz/experiment.py::sweep`, `aware_vs_blind`, `_cmd_sweep`, and `_cmd_blind`: The M9 tests do not establish that the requested worker count reaches the arena. I forced the experiment's `run_match` calls to use `jobs=1` in memory and the grader's serial/parallel equality check still passed. Both CLI fixtures explicitly request one worker, and the spawn regression exercises the arena directly. Dropping the flag would silently serialize the M10 runs. Add a forwarding check for `--jobs 2` on both subcommands that observes the worker count at the experiment's `run_match` boundary. Keep the real serial/parallel result comparison.
-- **R54** (test, for Claude) — `tiltaz/experiment.py::_write_out` and `_cmd_sweep`: The subprocess tests only read the completed JSON. A direct destination write would also pass, leaving M10's output vulnerable to a partial overwrite if a run is interrupted. Spy on `runio.atomic_write_json` through both commands and assert the output path and rows. The sweep subprocess also ignores stdout, so assert the Markdown header and interval order to catch a missing table.
-- **R55** (test, for Claude) — `tiltaz/experiment.py::_cmd_play` and `play_cli`: Every gameplay fixture uses the default human seat or passes `human=1`. A CLI that ignores `--human 2`, or a game loop that always assigns the human P1, would pass. M10 explicitly requires a P2 game. Drive `main(["play", ...])` with `--human 2` and a scripted quit at the first prompt. Observe that the AI searches the empty board first and its move appears in the board shown to the P2 human before the prompt.
+**UNSURE items:**
+- **U24:** both are fine. (1) Returning `None` on quit is right, because there is no outcome. M10 only reads the printed result. (2) Collapsing duplicate intervals is fine. M10's command lists distinct intervals, and duplicate rows would only double the run time.
 
-The requested command exited 0 with 522 pytest cases passed, 3 deselected, and all 5 Node test files passed under Node v22.6.0. The implementation is ready on the reviewed paths. R53–R55 block on acceptance coverage and go to the test owner.
+**Codex items** (all three are test items, so per the rules none of them blocks the implementer, and Codex's CHANGES doesn't carry over):
+- **R53:** I agree it's a real test gap. The code is right, though: `_cmd_sweep`/`_cmd_blind` pass `jobs=args.jobs` and both functions pass `jobs=jobs` to `run_match`. I added an `M11 (tests)` promise. M10 is `tests: none`, so an `M10 (tests)` line would have no owner.
+- **R54:** I agree, and it goes in the same promise. `_write_out` calls `runio.atomic_write_json` through the module, so a spy on `tiltaz.runio.atomic_write_json` works.
+- **R55:** I agree, and it goes in the same promise. The code is right: `human_seat` drives the loop, so with `--human 2` the AI (P1) moves first, and its piece is on the board printed before the first prompt.
 
-VERDICT: CHANGES
+**New items** (all optional; none blocks):
+- **R56** (nit, optional) — `tiltaz/experiment.py::play_cli`: when the game ends on a move without a tilt (the usual AI win, or the human's own winning drop), the final board is never printed. The human only sees `AI played column N.` and `Result: ...`. For M10's "do tilts feel predictable" notes, print the displayed board once before the result line.
+- **R57** (nit, optional) — `tiltaz/experiment.py::main`: wrapping the whole command in `except ValueError: parser.error(...)` also turns a `ValueError` raised deep inside a long sweep into a one-line usage error with no traceback. Validate arguments up front (size, intervals, openings vs `size**2`) and let anything raised later propagate.
+- **R58** (nit, optional) — `tiltaz/experiment.py::play_cli`: Ctrl-D at the prompt (`EOFError`) ends with a traceback. Treat it like `q`.
+- **R59** (nit, optional) — `_cmd_sweep`/`_cmd_blind`: M10's 7×7 runs at 200 sims will take a long time with no output until the end. A one-line `stderr` progress note per interval would help. The JSON and table must stay unchanged.
+
+**Tests:** I ran `/home/keith/ai-projects/docs/venv/bin/python -m pytest -q && node --test "web/test/*.test.js"`. Pytest gave 522 passed, 3 deselected. Node gave 38 passed, 0 failed.
+
+VERDICT: APPROVED

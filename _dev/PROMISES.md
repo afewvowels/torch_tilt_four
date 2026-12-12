@@ -47,3 +47,4 @@ Rules:
 - [ ] M10 (tests): The printed board format: each row must be exactly `size` characters from `[.XO]`. This should be recorded in STATUS.md as a fixed convention. (from the M9 test review)
 - [ ] M10 (tests): `aware_vs_blind` assumes the aware player is `a`. (from the M9 test review)
 - [ ] M10 (tests): `sweep` assumes the tilt rates are fractions of all games, not counts. (from the M9 test review)
+- [ ] M11 (tests): pin the M9 experiment CLI wiring (M10 has no test-writer): `--jobs 2` reaches `run_match` for both `sweep` and `blind` (spy at `tiltaz.experiment.run_match`, keep a real jobs=1/jobs=2 comparison); both commands write through `tiltaz.runio.atomic_write_json` with the `--out` path and the rows, and stdout holds the markdown header and rows in interval order; `main(["play", ..., "--human", "2"])` with a scripted quit at the first prompt shows the AI's first move on the board printed before that prompt (from R53, R54, R55 / M9)
