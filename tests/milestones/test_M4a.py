@@ -6,7 +6,6 @@ import shlex
 import shutil
 import subprocess
 import sys
-import sysconfig
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -318,13 +317,14 @@ def test_script_reproduces_committed_fixture_bytes_twice(tmp_path):
     assert all(callable(make) for make in (make_games, make_settle, make_encode))
     committed = {name: (FIXTURES / name).read_bytes() for name in FILES}
 
-    # Give the direct CLI an isolated copy of the installed package and output tree.
+    # Give the direct CLI an isolated copy of the package (through PYTHONPATH only, user
+    # site off, as in M6a's port) and its own output tree.
+    package_dir = tmp_path / "pkg"
+    shutil.copytree(ROOT / "tiltaz", package_dir / "tiltaz", ignore=shutil.ignore_patterns("__pycache__"))
     env = os.environ.copy()
-    user_base = tmp_path / "user"
-    env["PYTHONUSERBASE"] = str(user_base)
-    env.pop("PYTHONNOUSERSITE", None)
-    site_packages = Path(sysconfig.get_path("purelib", "posix_user", vars={"userbase": str(user_base)}))
-    shutil.copytree(ROOT / "tiltaz", site_packages / "tiltaz", ignore=shutil.ignore_patterns("__pycache__"))
+    env.pop("PYTHONUSERBASE", None)
+    env["PYTHONNOUSERSITE"] = "1"
+    env["PYTHONPATH"] = str(package_dir)
     script = tmp_path / "repo" / "scripts" / "make_fixtures.py"
     script.parent.mkdir(parents=True)
     shutil.copy2(ROOT / "scripts" / script.name, script)

@@ -41,3 +41,6 @@
 ## Test ideas for later — M6b (from the test review, not blocking; for the test owner)
 - The M4a `PYTHONUSERBASE` promise stays unticked in both records until the orchestrator authorizes retiring or porting that test. Nothing graded in M6b depends on it.
 
+## Test ideas for later — M8 (from the test review, not blocking; for the test owner)
+- **Check which multiprocessing context is used (Codex's point, kept as a promise).** The marker catches `fork`, but a `forkserver` pool would also pass. In practice forkserver also gives fresh module state, so this is minor. The next test-writer can wrap `multiprocessing.get_context` with monkeypatch to record which method was asked for, and assert it is `"spawn"` (through the public `multiprocessing` API, not the implementer's private names).
+
