@@ -25,3 +25,14 @@ I read `tiltaz/experiment.py` line by line against SPEC M9, plus `tests/test_exp
 **Tests:** I ran `/home/keith/ai-projects/docs/venv/bin/python -m pytest -q && node --test "web/test/*.test.js"`. Pytest gave 522 passed, 3 deselected. Node gave 38 passed, 0 failed.
 
 VERDICT: APPROVED
+
+## Codex — 2026-12-12 — after M11 (first pass)
+
+- **R60** (test, for Claude) — `tests/milestones/test_M11.py::test_same_network_handles_all_three_board_shapes_with_bounded_values` and `tests/test_model.py::test_forward_is_size_invariant_over_the_whole_legal_range` let `tiltaz/model.py::TiltNet.forward` concatenate two row means and discard the row maximum. That loses the peak feature in every column while preserving the shapes, parameter budget, gradients and checkpoint outputs. Feed a deterministic rectangular feature map into the pooling path, with means and maxima distinct across channels and columns. Capture the input to the policy mixer and assert the four expected feature rows in order.
+- **R61** (test, for Claude) — Neither `tests/milestones/test_M11.py::test_checkpoint_preserves_weights_metadata_and_outputs_without_temp_files` nor `tests/test_model.py::test_checkpoint_roundtrip_weights_buffers_metadata_and_no_temp_files` takes an optimizer step. Both expect an empty per-parameter state, so `tiltaz/model.py::save_checkpoint` could discard momentum and Adam accumulators while retaining the parameter groups. M13 would resume with the wrong optimizer state. Take a real step before saving, assert the reference optimizer state is populated, and compare the restored tensor state and parameter groups.
+
+Each in-memory mutation above passed all 17 M11 network and model tests. The current model computes both reductions and saves the full optimizer state. The two promises due by M11 are checked off. The M10 config test now pins the exact interval list set by DECISIONS.md.
+
+The supplied test command exited 0 on CPU. Pytest reported 546 passed and 3 deselected. Node reported 5 passing test files. Both blocking items are for the test owner.
+
+VERDICT: CHANGES

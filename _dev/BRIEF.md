@@ -287,7 +287,3 @@ All milestones:
   - `NetEvaluator(net)` (M6a) on an untrained net gives priors that sum to 1 and are 0 on full columns, for P1 and P2 to move, tilt on and off.
 - Depends on: M0, M6a
 
-## Promises due by M11 (from _dev/PROMISES.md)
-Earlier milestones put these off until now. They are part of this milestone: do each one and tick it `- [x]` in _dev/PROMISES.md. Reviewers treat an open one as a blocking item.
-
-- [ ] M11: Verify the documented dependency install and editable import from outside the checkout with an index that provides torch (from M0)
