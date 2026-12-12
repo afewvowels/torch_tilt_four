@@ -54,6 +54,7 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M30 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-12 23:13  M13: test approved - the implementer starts
 - 2026-12-12 23:13  M13: 1 test idea(s) from the review became promises for M14's test-writer
 - 2026-12-12 23:13  M13: claude reviews the new test (final say)
 - 2026-12-12 23:13  M13: codex first pass recommends APPROVED
@@ -133,4 +134,3 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 - 2026-12-12 16:49  M8: junior exited 0; orchestrator ftest -> RESULT: M8 PASSED (500 passed, 3 deselected; node 38 passed)
 - 2026-12-12 16:41  M8: junior attempt 1/3
 - 2026-12-12 16:41  M8: test approved - the implementer starts
-- 2026-12-12 16:40  M8: 1 test idea(s) from the review became promises for M9's test-writer
