@@ -18,7 +18,10 @@ EXPECTED = {
     "tilt_4x4": dict(rows=4, cols=4, tilt_intervals=[3], **SMALL),
     "farm_4x4": dict(rows=4, cols=4, tilt_intervals=[3], **SMALL),
     "c4_6x7": dict(rows=6, cols=7, tilt_intervals=[0]),
-    "tilt_7x7": dict(rows=7, cols=7, tilt_intervals=[4]),
+    # M10 replaced the offered set per DECISIONS.md ("default tilt interval 6;
+    # offered set [4, 6, 8]"); M0 pinned [4]. Updated in M11, which found the
+    # stale pin failing (M10 was tests: none, so no test-writer refreshed it).
+    "tilt_7x7": dict(rows=7, cols=7, tilt_intervals=[4, 6, 8]),
 }
 
 

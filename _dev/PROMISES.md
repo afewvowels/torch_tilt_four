@@ -10,7 +10,7 @@ Rules:
 - [x] M0 (tests): write `tests/milestones/test_M0.py` with BRIEF M0's acceptance checks (referee run only on a copy in a fake tree; also assert `scripts/referee.sh` is executable), so `scripts/referee.sh M0` passes (from R2 / M0)
 - [x] M16: `tests/test_config.py::test_only_five_committed_configs` must allow later presets (`c4_4x5_t<k>.toml`, `levels_<preset>.toml`): assert the five M0 presets exist instead of an exact glob match (from R3 / M0)
 - [ ] M12 (tests): check that `runio` fsyncs the complete temp file before `os.replace`/`os.link`, and that `save_config` writes through `runio.atomic_write_bytes` (from R4 / M0)
-- [ ] M11: Verify the documented dependency install and editable import from outside the checkout with an index that provides torch (from M0)
+- [x] M11: Verify the documented dependency install and editable import from outside the checkout with an index that provides torch (from M0)
 
 - [x] M0 (tests): actually commit `tests/milestones/test_M0.py` (the earlier M0 (tests) line was ticked but the file is not in git or the checkout); BRIEF M0 acceptance checks, referee only in a fake tree, executable-bit check; then confirm `scripts/referee.sh M0` prints `RESULT: PASS` (from R6 / M0)
 - [x] M2 (tests): **M0 (tests):** create and `git add` `tests/milestones/test_M0.py` with BRIEF M0's acceptance checks. The referee should run only on a copied fake tree, and the test should assert that `scripts/referee.sh` is executable. Then confirm `scripts/referee.sh M0` prints `RESULT: PASS`, tick `_dev/PROMISES.md:15`, and un-tick or correct the false tick on line 10. (from the M1 test review)
@@ -47,4 +47,5 @@ Rules:
 - [x] M10 (tests): The printed board format: each row must be exactly `size` characters from `[.XO]`. This should be recorded in STATUS.md as a fixed convention. (from the M9 test review)
 - [x] M10 (tests): `aware_vs_blind` assumes the aware player is `a`. (from the M9 test review)
 - [x] M10 (tests): `sweep` assumes the tilt rates are fractions of all games, not counts. (from the M9 test review)
+- [ ] M23: docs/EXPERIMENT.md's machine-readable last line says `default_interval = 4`, but its Choice prose ("Default **<6>**") and DECISIONS.md ("default tilt interval 6") say 6 — reconcile before parsing that line into docs/tilt_offer.json (DECISIONS.md wins) (from M11)
 - [x] M11 (tests): pin the M9 experiment CLI wiring (M10 has no test-writer): `--jobs 2` reaches `run_match` for both `sweep` and `blind` (spy at `tiltaz.experiment.run_match`, keep a real jobs=1/jobs=2 comparison); both commands write through `tiltaz.runio.atomic_write_json` with the `--out` path and the rows, and stdout holds the markdown header and rows in interval order; `main(["play", ..., "--human", "2"])` with a scripted quit at the first prompt shows the AI's first move on the board printed before that prompt (from R53, R54, R55 / M9)

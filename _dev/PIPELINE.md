@@ -3,7 +3,7 @@ Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_tilt_four  
 **Status:** running  
-**Updated:** 2026-12-12 22:13
+**Updated:** 2026-12-12 22:28
 
 To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_tilt_four`.
 
@@ -23,7 +23,7 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M8 Rollouts, openings and matches · impl: j | done | 2 | 2 | 0 | RESULT: M8 PASSED (501 passed, 3 deselected; node 38 passed) |
 | M9 Interval experiment tool · impl: junior  | done | 1 | 1 | 0 | RESULT: M9 PASSED (522 passed, 3 deselected; node 38 passed) |
 | M10 Interval experiment and play check · imp | implement | 0 | 0 | 0 |  |
-| M11 Network · impl: junior · tests: junior | implement | 0 | 0 | 0 |  |
+| M11 Network · impl: junior · tests: junior | implement | 1 | 0 | 0 | RESULT: M11 PASSED (546 passed, 3 deselected; node 38 passed) |
 | M12 Self-play and shards (single box) · impl | implement | 0 | 0 | 0 |  |
 | M13 Trainer with exactly-once ingest and res | implement | 0 | 0 | 0 |  |
 | M14 Held-out sets and accuracy · impl: junio | implement | 0 | 0 | 0 |  |
@@ -54,6 +54,8 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M30 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-12 22:28  M11: junior exited 0; orchestrator ftest -> RESULT: M11 PASSED (546 passed, 3 deselected; node 38 passed)
+- 2026-12-12 22:13  M11: junior attempt 1/3
 - 2026-12-12 22:13  M11: test approved - the implementer starts
 - 2026-12-12 22:12  M11: claude reviews the new test
 - 2026-12-12 22:12  M11: test validation passed
@@ -139,5 +141,3 @@ $ claude -p --max-turns 60 --allowedTools Read,Grep,Glob,Edit(_dev/REVIEW.md),Ed
 I checked the test file against last round's list and against BRIEF's M8 section. All three required fixes are in, but one line I had m. Needs you; resume with --retry.
 - 2026-12-12 15:01  M8: test review: CHANGES
 - 2026-12-12 15:00  M8: claude reviews the new test (final say)
-- 2026-12-12 15:00  M8: codex first pass recommends APPROVED
-- 2026-12-12 14:59  M8: codex reviews the new test (first pass)
