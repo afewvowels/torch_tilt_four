@@ -1,5 +1,5 @@
-# BRIEF for M7
-Written by the orchestrator from SPEC.md for this milestone: the shared rules, then M7's own section. The full SPEC (every milestone) is _dev/SPEC.md; you shouldn't need it.
+# BRIEF for M6b
+Written by the orchestrator from SPEC.md for this milestone: the shared rules, then M6b's own section. The full SPEC (every milestone) is _dev/SPEC.md; you shouldn't need it.
 
 
 The plan. Follows `_dev/OUTLINE.md` (approved, with the user's answers from `_dev/OUTLINE-NOTES.md` folded in). `_dev/DECISIONS.md` overrides this file.
@@ -240,8 +240,8 @@ All milestones:
 - M5a: Pons wrapper and position sampler · impl: claude · tests: junior (done)
 - M5b: Label the 6×7 held-out set with Pons · impl: keith · tests: junior (later)
 - M6a: Python serial MCTS and the search fixture · impl: claude · tests: claude (done)
-- M6b: Batched leaf evaluation with virtual loss · impl: claude · tests: claude (later)
-- M7: JS MCTS · impl: junior · tests: junior (this one)
+- M6b: Batched leaf evaluation with virtual loss · impl: claude · tests: claude (this one)
+- M7: JS MCTS · impl: junior · tests: junior (done)
 - M8: Rollouts, openings and matches · impl: junior · tests: claude (later)
 - M9: Interval experiment tool · impl: junior · tests: junior (later)
 - M10: Interval experiment and play check · impl: keith · tests: none (later)
@@ -275,15 +275,17 @@ All milestones:
 - M29: Ship-ready build · impl: junior · tests: junior (later)
 - M30: Deploy and live verification · impl: keith · tests: none (later)
 
-### M7: JS MCTS · impl: junior · tests: junior
-- Build: `web/mcts.js` per §2.6, mirroring `mcts.py` with `leaf_batch = 1` (serial) and no Dirichlet noise. `evaluate(state)` is async and returns `{priors: Float64Array(cols), value}`. Same selection formula evaluated in the same order (`q + cPuct * p * Math.sqrt(total + 1) / (1 + n)`), same tie rule, same backup, same terminal handling. `search` calls `onProgress({visits, q, sims})` every `progressEvery` sims, stops early with `stopped: true` if `shouldStop()` is true (checked before each simulation), and every `yieldEvery` sims awaits `new Promise(r => setTimeout(r, 0))`. `stubEvaluate` mirrors `StubEvaluator`. `selectAction(visits, temperature, rng)` mirrors Python with `rng()` in [0,1). `mulberry32(seed)` is the standard 32-bit PRNG.
-- Acceptance checks (`web/test/M7.test.js`):
-  - Every `search.json` case gives identical visits and `q` within 1e-12.
-  - `shouldStop` after 5 sims stops with `stopped: true` and 5 total visits; `onProgress` is called `floor(sims/progressEvery)` times.
-  - `selectAction` with temperature 0 picks the lowest-index argmax; with temperature 1 and a fixed seed it never returns a column with 0 visits.
-- Depends on: M4b, M6a
+### M6b: Batched leaf evaluation with virtual loss · impl: claude · tests: claude
+- Build: `leaf_batch > 1` in `MCTS.search`. Per batch, up to `leaf_batch` selections are run from the root; each applies a virtual loss along its path (each edge: `N += 1`, `W -= 1` from that edge's mover's perspective) so later selections in the batch avoid it. **Duplicate identity is the tree node**, not the board: if a selection reaches a leaf node that is already pending in this batch, that selection's virtual loss is undone and the batch closes early. Two different nodes with equal boards (transpositions) are separate leaves and may both be in one call. Terminal leaves are backed up at once and don't take a slot in the evaluator call. After the call, virtual losses are undone and the real values backed up in selection order. The total number of backed-up simulations is exactly `sims` (the last batch is shortened). `leaf_batch=1` takes the serial code path and stays identical to M6a.
+- Acceptance checks:
+  - `search.json` still replays exactly with `leaf_batch=1`.
+  - Recording evaluator on an empty 7×7 board, `leaf_batch=8`, `sims=64`: some call gets ≥ 2 states; no call gets more than 8; within a call, no two states have the same `moves` list (= the same node); root visits total 64; after the search every edge's `N`/`W` equal the sum of real backups (no virtual loss left).
+  - `leaf_batch=8` still finds a drop win-in-one and the M6a literal value-sign positions at 800 sims.
+  - Recording evaluator: no terminal state is ever passed in, with `leaf_batch=8`, on R2–R5 starts.
+- Depends on: M6a
 
-## Test promises due by M7 (from _dev/PROMISES.md)
+## Test promises due by M6b (from _dev/PROMISES.md)
 Checks earlier test reviews asked for. They're the TEST-WRITER's job: add them to this milestone's test file (they may test earlier milestones' code) and tick them `- [x]` in _dev/PROMISES.md. The implementer and the code reviewers ignore this list: it never blocks a code review.
 
+- [ ] M6b (tests): `tests/milestones/test_M4a.py::test_script_reproduces_committed_fixture_bytes_twice` still hands the subprocess `tiltaz` through a `PYTHONUSERBASE` user base, so `_ensure_tiltaz` keeps a `site.getusersitepackages()` fallback for it. Retire or port that test (M6a's grader already covers the PYTHONPATH route), then the implementer drops the user-site fallback (from U16 / M6a)
 - [ ] M6b (tests): `tests/milestones/test_M4a.py::test_script_reproduces_committed_fixture_bytes_twice` still hands the subprocess `tiltaz` through a `PYTHONUSERBASE` user base, so `_ensure_tiltaz` keeps a `site.getusersitepackages()` fallback for it. Retire or port that test (M6a's grader already covers the PYTHONPATH route), then the implementer drops the user-site fallback (from U16 / M6a)

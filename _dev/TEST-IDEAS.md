@@ -38,3 +38,6 @@
 
 ## Test ideas for later — M6a (from the test review, not blocking; for the test owner)
 - Add a `NetEvaluator` test: it should run under no-grad (`torch.is_grad_enabled()` false inside the net's forward), give zero prior to illegal columns, and return priors that sum to 1.
+## Test ideas for later — M6b (from the test review, not blocking; for the test owner)
+- The M4a `PYTHONUSERBASE` promise stays unticked in both records until the orchestrator authorizes retiring or porting that test. Nothing graded in M6b depends on it.
+
