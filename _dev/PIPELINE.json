@@ -1,8 +1,8 @@
 {
   "mod": "torch_tilt_four",
   "started": "2026-12-11 10:48",
-  "status": "running",
-  "note": "",
+  "status": "paused",
+  "note": "M6b: codex used all its tries and ftest still fails (`RESULT: M6b FAILED (1 failed, 453 passed, 3 deselected)`). Stopping for re-planning: the milestone may need splitting or a clearer spec/test plan. Resume with --retry.",
   "order": [
     "M0",
     "M1",
@@ -219,18 +219,6 @@
       "test_asked": "",
       "owner": "codex",
       "esc_fixes": 1,
-      "step_started": {
-        "phase": "escalate_fix",
-        "counters": {
-          "attempts": 3,
-          "test_attempts": 3,
-          "test_esc_tries": 2,
-          "review_rounds": 0,
-          "esc_fixes": 0,
-          "escalations": 1,
-          "verdict_misses": 0
-        }
-      },
       "test_ready": true
     },
     "M7": {
@@ -243,18 +231,6 @@
       "base_commit": "f296c08d3a1bef0667e1c9837e820664ef64f342",
       "lane_notes": [],
       "verdict_misses": 0,
-      "step_started": {
-        "phase": "review",
-        "counters": {
-          "attempts": 1,
-          "test_attempts": 1,
-          "test_esc_tries": 0,
-          "review_rounds": 0,
-          "esc_fixes": 0,
-          "escalations": 0,
-          "verdict_misses": 0
-        }
-      },
       "test_attempts": 1,
       "test_author": "codex",
       "agent_errors": 0,
@@ -616,6 +592,7 @@
     }
   },
   "events": [
+    "2026-12-12 14:48  PAUSED: M6b: codex used all its tries and ftest still fails (`RESULT: M6b FAILED (1 failed, 453 passed, 3 deselected)`). Stopping for re-planning: the milestone may need splitting or a clearer spec/test plan. Resume with --retry.",
     "2026-12-12 14:48  M6b: codex exited 0; orchestrator ftest -> RESULT: M6b FAILED (1 failed, 453 passed, 3 deselected)",
     "2026-12-12 14:47  M6b: codex fixes review items (fix 1)",
     "2026-12-12 14:47  M6b: codex's work fails ftest - it gets another try",
@@ -694,8 +671,7 @@
     "2026-12-11 18:45  M4b: _dev compacted for the next milestone: REVIEW + STATUS 17 KB -> 8 KB (history in _dev/archive/)",
     "2026-12-11 18:45  M4b: VERDICT APPROVED",
     "2026-12-11 18:43  M4b: codex first pass recommends CHANGES",
-    "2026-12-11 18:42  M4b: review round 1 by codex or gemini then claude",
-    "2026-12-11 18:42  M4b: junior exited 0; orchestrator ftest -> RESULT: M4b PASSED (351 passed, 3 deselected; node 20 passed)"
+    "2026-12-11 18:42  M4b: review round 1 by codex or gemini then claude"
   ],
   "first_pass_turn": 1
 }
