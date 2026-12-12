@@ -3,7 +3,7 @@ Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_tilt_four  
 **Status:** running  
-**Updated:** 2026-12-12 14:55
+**Updated:** 2026-12-12 14:58
 
 To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_tilt_four`.
 
@@ -20,7 +20,7 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M6a Python serial MCTS and the search fixtur | done | 1 | 1 | 0 | RESULT: M6a PASSED (406 passed, 3 deselected; node 20 passed) |
 | M6b Batched leaf evaluation with virtual los | implement | 0 | 0 | 0 |  |
 | M7 JS MCTS · impl: junior · tests: junior | done | 1 | 1 | 0 | RESULT: M7 PASSED (406 passed, 3 deselected; node 36 passed) |
-| M8 Rollouts, openings and matches · impl: j | review_test | 0 | 0 | 0 |  |
+| M8 Rollouts, openings and matches · impl: j | write_test | 0 | 0 | 0 |  |
 | M9 Interval experiment tool · impl: junior  | implement | 0 | 0 | 0 |  |
 | M10 Interval experiment and play check · imp | implement | 0 | 0 | 0 |  |
 | M11 Network · impl: junior · tests: junior | implement | 0 | 0 | 0 |  |
@@ -54,6 +54,10 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M30 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-12 14:58  M8: test review: CHANGES
+- 2026-12-12 14:56  M8: claude reviews the new test (final say)
+- 2026-12-12 14:56  M8: codex first pass recommends CHANGES
+- 2026-12-12 14:55  M8: codex reviews the new test (first pass)
 - 2026-12-12 14:55  M8: test validation passed
 - 2026-12-12 14:49  M8: test-writer (claude) attempt 1
 - 2026-12-12 14:49  M8: SPEC says claude writes this test
@@ -130,7 +134,3 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 - 2026-12-11 15:37  M5a: claude attempt 2/3 (fixing review items)
 - 2026-12-11 15:37  M5a: VERDICT CHANGES
 - 2026-12-11 15:37  M5a: kept 1 open first-pass item(s) in REVIEW.md
-- 2026-12-11 15:35  M5a: codex first pass recommends CHANGES
-- 2026-12-11 15:34  M5a: review round 1 by codex or gemini then claude
-- 2026-12-11 15:34  M5a: claude exited 0; orchestrator ftest -> RESULT: M5a PASSED (279 passed, 3 deselected; node 1 passed)
-- 2026-12-11 15:31  M5a: claude attempt 1/3
