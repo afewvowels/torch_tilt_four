@@ -3,7 +3,7 @@ Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_tilt_four  
 **Status:** running  
-**Updated:** 2026-12-12 15:37
+**Updated:** 2026-12-12 15:38
 
 To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_tilt_four`.
 
@@ -20,7 +20,7 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M6a Python serial MCTS and the search fixtur | done | 1 | 1 | 0 | RESULT: M6a PASSED (406 passed, 3 deselected; node 20 passed) |
 | M6b Batched leaf evaluation with virtual los | done | 2 | 2 | 0 | RESULT: M6b PASSED (461 passed, 3 deselected; node 38 passed) |
 | M7 JS MCTS · impl: junior · tests: junior | done | 1 | 1 | 0 | RESULT: M7 PASSED (406 passed, 3 deselected; node 36 passed) |
-| M8 Rollouts, openings and matches · impl: j | review_test | 0 | 0 | 0 |  |
+| M8 Rollouts, openings and matches · impl: j | write_test | 0 | 0 | 0 |  |
 | M9 Interval experiment tool · impl: junior  | implement | 0 | 0 | 0 |  |
 | M10 Interval experiment and play check · imp | implement | 0 | 0 | 0 |  |
 | M11 Network · impl: junior · tests: junior | implement | 0 | 0 | 0 |  |
@@ -54,6 +54,10 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M30 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-12 15:38  M8: test review: CHANGES
+- 2026-12-12 15:38  M8: claude reviews the new test (final say)
+- 2026-12-12 15:38  M8: codex first pass recommends CHANGES
+- 2026-12-12 15:37  M8: codex reviews the new test (first pass)
 - 2026-12-12 15:37  M8: test validation passed
 - 2026-12-12 15:37  M8: LANE: test_writer changed `tests/milestones/test_M6a.py`, which isn't theirs to edit - restored it
 - 2026-12-12 15:37  M8: LANE: test_writer changed `tests/milestones/test_M4a.py`, which isn't theirs to edit - restored it
@@ -133,7 +137,3 @@ I checked the test file against last round's list and against BRIEF's M8 section
 - 2026-12-11 18:15  M4b: the test has no [M4b] checks yet - the test-writer goes first
 - 2026-12-11 18:15  run started (M4b to M4b)
 - 2026-12-11 18:14  M4a: _dev compacted for the next milestone: REVIEW + STATUS 25 KB -> 11 KB (history in _dev/archive/)
-- 2026-12-11 18:14  M4a: VERDICT APPROVED
-- 2026-12-11 18:12  M4a: codex first pass recommends CHANGES
-- 2026-12-11 18:11  M4a: review round 1 by codex or gemini then claude
-- 2026-12-11 18:11  M4a: junior exited 0; orchestrator ftest -> RESULT: M4a PASSED (351 passed, 3 deselected; node 1 passed)
