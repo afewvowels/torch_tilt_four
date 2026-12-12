@@ -291,16 +291,6 @@ All milestones:
   - `select_action` as Hex M5 (lowest-index argmax at temperature 0; sampled frequencies within 5% of visit proportions over 10,000 draws at temperature 1). `leaf_batch=8` raises `NotImplementedError`.
 - Depends on: M2, M3, M4a
 
-## Test promises due by M6a (from _dev/PROMISES.md)
-Checks earlier test reviews asked for. They're the TEST-WRITER's job: add them to this milestone's test file (they may test earlier milestones' code) and tick them `- [x]` in _dev/PROMISES.md. The implementer and the code reviewers ignore this list: it never blocks a code review.
-
-- [ ] M5b (tests): run `scripts/make_c4_heldout.py` as a subprocess (`sys.executable`, documented setup) with a caller-relative `--solver ./…` fake. Assert the fake runs in an empty cwd and that a valid document is written (from R17 / M5a)
-- [ ] M5b (tests): pin `candidates`' move policy with a controlled RNG: the target range, both branches around the 0.8 cutoff, and the same RNG reused after a discarded early-terminal game, so that `HEURISTIC_P = 0.0` fails (from R18 / M5a)
-- [ ] M5b (tests): spy on `runio.atomic_write_bytes` in a `main()` test and check the destination and the serialized bytes passed to it (from R19 / M5a)
-- [ ] M5b (tests): use a Pons fake that writes the complete valid response before exiting 1 and assert the wrapper reports the exit code (from R25 / M5a)
-- [ ] M6a (tests): in the M6a grader's port of the make_fixtures reproduction test, give the isolated subprocess `tiltaz` through `PYTHONPATH=<copied package dir>`, not `PYTHONUSERBASE`. Venvs turn user-site off, so today the test passes only because of `_ensure_tiltaz`'s user-site fallback. Keep the two byte comparisons and the format check (from R27 / M4a)
-- [ ] M6a (tests): pin the fixture seed independently. Monkeypatch `scripts.make_fixtures.random.Random` with a subclass that records its seed, call `make_games`/`make_settle`/`make_encode`, and assert every seed is 1234. A changed `SEED` plus regenerated fixtures should then fail (from R28 / M4a)
-
 ## Promises due by M6a (from _dev/PROMISES.md)
 Earlier milestones put these off until now. They are part of this milestone: do each one and tick it `- [x]` in _dev/PROMISES.md. Reviewers treat an open one as a blocking item.
 
