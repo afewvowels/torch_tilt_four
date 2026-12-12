@@ -202,14 +202,12 @@
     "M6b": {
       "title": "Batched leaf evaluation with virtual loss \u00b7 impl: claude \u00b7 tests: claude",
       "phase": "implement",
-      "attempts": 1,
+      "attempts": 2,
       "review_rounds": 0,
       "escalations": 0,
       "last_ftest": "RESULT: M6b FAILED (1 failed, 453 passed, 3 deselected)",
       "base_commit": "f296c08d3a1bef0667e1c9837e820664ef64f342",
-      "lane_notes": [
-        "junior changed `/home/keith/ai-projects/projects/torch_tilt_four/tests/milestones/test_M6a.py` - restored it (tests and WORKFLOW are read only)"
-      ],
+      "lane_notes": [],
       "verdict_misses": 0,
       "test_escalated": true,
       "test_by_tag": true,
@@ -618,6 +616,8 @@
     }
   },
   "events": [
+    "2026-12-12 14:43  M6b: claude exited 0; orchestrator ftest -> RESULT: M6b FAILED (1 failed, 453 passed, 3 deselected)",
+    "2026-12-12 14:41  M6b: claude attempt 2/3",
     "2026-12-12 14:41  M6b: claude exited 0; orchestrator ftest -> RESULT: M6b FAILED (1 failed, 453 passed, 3 deselected)",
     "2026-12-12 14:41  M6b: LANE: junior changed `/home/keith/ai-projects/projects/torch_tilt_four/tests/milestones/test_M6a.py` - restored it (tests and WORKFLOW are read only)",
     "2026-12-12 14:36  M6b: claude attempt 1/3",
@@ -695,9 +695,7 @@
     "2026-12-11 18:15  M4b: test-writer (codex) attempt 1",
     "2026-12-11 18:15  M4b: the test has no [M4b] checks yet - the test-writer goes first",
     "2026-12-11 18:15  run started (M4b to M4b)",
-    "2026-12-11 18:14  M4a: _dev compacted for the next milestone: REVIEW + STATUS 25 KB -> 11 KB (history in _dev/archive/)",
-    "2026-12-11 18:14  M4a: VERDICT APPROVED",
-    "2026-12-11 18:12  M4a: codex first pass recommends CHANGES"
+    "2026-12-11 18:14  M4a: _dev compacted for the next milestone: REVIEW + STATUS 25 KB -> 11 KB (history in _dev/archive/)"
   ],
   "first_pass_turn": 1
 }
