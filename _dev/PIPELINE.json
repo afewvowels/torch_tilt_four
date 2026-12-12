@@ -313,14 +313,26 @@
     },
     "M8": {
       "title": "Rollouts, openings and matches \u00b7 impl: junior \u00b7 tests: claude",
-      "phase": "implement",
+      "phase": "write_test",
       "attempts": 0,
       "review_rounds": 0,
       "escalations": 0,
       "last_ftest": "",
-      "base_commit": "",
+      "base_commit": "de4c4ab36057d8b884063748c9bfa3db4ec3990c",
       "lane_notes": [],
-      "verdict_misses": 0
+      "verdict_misses": 0,
+      "step_started": {
+        "phase": "write_test",
+        "counters": {
+          "attempts": 0,
+          "test_attempts": 0,
+          "test_esc_tries": 0,
+          "review_rounds": 0,
+          "esc_fixes": 0,
+          "escalations": 0,
+          "verdict_misses": 0
+        }
+      }
     },
     "M9": {
       "title": "Interval experiment tool \u00b7 impl: junior \u00b7 tests: junior",
@@ -665,6 +677,8 @@
     }
   },
   "events": [
+    "2026-12-12 14:49  M8: the test has no [M8] checks yet - the test-writer goes first",
+    "2026-12-12 14:49  run started (M8 to M8)",
     "2026-12-12 14:18  M7: _dev compacted for the next milestone: REVIEW + STATUS 20 KB -> 12 KB (history in _dev/archive/)",
     "2026-12-12 14:18  M7: VERDICT APPROVED",
     "2026-12-12 14:18  M7: kept 2 open first-pass item(s) in REVIEW.md",
@@ -742,9 +756,7 @@
     "2026-12-11 15:31  M5a: claude attempt 1/3",
     "2026-12-11 15:31  M5a: test approved - the implementer starts",
     "2026-12-11 15:29  M5a: claude reviews the new test",
-    "2026-12-11 15:29  M5a: test validation passed",
-    "2026-12-11 15:27  M5a: test-writer (codex) attempt 1",
-    "2026-12-11 15:27  M5a: the test has no [M5a] checks yet - the test-writer goes first"
+    "2026-12-11 15:29  M5a: test validation passed"
   ],
   "first_pass_turn": 1
 }
