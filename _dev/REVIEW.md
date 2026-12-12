@@ -50,3 +50,9 @@ This is round 2. I read the fix-round diff (`tiltaz/arena.py` and `tests/test_ar
 **Tests:** I ran `/home/keith/ai-projects/docs/venv/bin/python -m pytest -q && node --test "web/test/*.test.js"`. Pytest gave 501 passed, 3 deselected. Node gave 38 passed, 0 failed.
 
 VERDICT: APPROVED
+
+## Test ideas for later — M9 (from the test review, not blocking; for the test owner)
+** the fairness nits from the last review still stand, and none of them blocks:
+- The printed board format: each row must be exactly `size` characters from `[.XO]`. This should be recorded in STATUS.md as a fixed convention.
+- `aware_vs_blind` assumes the aware player is `a`.
+- `sweep` assumes the tilt rates are fractions of all games, not counts.
