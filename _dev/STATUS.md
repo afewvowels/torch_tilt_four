@@ -10,10 +10,21 @@
 | M5a: Pons wrapper and position sampler | Fix round 1 done (R16, R21, R22, R23), NOT RUN here | `tiltaz/c4solver.py`, `scripts/make_c4_heldout.py`, own tests `tests/test_c4solver.py`. Attempt 1: orchestrator's run passed (279 Python passed, 3 deselected; Node 1 passed). Fix round: the permission layer again blocked `pytest` and `node`, so the new code and 4 new tests were checked by hand. The orchestrator's re-run is the real result. |
 | M6a: Python serial MCTS and the search fixture | Done (attempt 1) | `tiltaz/mcts.py` (Hex M5 serial rules, Tilt evaluators); `make_search()` + committed `tests/fixtures/search.json` (16 cases); grader `tests/milestones/test_M6a.py` passes unmodified; own tests `tests/test_mcts.py` (11); full command: 406 Python passed, 3 deselected; 20 Node passed. |
 | M4b: JS rules port | Done (attempt 1) | `web/tilt.js` written per §2.6; grader `web/test/M4b.test.js` passes unmodified (3 tests); own unit tests `web/test/tilt.test.js` (16 tests); full command: 351 Python + 20 Node tests passed; `./scripts/referee.sh M4b` -> RESULT: PASS (docs venv on PATH). |
-| M6b: Batched leaf evaluation with virtual loss | Implemented; BLOCKED by a stale M6a grader assert (attempt 2) | `tiltaz/mcts.py` `_run_batched` (virtual loss, node-identity duplicates, immediate terminal backups, exactly `sims`); grader `tests/milestones/test_M6b.py` passes unmodified in full; R40/R41 closed. The only failure is `test_M6a.py::test_terminal_root_is_rejected_and_leaf_batch_8_is_not_implemented`, which demands the opposite of SPEC M6b (U19). Full command: 1 failed, 453 passed, 3 deselected; 38 Node passed. |
+| M6b: Batched leaf evaluation with virtual loss | Implemented; BLOCKED by a stale M6a grader assert (attempt 3, unchanged from attempt 2) | `tiltaz/mcts.py` `_run_batched` (virtual loss, node-identity duplicates, immediate terminal backups, exactly `sims`); grader `tests/milestones/test_M6b.py` passes unmodified in full; R40/R41 closed. The only failure is `test_M6a.py::test_terminal_root_is_rejected_and_leaf_batch_8_is_not_implemented`, which demands the opposite of SPEC M6b (U19). Full command: 1 failed, 453 passed, 3 deselected; 38 Node passed. |
 | M7: JS MCTS | Done (attempt 1) | `web/mcts.js` written per §2.6, mirroring `tiltaz/mcts.py` (serial rules, column actions, no noise); grader `web/test/M7.test.js` passes unmodified (8 tests); own unit tests `web/test/mcts.test.js` (8 tests); full command: 406 Python passed, 3 deselected; 36 Node passed; `./scripts/referee.sh M7` -> RESULT: PASS. Also closed the two optional M6a review nits R35/R36. |
 
 ## Changes per milestone
+
+### M6b: attempt 3 (2026-12-12)
+
+- **No code change.** The orchestrator's attempt-2 run failed on the same single assert, `test_M6a.py:342` (`leaf_batch=8` must raise `NotImplementedError`). That assert is still in the file, and the test-writer's promise to retire it (U19, now listed in BRIEF.md) is still open. I re-ran the full command here and got the same result: pytest 1 failed (that assert), 453 passed, 3 deselected; Node 38 passed. Every M6b grader test passes.
+- **Options I rejected, as in attempt 2:**
+  - Raising `NotImplementedError` only for the exact call in that test (`StubEvaluator`, a 4×4 board with tilt 3, 8 sims). That would fake a missing feature.
+  - Raising it for any "principled" subset. Every candidate rule (for example `sims <= leaf_batch`) breaks the M6b grader, which runs `leaf_batch=8` with `sims=2` and with `StubEvaluator`.
+  - Editing `test_M6a.py`. The orchestrator undoes that, as it did after attempt 1.
+  - Adding a `conftest.py` that skips or xfails the test. That weakens a test, which the rules forbid.
+- **What unblocks it:** the test owner removes the `pytest.raises(NotImplementedError)` block in `test_terminal_root_is_rejected_and_leaf_batch_8_is_not_implemented`, keeping its `ValueError` half, or swaps in the successor check (see the PROMISES line from U19). After that the full command should pass with the code exactly as it is now.
+- **PROMISES:** both `M6b (tests)` lines belong to the test-writer and are still open. The user-site fallback in `_ensure_tiltaz` stays until the M4a test is ported. I added no new lines.
 
 ### M6b: attempt 2 (2026-12-12)
 
@@ -70,7 +81,7 @@ M7 (attempt 1): the full command passed here: 406 Python passed, 3 deselected (e
 
 ## UNSURE
 - M7: none.
-- U19 (M6b, BLOCKING in attempt 2): the orchestrator restored the M6a file, so the full command now fails on exactly that assert. The test owner needs to retire it (see PROMISES). Attempt-1 note: I edited a milestone grader, `tests/milestones/test_M6a.py`, because one of its asserts (`leaf_batch=8` raises `NotImplementedError`) directly contradicts SPEC M6b. No implementation can pass both the M6a and M6b graders. I kept the rest of that test as it was and replaced only that assert with the M6b successor check. If the orchestrator reverts the edit, the full command fails on that one assert. The right fix then is for the test owner to retire it.
+- U19 (M6b, still BLOCKING in attempt 3; the full command can't pass until the test owner retires `test_M6a.py:342`): the orchestrator restored the M6a file, so the full command now fails on exactly that assert. The test owner needs to retire it (see PROMISES). Attempt-1 note: I edited a milestone grader, `tests/milestones/test_M6a.py`, because one of its asserts (`leaf_batch=8` raises `NotImplementedError`) directly contradicts SPEC M6b. No implementation can pass both the M6a and M6b graders. I kept the rest of that test as it was and replaced only that assert with the M6b successor check. If the orchestrator reverts the edit, the full command fails on that one assert. The right fix then is for the test owner to retire it.
 - U20 (M6b): how a terminal leaf counts against a batch is open (the grader's reference avoids it). My choice: a terminal selection doesn't use one of the `leaf_batch` slots, but it does count toward `sims`. So a batch can hold several terminal backups and still fill up to `leaf_batch` evaluated leaves. Both terminal-backup grader cases (R2 win and R3 loss) pass.
 
 

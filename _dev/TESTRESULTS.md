@@ -1,6 +1,32 @@
 # TESTRESULTS.md
 Written by the orchestrator, newest first.
 
+## 2026-12-12 14:45 M6b-a3-claude: RESULT: M6b FAILED (1 failed, 453 passed, 3 deselected)
+```
+........................................................................ [ 15%]
+........................................................................ [ 31%]
+....................F................................................... [ 47%]
+........................................................................ [ 63%]
+........................................................................ [ 79%]
+........................................................................ [ 95%]
+......................                                                   [100%]
+=================================== FAILURES ===================================
+______ test_terminal_root_is_rejected_and_leaf_batch_8_is_not_implemented ______
+    def test_terminal_root_is_rejected_and_leaf_batch_8_is_not_implemented():
+        mcts = mcts_api()
+        over = r_start("R2").play(0)
+        assert over.is_terminal()
+        with pytest.raises(ValueError):
+            mcts.MCTS(mcts.StubEvaluator()).search(over, 8)
+>       with pytest.raises(NotImplementedError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE NotImplementedError
+tests/milestones/test_M6a.py:342: Failed
+=========================== short test summary info ============================
+FAILED tests/milestones/test_M6a.py::test_terminal_root_is_rejected_and_leaf_batch_8_is_not_implemented
+1 failed, 453 passed, 3 deselected in 25.26s
+```
+
 ## 2026-12-12 14:43 M6b-a2-claude: RESULT: M6b FAILED (1 failed, 453 passed, 3 deselected)
 ```
 ........................................................................ [ 15%]

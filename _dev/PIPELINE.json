@@ -202,7 +202,7 @@
     "M6b": {
       "title": "Batched leaf evaluation with virtual loss \u00b7 impl: claude \u00b7 tests: claude",
       "phase": "implement",
-      "attempts": 2,
+      "attempts": 3,
       "review_rounds": 0,
       "escalations": 0,
       "last_ftest": "RESULT: M6b FAILED (1 failed, 453 passed, 3 deselected)",
@@ -616,6 +616,8 @@
     }
   },
   "events": [
+    "2026-12-12 14:45  M6b: claude exited 0; orchestrator ftest -> RESULT: M6b FAILED (1 failed, 453 passed, 3 deselected)",
+    "2026-12-12 14:43  M6b: claude attempt 3/3",
     "2026-12-12 14:43  M6b: claude exited 0; orchestrator ftest -> RESULT: M6b FAILED (1 failed, 453 passed, 3 deselected)",
     "2026-12-12 14:41  M6b: claude attempt 2/3",
     "2026-12-12 14:41  M6b: claude exited 0; orchestrator ftest -> RESULT: M6b FAILED (1 failed, 453 passed, 3 deselected)",
@@ -693,9 +695,7 @@
     "2026-12-11 18:16  M4b: claude reviews the new test",
     "2026-12-11 18:16  M4b: test validation passed",
     "2026-12-11 18:15  M4b: test-writer (codex) attempt 1",
-    "2026-12-11 18:15  M4b: the test has no [M4b] checks yet - the test-writer goes first",
-    "2026-12-11 18:15  run started (M4b to M4b)",
-    "2026-12-11 18:14  M4a: _dev compacted for the next milestone: REVIEW + STATUS 25 KB -> 11 KB (history in _dev/archive/)"
+    "2026-12-11 18:15  M4b: the test has no [M4b] checks yet - the test-writer goes first"
   ],
   "first_pass_turn": 1
 }
