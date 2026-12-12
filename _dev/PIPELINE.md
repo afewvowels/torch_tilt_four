@@ -20,7 +20,7 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M6a Python serial MCTS and the search fixtur | done | 1 | 1 | 0 | RESULT: M6a PASSED (406 passed, 3 deselected; node 20 passed) |
 | M6b Batched leaf evaluation with virtual los | done | 2 | 2 | 0 | RESULT: M6b PASSED (461 passed, 3 deselected; node 38 passed) |
 | M7 JS MCTS · impl: junior · tests: junior | done | 1 | 1 | 0 | RESULT: M7 PASSED (406 passed, 3 deselected; node 36 passed) |
-| M8 Rollouts, openings and matches · impl: j | review | 1 | 1 | 0 | RESULT: M8 PASSED (500 passed, 3 deselected; node 38 passed) |
+| M8 Rollouts, openings and matches · impl: j | fix_review | 1 | 1 | 0 | RESULT: M8 PASSED (500 passed, 3 deselected; node 38 passed) |
 | M9 Interval experiment tool · impl: junior  | implement | 0 | 0 | 0 |  |
 | M10 Interval experiment and play check · imp | implement | 0 | 0 | 0 |  |
 | M11 Network · impl: junior · tests: junior | implement | 0 | 0 | 0 |  |
@@ -54,6 +54,7 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M30 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-12 16:53  M8: VERDICT CHANGES
 - 2026-12-12 16:53  M8: kept 1 open first-pass item(s) in REVIEW.md
 - 2026-12-12 16:50  M8: codex first pass recommends CHANGES
 - 2026-12-12 16:49  M8: review round 1 by codex or gemini then claude
@@ -140,4 +141,3 @@ I checked the test file against last round's list and against BRIEF's M8 section
 - 2026-12-12 13:14  M6a: codex first pass recommends CHANGES
 - 2026-12-12 13:11  M6a: review round 1 by codex or gemini then claude
 - 2026-12-12 13:11  M6a: claude exited 0; orchestrator ftest -> RESULT: M6a PASSED (406 passed, 3 deselected; node 20 passed)
-- 2026-12-12 13:07  M6a: claude attempt 1/3
