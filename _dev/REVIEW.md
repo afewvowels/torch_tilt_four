@@ -25,3 +25,6 @@ U15: agreed. Keep `drop`, `MIN_SIZE`, `MAX_SIZE`, `N_PLANES` private. A later mi
 **New items:** none.
 
 VERDICT: APPROVED
+
+## Test ideas for later — M6a (from the test review, not blocking; for the test owner)
+- Add a `NetEvaluator` test: it should run under no-grad (`torch.is_grad_enabled()` false inside the net's forward), give zero prior to illegal columns, and return priors that sum to 1.

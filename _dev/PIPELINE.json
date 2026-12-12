@@ -241,7 +241,7 @@
     },
     "M6a": {
       "title": "Python serial MCTS and the search fixture \u00b7 impl: claude \u00b7 tests: claude",
-      "phase": "review_test",
+      "phase": "implement",
       "attempts": 0,
       "review_rounds": 0,
       "escalations": 0,
@@ -268,7 +268,8 @@
       "test_author": "claude",
       "agent_errors": 0,
       "test_feedback": "Validation passed (the run as a whole fails before the milestone is built, as it should).\n`tests/milestones/test_M6a.py` before M6a is built: exit 1\nFAILED tests/milestones/test_M6a.py::test_uniform_search_finds_the_forced_move_on_literal_positions[t0-5]\nFAILED tests/milestones/test_M6a.py::test_uniform_search_finds_the_forced_move_on_literal_positions[t0-6]\nFAILED tests/milestones/test_M6a.py::test_uniform_search_finds_the_forced_move_on_literal_positions[t0-7]\nFAILED tests/milestones/test_M6a.py::test_uniform_search_finds_the_forced_move_on_literal_positions[t0-8]\nFAILED tests/milestones/test_M6a.py::test_uniform_search_finds_the_forced_move_on_literal_positions[t0-9]\nFAILED tests/milestones/test_M6a.py::test_tilt_ply_search_never_picks_a_drop_that_loses_on_the_tilt\nFAILED tests/milestones/test_M6a.py::test_select_action_temperature_zero_is_lowest_index_argmax[visits0-1]\nFAILED tests/milestones/test_M6a.py::test_select_action_temperature_zero_is_lowest_index_argmax[visits1-0]\nFAILED tests/milestones/test_M6a.py::test_select_action_temperature_zero_is_lowest_index_argmax[visits2-2]\nFAILED tests/milestones/test_M6a.py::test_select_action_temperature_zero_is_lowest_index_argmax[visits3-1]\nFAILED tests/milestones/test_M6a.py::test_select_action_samples_in_proportion_to_tempered_visits[1.0-expected0]\nFAILED tests/milestones/test_M6a.py::test_select_action_samples_in_proportion_to_tempered_visits[0.5-expected1]\nFAILED tests/milestones/test_M6a.py::test_promise_make_fixtures_reproduces_all_fixture_bytes_with_pythonpath\nFAILED tests/milestones/test_M6a.py::test_promise_make_fixtures_drops_the_pythonuserbase_fallback\n39 failed, 5 passed in 0.91s",
-      "test_asked": "ignore alpha. Codex wants a comparison with an independent `rng.dirichlet(...)` draw. That pins how the implementation consumes the RNG, which SPEC doesn't fix. Hex SPEC M5 only says \"`(1-frac)*P + frac*Dirichlet(alpha)` over legal actions (numpy `rng`)\", and drawing gamma variates and normalising is just as valid. Test it statistically instead:\n   - Use `sims=1` and about 200 seeds, and recover `eta` as the test already does.\n   - At `dirichlet_alpha=0.03`, the mean of `max(eta)` is above 0.8.\n   - At `dirichlet_alpha=100`, every `eta` entry is within 0.1 of `1/n_legal`.\n   - Add one non-default `dirichlet_frac` (for example 0.5), with `eta` recovered from that frac, so the frac really gets applied. Today only 0.25 and 0 are covered.\n\n**Optional / nits**\n\n3. **Drop the unique-name check** in `test_search_fixture_covers_required_rules_starts_and_budgets`. The fixture schema doesn't require unique names. It costs little, but it's outside SPEC.\n4. **Drop the 5 noisy runs** in `test_tilt_ply_search_never_picks_a_drop_that_loses_on_the_tilt`. SPEC asks for 400 sims with `UniformEvaluator` and no noise. Those runs pass with the reference's draws, but a different, equally valid noise draw could give other numbers. The risk is small because losing columns are terminal at -1, but it isn't in SPEC.\n5. **Keep the \"every tied maximum is in `expected_best`\" checks.** With no noise and `UniformEvaluator`, the visit counts follow exactly from the SPEC rules. The reference replay confirms all ten positions. In the tilt test the losing columns are 0 and 1, so a tie would make `select_action` pick one anyway.\n6. **Promise:** nothing checks that the `PYTHONUSERBASE` branch of `make_fixtures.py::_ensure_tiltaz` was actually removed. A one-line source check (`\"PYTHONUSERBASE\" not in make_fixtures.py`) would close it. Reviewers block on unticked promises anyway, so this can wait.\n\n**Other checks**\n- **Coverage:** every other acceptance bullet has a test: fixture regeneration and replay, the four exact terminal signs, the 10 literal positions with solver labels and short-line re-checks, the tilt-ply board, terminal leaves never evaluated, `select_action` at temperature 0 and sampled, and `leaf_batch=8`.\n- **Teeth:** search results are checked against an independent reference search with several `c_puct` values and boards, so they aren't a comparison of the code with itself.\n- **Safety:** the tests only read committed fixtures and write under `tmp_path`.\n- **Speed:** the run before the build took 0.86 s. After the build, the 10\u00d7800 and 1\u00d7400 searches plus 20k samples should stay within seconds.\n- **API lookups:** the offline docs tool returned NOT FOUND for every query, including its own `py numpy -s argmax` example, so I couldn't check the APIs myself. Codex's first pass checked the NumPy calls against the venv's docs. Fix 1's `torch.is_grad_enabled()` hasn't been checked by anyone yet, so the test-writer should look it up once the docs tool works.\n\nVERDICT: CHANGES\n\n"
+      "test_asked": "",
+      "test_ready": true
     },
     "M6b": {
       "title": "Batched leaf evaluation with virtual loss \u00b7 impl: claude \u00b7 tests: claude",
@@ -646,6 +647,10 @@
     }
   },
   "events": [
+    "2026-12-12 13:06  M6a: 1 test idea(s) from the review became promises for M6b's test-writer",
+    "2026-12-12 13:05  M6a: claude reviews the new test (final say)",
+    "2026-12-12 13:05  M6a: codex first pass recommends APPROVED",
+    "2026-12-12 13:04  M6a: codex reviews the new test (first pass)",
     "2026-12-12 13:04  M6a: test validation passed",
     "2026-12-12 13:03  M6a: test-writer (claude) attempt 2",
     "2026-12-12 13:03  M6a: test review: CHANGES",
@@ -721,11 +726,7 @@
     "2026-12-11 14:54  M3: codex reviews the new test (first pass)",
     "2026-12-11 14:54  M3: test validation passed",
     "2026-12-11 14:33  M3: test-writer (junior) attempt 2",
-    "2026-12-11 14:33  M3: test review: CHANGES",
-    "2026-12-11 14:33  M3: claude reviews the new test (final say)",
-    "2026-12-11 14:33  M3: codex first pass recommends CHANGES",
-    "2026-12-11 14:32  M3: codex reviews the new test (first pass)",
-    "2026-12-11 14:32  M3: test validation passed"
+    "2026-12-11 14:33  M3: test review: CHANGES"
   ],
   "first_pass_turn": 1
 }

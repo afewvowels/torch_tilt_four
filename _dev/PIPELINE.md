@@ -3,7 +3,7 @@ Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_tilt_four  
 **Status:** running  
-**Updated:** 2026-12-12 13:04
+**Updated:** 2026-12-12 13:06
 
 To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_tilt_four`.
 
@@ -17,7 +17,7 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M4b JS rules port · impl: junior · tests: ju | done | 1 | 1 | 0 | RESULT: M4b PASSED (351 passed, 3 deselected; node 20 passed) |
 | M5a Pons wrapper and position sampler · impl | done | 2 | 2 | 0 | RESULT: M5a PASSED (283 passed, 3 deselected; node 1 passed) |
 | M5b Label the 6×7 held-out set with Pons · i | implement | 0 | 0 | 0 |  |
-| M6a Python serial MCTS and the search fixtur | review_test | 0 | 0 | 0 |  |
+| M6a Python serial MCTS and the search fixtur | implement | 0 | 0 | 0 |  |
 | M6b Batched leaf evaluation with virtual los | implement | 0 | 0 | 0 |  |
 | M7 JS MCTS · impl: junior · tests: junior | implement | 0 | 0 | 0 |  |
 | M8 Rollouts, openings and matches · impl: j | implement | 0 | 0 | 0 |  |
@@ -54,6 +54,10 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M30 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-12 13:06  M6a: 1 test idea(s) from the review became promises for M6b's test-writer
+- 2026-12-12 13:05  M6a: claude reviews the new test (final say)
+- 2026-12-12 13:05  M6a: codex first pass recommends APPROVED
+- 2026-12-12 13:04  M6a: codex reviews the new test (first pass)
 - 2026-12-12 13:04  M6a: test validation passed
 - 2026-12-12 13:03  M6a: test-writer (claude) attempt 2
 - 2026-12-12 13:03  M6a: test review: CHANGES
@@ -130,7 +134,3 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 - 2026-12-11 14:54  M3: test validation passed
 - 2026-12-11 14:33  M3: test-writer (junior) attempt 2
 - 2026-12-11 14:33  M3: test review: CHANGES
-- 2026-12-11 14:33  M3: claude reviews the new test (final say)
-- 2026-12-11 14:33  M3: codex first pass recommends CHANGES
-- 2026-12-11 14:32  M3: codex reviews the new test (first pass)
-- 2026-12-11 14:32  M3: test validation passed
