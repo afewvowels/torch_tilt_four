@@ -27,3 +27,14 @@ UNSURE answers:
 - **R73** (nit, optional): §2.8 asks for the Hex commit hash in STATUS.md. M13 records only "read from the Hex checkout on 2026-12-12". Add the hash when git in the Hex checkout can be run. — DONE (M14): git runs in the Hex checkout now; HEAD is `8069abc72299c369dc2c4c13a382c735b21d9ecc`, the same commit M12 recorded as `8069abc` (the checkout has not moved). Recorded in the M13 section of STATUS.md.
 
 VERDICT: APPROVED
+
+## Codex — 2026-12-12 — after M14 (first pass)
+
+Both committed fixtures match the seeded solver replay. The scoring code, run compatibility checks, and atomic history write match M14. The due M13 read-spy promise is covered by the M14 test.
+
+- **R74** (test, for Claude) — `tests/milestones/test_M14.py::test_heldout_accuracy_with_perfect_same_sign_and_uniform_evaluators`, the CLI acceptance test, and `tests/test_heldout.py` use one simulation for every successful evaluation. All 30 M14 grader and held-out unit tests passed with `tiltaz/arena.py::heldout_accuracy` forced in memory to search for one simulation while reporting the requested budget. M16 uses 32 simulations and M21 uses 200, so this regression would silently record policy-only results under the search budget. Add a CLI case with a budget greater than one. Record the MCTS calls, including `leaf_batch=1`, the requested budget, and the ordered root histories for the requested split. Give the other split distinct roots so the check also catches extra searches during `--split gate`. Use a search result whose most-visited action differs from the highest-prior action and assert the accuracy follows the visits.
+- **R75** (test, for Claude) — `tests/milestones/test_M14.py::test_eval_cli_checks_run_rules_and_atomically_appends_only_the_requested_split` saves a single checkpoint for both `--step` and `--latest`. The test passed with an in-memory change to `scripts/eval_heldout.py::_build_net` that ignored `latest.json` and loaded the highest numbered file. A trainer interruption can leave a newer checkpoint on disk before the pointer is committed. Add a higher-step checkpoint with a distinct policy while `latest.json` still points at the committed step. Assert that `--latest` evaluates the committed policy and reports the committed step, and that `--step` evaluates the explicitly requested checkpoint.
+
+The prescribed suite exited 0. Pytest reported 727 passed and 3 deselected. The local Node runner reported all five test files passing.
+
+VERDICT: CHANGES
