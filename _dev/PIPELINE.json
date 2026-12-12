@@ -240,7 +240,7 @@
     },
     "M8": {
       "title": "Rollouts, openings and matches \u00b7 impl: junior \u00b7 tests: claude",
-      "phase": "fix_review",
+      "phase": "review",
       "attempts": 2,
       "review_rounds": 1,
       "escalations": 0,
@@ -259,9 +259,9 @@
       "owner": "",
       "esc_fixes": 0,
       "step_started": {
-        "phase": "fix_review",
+        "phase": "review",
         "counters": {
-          "attempts": 1,
+          "attempts": 2,
           "test_attempts": 2,
           "test_esc_tries": 1,
           "review_rounds": 1,

@@ -20,7 +20,7 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M6a Python serial MCTS and the search fixtur | done | 1 | 1 | 0 | RESULT: M6a PASSED (406 passed, 3 deselected; node 20 passed) |
 | M6b Batched leaf evaluation with virtual los | done | 2 | 2 | 0 | RESULT: M6b PASSED (461 passed, 3 deselected; node 38 passed) |
 | M7 JS MCTS · impl: junior · tests: junior | done | 1 | 1 | 0 | RESULT: M7 PASSED (406 passed, 3 deselected; node 36 passed) |
-| M8 Rollouts, openings and matches · impl: j | fix_review | 2 | 1 | 0 | RESULT: M8 PASSED (501 passed, 3 deselected; node 38 passed) |
+| M8 Rollouts, openings and matches · impl: j | review | 2 | 1 | 0 | RESULT: M8 PASSED (501 passed, 3 deselected; node 38 passed) |
 | M9 Interval experiment tool · impl: junior  | implement | 0 | 0 | 0 |  |
 | M10 Interval experiment and play check · imp | implement | 0 | 0 | 0 |  |
 | M11 Network · impl: junior · tests: junior | implement | 0 | 0 | 0 |  |
