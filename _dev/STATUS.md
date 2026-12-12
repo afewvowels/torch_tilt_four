@@ -10,10 +10,22 @@
 | M5a: Pons wrapper and position sampler | Fix round 1 done (R16, R21, R22, R23), NOT RUN here | `tiltaz/c4solver.py`, `scripts/make_c4_heldout.py`, own tests `tests/test_c4solver.py`. Attempt 1: orchestrator's run passed (279 Python passed, 3 deselected; Node 1 passed). Fix round: the permission layer again blocked `pytest` and `node`, so the new code and 4 new tests were checked by hand. The orchestrator's re-run is the real result. |
 | M6a: Python serial MCTS and the search fixture | Done (attempt 1) | `tiltaz/mcts.py` (Hex M5 serial rules, Tilt evaluators); `make_search()` + committed `tests/fixtures/search.json` (16 cases); grader `tests/milestones/test_M6a.py` passes unmodified; own tests `tests/test_mcts.py` (11); full command: 406 Python passed, 3 deselected; 20 Node passed. |
 | M4b: JS rules port | Done (attempt 1) | `web/tilt.js` written per §2.6; grader `web/test/M4b.test.js` passes unmodified (3 tests); own unit tests `web/test/tilt.test.js` (16 tests); full command: 351 Python + 20 Node tests passed; `./scripts/referee.sh M4b` -> RESULT: PASS (docs venv on PATH). |
-| M6b: Batched leaf evaluation with virtual loss | Blocked on protected M6a grader (escalation) | Rerun confirmed 453 passed, 3 deselected, and one failure at `tests/milestones/test_M6a.py:342` (U19). The Node step did not run. |
+| M6b: Batched leaf evaluation with virtual loss | Done (attempt 1 of the new round) | U19 resolved: commit 7567223 retired the stale M6a `NotImplementedError` assert. Full command: 454 Python passed, 3 deselected; 38 Node passed. |
 | M7: JS MCTS | Done (attempt 1) | `web/mcts.js` written per §2.6, mirroring `tiltaz/mcts.py` (serial rules, column actions, no noise); grader `web/test/M7.test.js` passes unmodified (8 tests); own unit tests `web/test/mcts.test.js` (8 tests); full command: 406 Python passed, 3 deselected; 36 Node passed; `./scripts/referee.sh M7` -> RESULT: PASS. Also closed the two optional M6a review nits R35/R36. |
 
 ## Changes per milestone
+
+### M6b: new round, attempt 1 (2026-12-12)
+
+- **No code change was needed.** The blocker (U19) is gone. Commit 7567223 renamed the M6a test to `test_terminal_root_is_rejected` and removed its `leaf_batch=8` `NotImplementedError` half. The batched search in `tiltaz/mcts.py::_run_batched`, written in the first M6b attempt, now passes both graders unchanged. I re-read it against BRIEF M6b:
+  - per-edge virtual loss is `N += 1, W -= 1`;
+  - a duplicate pending node, compared by identity, closes the batch without applying virtual loss;
+  - a terminal leaf is backed up at once and takes no evaluator slot;
+  - virtual losses are undone before the real backups, which run in selection order;
+  - exactly `sims` simulations are backed up;
+  - `leaf_batch=1` uses the serial M6a path.
+- **PROMISES:** I ticked the U19 line (the stale assert is retired). The M4a `PYTHONUSERBASE` line is still open: `tests/milestones/test_M4a.py:324` still sets `PYTHONUSERBASE`, so the user-site fallback in `scripts/make_fixtures.py::_ensure_tiltaz` has to stay until the test-writer ports that test. I didn't add any new lines.
+- **Test run:** `/home/keith/ai-projects/docs/venv/bin/python -m pytest -q && node --test "web/test/*.test.js"` gave 454 Python passed, 3 deselected, and 38 Node passed, 0 failed (exit 0).
 
 ### M6b (escalation, takeover verification)
 
@@ -91,7 +103,7 @@ M7 (attempt 1): the full command passed here: 406 Python passed, 3 deselected (e
 
 ## UNSURE
 - M7: none.
-- U19 (M6b, blocking, reproduced on takeover): `tests/milestones/test_M6a.py:342` requires `NotImplementedError` for an empty 4×4 board with tilt interval 3, `leaf_batch=8` and 8 simulations. M6b requires that search to run and back up exactly 8 simulations. The test owner needs to retire the obsolete assertion while retaining the terminal-root `ValueError` check. The existing U19 promise tracks that change.
+- U19 (M6b): RESOLVED by commit 7567223 (the assert is retired). Original note: `tests/milestones/test_M6a.py:342` requires `NotImplementedError` for an empty 4×4 board with tilt interval 3, `leaf_batch=8` and 8 simulations. M6b requires that search to run and back up exactly 8 simulations. The test owner needs to retire the obsolete assertion while retaining the terminal-root `ValueError` check. The existing U19 promise tracks that change.
 - U20 (M6b): how a terminal leaf counts against a batch is open (the grader's reference avoids it). My choice: a terminal selection doesn't use one of the `leaf_batch` slots, but it does count toward `sims`. So a batch can hold several terminal backups and still fill up to `leaf_batch` evaluated leaves. Both terminal-backup grader cases (R2 win and R3 loss) pass.
 
 
