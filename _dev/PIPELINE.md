@@ -3,7 +3,7 @@ Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_tilt_four  
 **Status:** running  
-**Updated:** 2026-12-12 13:17
+**Updated:** 2026-12-12 14:18
 
 To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_tilt_four`.
 
@@ -19,7 +19,7 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M5b Label the 6×7 held-out set with Pons · i | implement | 0 | 0 | 0 |  |
 | M6a Python serial MCTS and the search fixtur | done | 1 | 1 | 0 | RESULT: M6a PASSED (406 passed, 3 deselected; node 20 passed) |
 | M6b Batched leaf evaluation with virtual los | implement | 0 | 0 | 0 |  |
-| M7 JS MCTS · impl: junior · tests: junior | implement | 0 | 0 | 0 |  |
+| M7 JS MCTS · impl: junior · tests: junior | done | 1 | 1 | 0 | RESULT: M7 PASSED (406 passed, 3 deselected; node 36 passed) |
 | M8 Rollouts, openings and matches · impl: j | implement | 0 | 0 | 0 |  |
 | M9 Interval experiment tool · impl: junior  | implement | 0 | 0 | 0 |  |
 | M10 Interval experiment and play check · imp | implement | 0 | 0 | 0 |  |
@@ -54,6 +54,19 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M30 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-12 14:18  M7: _dev compacted for the next milestone: REVIEW + STATUS 20 KB -> 12 KB (history in _dev/archive/)
+- 2026-12-12 14:18  M7: VERDICT APPROVED
+- 2026-12-12 14:18  M7: kept 2 open first-pass item(s) in REVIEW.md
+- 2026-12-12 14:12  M7: codex first pass recommends CHANGES
+- 2026-12-12 14:10  M7: review round 1 by codex or gemini then claude
+- 2026-12-12 14:10  M7: junior exited 0; orchestrator ftest -> RESULT: M7 PASSED (406 passed, 3 deselected; node 36 passed)
+- 2026-12-12 14:00  M7: junior attempt 1/3
+- 2026-12-12 13:59  M7: test approved - the implementer starts
+- 2026-12-12 13:58  M7: claude reviews the new test
+- 2026-12-12 13:58  M7: test validation passed
+- 2026-12-12 13:54  M7: test-writer (codex) attempt 1
+- 2026-12-12 13:54  M7: the test has no [M7] checks yet - the test-writer goes first
+- 2026-12-12 13:54  run started (M7 to M7)
 - 2026-12-12 13:17  M6a: _dev compacted for the next milestone: REVIEW + STATUS 17 KB -> 11 KB (history in _dev/archive/)
 - 2026-12-12 13:17  M6a: VERDICT APPROVED
 - 2026-12-12 13:14  M6a: codex first pass recommends CHANGES
@@ -121,16 +134,3 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 - 2026-12-11 15:29  M5a: test validation passed
 - 2026-12-11 15:27  M5a: test-writer (codex) attempt 1
 - 2026-12-11 15:27  M5a: the test has no [M5a] checks yet - the test-writer goes first
-- 2026-12-11 15:27  run started (M5a to M5a)
-- 2026-12-11 15:17  M3: _dev compacted for the next milestone: REVIEW + STATUS 17 KB -> 9 KB (history in _dev/archive/)
-- 2026-12-11 15:17  M3: VERDICT APPROVED
-- 2026-12-11 15:16  M3: codex first pass recommends CHANGES
-- 2026-12-11 15:14  M3: review round 1 by codex or gemini then claude
-- 2026-12-11 15:14  M3: junior exited 0; orchestrator ftest -> RESULT: M3 PASSED (248 passed, 3 deselected; node 1 passed)
-- 2026-12-11 14:57  M3: junior attempt 1/3
-- 2026-12-11 14:57  M3: test approved - the implementer starts
-- 2026-12-11 14:57  M3: 1 test idea(s) from the review became promises for M4a's test-writer
-- 2026-12-11 14:56  M3: claude reviews the new test
-- 2026-12-11 14:56  M3: test validation passed
-- 2026-12-11 14:55  M3: test-writer (codex) attempt 3
-- 2026-12-11 14:55  M3: test-writer used 2 tries - escalating to codex

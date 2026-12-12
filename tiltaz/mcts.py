@@ -89,7 +89,9 @@ class NetEvaluator:
 
     Stacks `encode()` into one float32 batch, runs one forward pass under
     torch.no_grad(), sets illegal logits to -inf and softmaxes (in float64).
-    The net is put in eval mode (inference only). Pick `device` with
+    The caller's net is moved to `device` and left in eval mode (inference
+    only), so pass a net nothing else needs — a trainer sharing it would
+    find it moved and switched (Hex does the same; R35). Pick `device` with
     torch.cuda.is_available() at the call site; the default is CPU.
     """
 

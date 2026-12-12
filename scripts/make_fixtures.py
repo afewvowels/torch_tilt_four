@@ -34,12 +34,14 @@ def _ensure_tiltaz():
     The plain import works whenever the package is installed (§2.1) or is
     on ``PYTHONPATH``. Only if that import fails:
 
-    * the checkout root next to this script (a plain clone, no install);
+    * the checkout root next to this script (a plain clone, no install),
+      inserted at the front of ``sys.path``;
     * the interpreter's own user site dir (``site.getusersitepackages()``),
-      unless user site is switched off by flag. Venvs never put it on
-      sys.path, and the read-only M4a grader still hands this script its
-      package copy through a user base (see STATUS.md U16); remove this
-      once that test no longer does.
+      unless user site is switched off by flag, appended AFTER the checkout
+      so a stale ``tiltaz`` in ``~/.local`` can never shadow it (R36).
+      Venvs never put it on sys.path, and the read-only M4a grader still
+      hands this script its package copy through a user base (see STATUS.md
+      U16); remove this once that test no longer does.
     """
     try:
         import tiltaz  # noqa: F401
@@ -54,7 +56,10 @@ def _ensure_tiltaz():
         candidates.append(site.getusersitepackages())
     for path in candidates:
         if path not in sys.path:
-            sys.path.insert(0, path)
+            if path == str(checkout):
+                sys.path.insert(0, path)
+            else:
+                sys.path.append(path)
     import tiltaz  # noqa: F401  (ImportError propagates if still missing)
 
 
