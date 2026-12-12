@@ -2,11 +2,8 @@
 Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_tilt_four  
-**Status:** paused: M6b: the test-writer and claude couldn't produce a valid test. Last problems: The test reviewer asked for changes (this list is final):
-$ claude -p --max-turns 60 --allowedTools Read,Grep,Glob,Edit(_dev/REVIEW.md),Edit(//home/keith/ai-pro...
-
-I checked both requests from my last review. The two new terminal tests are in. The two fixes to the earlier test files were never made. Needs you; resume with --retry.  
-**Updated:** 2026-12-12 13:54
+**Status:** running  
+**Updated:** 2026-12-12 14:19
 
 To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_tilt_four`.
 
@@ -21,8 +18,8 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M5a Pons wrapper and position sampler · impl | done | 2 | 2 | 0 | RESULT: M5a PASSED (283 passed, 3 deselected; node 1 passed) |
 | M5b Label the 6×7 held-out set with Pons · i | implement | 0 | 0 | 0 |  |
 | M6a Python serial MCTS and the search fixtur | done | 1 | 1 | 0 | RESULT: M6a PASSED (406 passed, 3 deselected; node 20 passed) |
-| M6b Batched leaf evaluation with virtual los | write_test | 0 | 0 | 0 |  |
-| M7 JS MCTS · impl: junior · tests: junior | implement | 0 | 0 | 0 |  |
+| M6b Batched leaf evaluation with virtual los | review_test | 0 | 0 | 0 |  |
+| M7 JS MCTS · impl: junior · tests: junior | done | 1 | 1 | 0 | RESULT: M7 PASSED (406 passed, 3 deselected; node 36 passed) |
 | M8 Rollouts, openings and matches · impl: j | implement | 0 | 0 | 0 |  |
 | M9 Interval experiment tool · impl: junior  | implement | 0 | 0 | 0 |  |
 | M10 Interval experiment and play check · imp | implement | 0 | 0 | 0 |  |
@@ -57,6 +54,9 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M30 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-12 14:19  M6b: its test was written but never approved - reviewing it before the build starts
+- 2026-12-12 14:19  run started (M6b to M6b)
+- 2026-12-12 14:19  M6b: --retry: counters reset, starting again with the junior
 - 2026-12-12 13:54  PAUSED: M6b: the test-writer and claude couldn't produce a valid test. Last problems: The test reviewer asked for changes (this list is final):
 $ claude -p --max-turns 60 --allowedTools Read,Grep,Glob,Edit(_dev/REVIEW.md),Edit(//home/keith/ai-pro...
 
@@ -137,6 +137,3 @@ I checked both requests from my last review. The two new terminal tests are in. 
 - 2026-12-11 15:37  M5a: VERDICT CHANGES
 - 2026-12-11 15:37  M5a: kept 1 open first-pass item(s) in REVIEW.md
 - 2026-12-11 15:35  M5a: codex first pass recommends CHANGES
-- 2026-12-11 15:34  M5a: review round 1 by codex or gemini then claude
-- 2026-12-11 15:34  M5a: claude exited 0; orchestrator ftest -> RESULT: M5a PASSED (279 passed, 3 deselected; node 1 passed)
-- 2026-12-11 15:31  M5a: claude attempt 1/3
