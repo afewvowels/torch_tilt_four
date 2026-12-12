@@ -3,7 +3,7 @@ Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_tilt_four  
 **Status:** running  
-**Updated:** 2026-12-12 22:42
+**Updated:** 2026-12-12 22:45
 
 To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_tilt_four`.
 
@@ -24,7 +24,7 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M9 Interval experiment tool · impl: junior  | done | 1 | 1 | 0 | RESULT: M9 PASSED (522 passed, 3 deselected; node 38 passed) |
 | M10 Interval experiment and play check · imp | implement | 0 | 0 | 0 |  |
 | M11 Network · impl: junior · tests: junior | done | 1 | 1 | 0 | RESULT: M11 PASSED (546 passed, 3 deselected; node 38 passed) |
-| M12 Self-play and shards (single box) · impl | review_test | 0 | 0 | 0 |  |
+| M12 Self-play and shards (single box) · impl | write_test | 0 | 0 | 0 |  |
 | M13 Trainer with exactly-once ingest and res | implement | 0 | 0 | 0 |  |
 | M14 Held-out sets and accuracy · impl: junio | implement | 0 | 0 | 0 |  |
 | M14b Generate the 4×5 held-out set · impl: ke | implement | 0 | 0 | 0 |  |
@@ -54,6 +54,10 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M30 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-12 22:45  M12: test review: CHANGES
+- 2026-12-12 22:44  M12: claude reviews the new test (final say)
+- 2026-12-12 22:44  M12: codex first pass recommends CHANGES
+- 2026-12-12 22:42  M12: codex reviews the new test (first pass)
 - 2026-12-12 22:42  M12: test validation passed
 - 2026-12-12 22:32  M12: test-writer (claude) attempt 1
 - 2026-12-12 22:32  M12: SPEC says claude writes this test
@@ -134,7 +138,3 @@ the `posix_user` purelib (lines 325–326). Port it the same way as `test_M6a.py
 - 2026-12-12 15:38  M8: codex first pass recommends CHANGES
 - 2026-12-12 15:37  M8: codex reviews the new test (first pass)
 - 2026-12-12 15:37  M8: test validation passed
-- 2026-12-12 15:37  M8: LANE: test_writer changed `tests/milestones/test_M6a.py`, which isn't theirs to edit - restored it
-- 2026-12-12 15:37  M8: LANE: test_writer changed `tests/milestones/test_M4a.py`, which isn't theirs to edit - restored it
-- 2026-12-12 15:34  M8: test-writer (claude) attempt 2
-- 2026-12-12 15:34  M8: SPEC says claude writes this test

@@ -343,7 +343,7 @@
     },
     "M12": {
       "title": "Self-play and shards (single box) \u00b7 impl: claude \u00b7 tests: claude",
-      "phase": "review_test",
+      "phase": "write_test",
       "attempts": 0,
       "review_rounds": 0,
       "escalations": 0,
@@ -352,7 +352,7 @@
       "lane_notes": [],
       "verdict_misses": 0,
       "step_started": {
-        "phase": "review_test",
+        "phase": "write_test",
         "counters": {
           "attempts": 0,
           "test_attempts": 1,
@@ -369,7 +369,8 @@
       "test_esc_tries": 1,
       "test_author": "claude",
       "agent_errors": 0,
-      "test_feedback": "Validation passed (the run as a whole fails before the milestone is built, as it should).\n`tests/milestones/test_M12.py` before M12 is built: exit 1\nFAILED tests/milestones/test_M12.py::test_local_transport_latest_and_fetch_checkpoint_with_valid_pointers\nFAILED tests/milestones/test_M12.py::test_local_transport_rejects_invalid_pointer_in_latest_and_fetch[extra_key]\nFAILED tests/milestones/test_M12.py::test_local_transport_rejects_invalid_pointer_in_latest_and_fetch[list]\nFAILED tests/milestones/test_M12.py::test_local_transport_rejects_invalid_pointer_in_latest_and_fetch[rows_differ_from_config]\nFAILED tests/milestones/test_M12.py::test_worker_main_exits_with_an_error_on_an_invalid_pointer[extra_key]\nFAILED tests/milestones/test_M12.py::test_worker_main_exits_with_an_error_on_an_invalid_pointer[list]\nFAILED tests/milestones/test_M12.py::test_farm_exception_classes_hierarchy - ...\nFAILED tests/milestones/test_M12.py::test_push_shard_accepted_then_duplicate_then_conflict\nFAILED tests/milestones/test_M12.py::test_worker_main_hubforbidden_raises_and_shard_stays_in_outbox\nFAILED tests/milestones/test_M12.py::test_worker_main_hubrejected_moves_shard_to_rejected\nFAILED tests/milestones/test_M12.py::test_worker_main_max_shards_one_produces_one_shard_and_empty_outbox\nFAILED tests/milestones/test_M12.py::test_worker_main_returns_when_stop_appears_during_the_run\nFAILED tests/milestones/test_M12.py::test_worker_main_pushes_a_shard_left_in_the_outbox_on_start\nFAILED tests/milestones/test_M12.py::test_worker_main_conflicting_outbox_shard_ends_up_in_rejected\n77 failed, 5 passed in 2.78s"
+      "test_feedback": "The test reviewer asked for changes (this list is final):\nh. The second shard's `meta.ckpt_steps` must be `[2]`, and `fetch_checkpoint` must have been called with the step-2 info. Switching inside the push callback places the change between games without fixing how often the worker calls `latest()`.\n\n2. **`validate_shard` rules with no negative test (Codex point 2, kept).** \u00a72.5 fixes these rules, and M13 and M19a only call `validate_shard`, so this file is the only place that can test them. The current mutations never break pi normalisation, the allowed `z` values, shapes or dtypes. Add a separate parametrized test, kept apart from the shared mutation list, that edits `_hand_shard()` and re-saves it. Each case must raise `ValueError`, and each must be caught only by its own rule:\n   - `z` stored as `float64` with the same values (dtype only);\n   - `rel` stored as `int16` with the same values;\n   - `pi` with shape `[T, cols+1]`, the extra column all zero;\n   - one row with legal weights summing to 0.9, all finite and \u2265 0, and 0 on masked columns;\n   - one `z` value set to 2 (or 0.5).\n\n3. **Move choice at temperature 1 (from Codex point 3, kept).** The scripted visits for plies before `temp_moves` are one-hot. So an implementation that calls `select_action` and then plays the argmax anyway passes both the scripted test and the real-search test, which only checks `pi[move] > 0`. In `_install_fake_mcts`, give the temperature-1 plies visits where the scripted move is legal but not the argmax, for example 3 on the scripted move and 5 on another legal column. Have `fake_select` return the scripted move when `temperature == 1` and call the real `select_action` otherwise. The expected `pi` is still the logged visits divided by their sum. Then `record[\"moves\"] == script` shows the returned move was played.\n\n**Optional**\n- In `test_push_shard_accepted_then_duplicate_then_conflict`, wrap `runio.publish_no_replace` with a recorder via monkeypatch and assert that `push_shard` calls it once per push with `games/<id>.npz`. SPEC requires `push_shard` to go \"via `publish_no_replace`\" and says tests may patch `tiltaz.runio`. This catches a check-then-write implementation.\n\n**Dropped**\n- **Codex point 4 (create STOP inside the push callback for the re-push tests).** Hex M8 says `worker_main` \"first re-pushes anything left in `outbox`; then loops\" and checks STOP \"between games and during waits\". So pushing first even when STOP already exists is required behaviour, and the current tests are fair.\n- **Slow failure timeouts and daemon threads that keep running after a timeout.** These only cost time when a test fails, so they're a nit and not worth blocking on.\n\n**Other judgements**\n- **Coverage:** every M12 acceptance bullet has a test.\n- **Fairness:** the fake MCTS matches the real `MCTS.__init__`, `search` and `SearchResult` signatures in `tiltaz/mcts.py`.\n- **Safety:** every test uses `tmp_path` and reads nothing left by other tests.\n- **Speed:** small configs and short retry waits keep it to seconds.\n\nVERDICT: CHANGES\n\n",
+      "test_asked": "h. The second shard's `meta.ckpt_steps` must be `[2]`, and `fetch_checkpoint` must have been called with the step-2 info. Switching inside the push callback places the change between games without fixing how often the worker calls `latest()`.\n\n2. **`validate_shard` rules with no negative test (Codex point 2, kept).** \u00a72.5 fixes these rules, and M13 and M19a only call `validate_shard`, so this file is the only place that can test them. The current mutations never break pi normalisation, the allowed `z` values, shapes or dtypes. Add a separate parametrized test, kept apart from the shared mutation list, that edits `_hand_shard()` and re-saves it. Each case must raise `ValueError`, and each must be caught only by its own rule:\n   - `z` stored as `float64` with the same values (dtype only);\n   - `rel` stored as `int16` with the same values;\n   - `pi` with shape `[T, cols+1]`, the extra column all zero;\n   - one row with legal weights summing to 0.9, all finite and \u2265 0, and 0 on masked columns;\n   - one `z` value set to 2 (or 0.5).\n\n3. **Move choice at temperature 1 (from Codex point 3, kept).** The scripted visits for plies before `temp_moves` are one-hot. So an implementation that calls `select_action` and then plays the argmax anyway passes both the scripted test and the real-search test, which only checks `pi[move] > 0`. In `_install_fake_mcts`, give the temperature-1 plies visits where the scripted move is legal but not the argmax, for example 3 on the scripted move and 5 on another legal column. Have `fake_select` return the scripted move when `temperature == 1` and call the real `select_action` otherwise. The expected `pi` is still the logged visits divided by their sum. Then `record[\"moves\"] == script` shows the returned move was played.\n\n**Optional**\n- In `test_push_shard_accepted_then_duplicate_then_conflict`, wrap `runio.publish_no_replace` with a recorder via monkeypatch and assert that `push_shard` calls it once per push with `games/<id>.npz`. SPEC requires `push_shard` to go \"via `publish_no_replace`\" and says tests may patch `tiltaz.runio`. This catches a check-then-write implementation.\n\n**Dropped**\n- **Codex point 4 (create STOP inside the push callback for the re-push tests).** Hex M8 says `worker_main` \"first re-pushes anything left in `outbox`; then loops\" and checks STOP \"between games and during waits\". So pushing first even when STOP already exists is required behaviour, and the current tests are fair.\n- **Slow failure timeouts and daemon threads that keep running after a timeout.** These only cost time when a test fails, so they're a nit and not worth blocking on.\n\n**Other judgements**\n- **Coverage:** every M12 acceptance bullet has a test.\n- **Fairness:** the fake MCTS matches the real `MCTS.__init__`, `search` and `SearchResult` signatures in `tiltaz/mcts.py`.\n- **Safety:** every test uses `tmp_path` and reads nothing left by other tests.\n- **Speed:** small configs and short retry waits keep it to seconds.\n\nVERDICT: CHANGES\n\n"
     },
     "M13": {
       "title": "Trainer with exactly-once ingest and resume (adapted from Hex M9) \u00b7 impl: claude \u00b7 tests: claude",
@@ -670,6 +671,10 @@
     }
   },
   "events": [
+    "2026-12-12 22:45  M12: test review: CHANGES",
+    "2026-12-12 22:44  M12: claude reviews the new test (final say)",
+    "2026-12-12 22:44  M12: codex first pass recommends CHANGES",
+    "2026-12-12 22:42  M12: codex reviews the new test (first pass)",
     "2026-12-12 22:42  M12: test validation passed",
     "2026-12-12 22:32  M12: test-writer (claude) attempt 1",
     "2026-12-12 22:32  M12: SPEC says claude writes this test",
@@ -745,11 +750,7 @@
     "2026-12-12 15:38  M8: claude reviews the new test (final say)",
     "2026-12-12 15:38  M8: codex first pass recommends CHANGES",
     "2026-12-12 15:37  M8: codex reviews the new test (first pass)",
-    "2026-12-12 15:37  M8: test validation passed",
-    "2026-12-12 15:37  M8: LANE: test_writer changed `tests/milestones/test_M6a.py`, which isn't theirs to edit - restored it",
-    "2026-12-12 15:37  M8: LANE: test_writer changed `tests/milestones/test_M4a.py`, which isn't theirs to edit - restored it",
-    "2026-12-12 15:34  M8: test-writer (claude) attempt 2",
-    "2026-12-12 15:34  M8: SPEC says claude writes this test"
+    "2026-12-12 15:37  M8: test validation passed"
   ],
   "first_pass_turn": 1
 }

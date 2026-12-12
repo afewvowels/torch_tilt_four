@@ -293,8 +293,3 @@ All milestones:
   - The `push_shard`, `fetch_checkpoint` and `worker_main` checks of Hex M8 (duplicate/conflict, wrong sha256, `HubForbidden` keeps the shard in `outbox`, `HubRejected` moves it to `rejected/`, `max_shards=1`, outbox re-push on start, `stop_path`).
 - Depends on: M6b, M11
 
-## Test promises due by M12 (from _dev/PROMISES.md)
-Checks earlier test reviews asked for. They're the TEST-WRITER's job: add them to this milestone's test file (they may test earlier milestones' code) and tick them `- [x]` in _dev/PROMISES.md. The implementer and the code reviewers ignore this list: it never blocks a code review.
-
-- [ ] M12 (tests): check that `runio` fsyncs the complete temp file before `os.replace`/`os.link`, and that `save_config` writes through `runio.atomic_write_bytes` (from R4 / M0)
-- [ ] M12 (tests): pin the M11 policy pooling order and content: feed a deterministic feature map with distinct row means/maxima into `TiltNet`'s pooling path (e.g. hook `policy_mix`'s input) and assert the four rows are `[mean_ch0, mean_ch1, max_ch0, max_ch1]` over rows, so a net that drops the max or swaps the order fails (from R60 / M11)
