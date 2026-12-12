@@ -65,20 +65,20 @@ I read `tiltaz/arena.py` line by line against SPEC M8, the `scripts/make_fixture
 - **U23:** plain name strings are fine. M20's CLI prints the result, so strings are what it needs.
 
 **Codex items:**
-- **R49:** I agree. Do it as R51.
-- **R50** (test, for Claude): I agree the grader's four-game `jobs=2` fixture can't catch chunking. The grader is read-only now, so the regression test goes in `tests/test_arena.py` as part of R51. I also added an `M9 (tests)` line to PROMISES.md so a later grader pins it too. It doesn't block on its own.
+- **R49:** I agree. Do it as R51. — DONE (M8)
+- **R50** (test, for Claude): I agree the grader's four-game `jobs=2` fixture can't catch chunking. The grader is read-only now, so the regression test goes in `tests/test_arena.py` as part of R51. I also added an `M9 (tests)` line to PROMISES.md so a later grader pins it too. It doesn't block on its own. — DONE (M8)
 
 **New items:**
 - **R51** — `tiltaz/arena.py::run_match` (and the `_play_one_game` docstring): give every game its own copy of the players, in both modes.
   - **Pool:** call `pool.starmap(_play_one_game, tasks, chunksize=1)`, so each task is pickled on its own.
   - **Serial (`jobs=1`):** before each game, copy the players the same way the pool does, with `pickle.loads(pickle.dumps((a, b)))`, and play with the copies. Then `jobs=1` equals `jobs=2` for any picklable evaluator, not only for reseedable ones. The parent's evaluators are never touched; the grader's parent-pid guard still raises for `jobs=1`, because the copies run in the parent.
   - **Docstring:** fix the `_play_one_game` docstring so it matches.
-  - **Test (`tests/test_arena.py`):** use a non-reseedable stateful evaluator like `CountingEvaluator`, on 4×4 tilt 3 with `make_openings(4, 8, 0)` (16 games) and match seed 5. For `jobs=1` and `jobs=2`, each record must equal `play_match_game` with brand-new players and its `select_seed`. The two results must be equal without `time`, and the parent's evaluators must keep count 0. It must fail on the current code.
+  - **Test (`tests/test_arena.py`):** use a non-reseedable stateful evaluator like `CountingEvaluator`, on 4×4 tilt 3 with `make_openings(4, 8, 0)` (16 games) and match seed 5. For `jobs=1` and `jobs=2`, each record must equal `play_match_game` with brand-new players and its `select_seed`. The two results must be equal without `time`, and the parent's evaluators must keep count 0. It must fail on the current code. — DONE (M8)
 
 **Tests:** I ran `/home/keith/ai-projects/docs/venv/bin/python -m pytest -q && node --test "web/test/*.test.js"`. Pytest gave 500 passed, 3 deselected. Node gave 38 passed, 0 failed.
 
 VERDICT: CHANGES
 
 Agreed first-pass items, still to do (the first pass itself is in `_dev/archive/REVIEW-history.md`):
-- **R49** — `tiltaz/arena.py::run_match` (lines 233–235) allows evaluator state to carry across games. Every argument tuple holds the same two players. By default, `Pool.starmap` can pickle several argument tuples together, preserving the shared player references within the chunk. On 4×4 tilt 3 with the grader's `CountingEvaluator` pair, `make_openings(4, 8, 0)`, match seed 5 and `jobs=2`, zero-based games 1, 3, 5, 7, 9, 11, 13 and 15 differed from isolated replays using their recorded seeds. The serial path also passes the same mutable players to every game and diverged on 14 of 16 records in that reproduction. Reseeding masks the leak for rollout self-matches. Send each parallel game as its own pickle payload (for example, `starmap(..., chunksize=1)`) and give serial games independent evaluator state too, so a stateful evaluator without `reseed` replays from the same starting state in either mode.  _(from Codex's first pass)_
+- **R49** — `tiltaz/arena.py::run_match` (lines 233–235) allows evaluator state to carry across games. Every argument tuple holds the same two players. By default, `Pool.starmap` can pickle several argument tuples together, preserving the shared player references within the chunk. On 4×4 tilt 3 with the grader's `CountingEvaluator` pair, `make_openings(4, 8, 0)`, match seed 5 and `jobs=2`, zero-based games 1, 3, 5, 7, 9, 11, 13 and 15 differed from isolated replays using their recorded seeds. The serial path also passes the same mutable players to every game and diverged on 14 of 16 records in that reproduction. Reseeding masks the leak for rollout self-matches. Send each parallel game as its own pickle payload (for example, `starmap(..., chunksize=1)`) and give serial games independent evaluator state too, so a stateful evaluator without `reseed` replays from the same starting state in either mode.  _(from Codex's first pass)_ — DONE (M8)
 

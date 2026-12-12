@@ -118,3 +118,58 @@ def test_run_match_with_no_openings_is_empty_but_valid():
     result = arena.run_match(a, b, (4, 4, 0), [], 0, jobs=2)
     assert result["games"] == 0 and result["records"] == []
     assert result["a_score"] == 0.0 and result["a_as_p1_score"] == 0.0
+
+
+class CountingEvaluator:
+    """Stateful and not reseedable: call n puts all prior mass on
+    legal[n % len(legal)], value 0 (the grader's CountingEvaluator shape).
+    An evaluator whose state carries from game to game plays different
+    moves from a fresh one, so this catches shared-player leaks."""
+
+    def __init__(self):
+        self.count = 0
+
+    def evaluate(self, states):
+        states = list(states)
+        priors = np.zeros((len(states), states[0].cols), dtype=np.float64)
+        for i, s in enumerate(states):
+            legal = s.legal_actions()
+            priors[i, legal[self.count % len(legal)]] = 1.0
+            self.count += 1
+        return priors, np.zeros(len(states), dtype=np.float64)
+
+
+def _counting_pair():
+    return (arena.Player("count-a", CountingEvaluator(), 4, temperature=0.0),
+            arena.Player("count-b", CountingEvaluator(), 4, temperature=0.0))
+
+
+def test_run_match_gives_every_game_fresh_player_copies_in_both_modes():
+    """R51 regression: a stateful evaluator without `reseed` must not carry
+    state across games. 4x4 tilt 3, make_openings(4, 8, 0) -> 16 games,
+    match seed 5: every record equals a lone play_match_game with
+    brand-new players on its recorded seeds, the two job counts give equal
+    results, and the parent's evaluators are never touched."""
+    rules = (4, 4, 3)
+    ops = [[int(c) for c in o] for o in arena.make_openings(4, 8, 0)]
+    seed = 5
+    results = {}
+    for jobs in (1, 2):
+        a, b = _counting_pair()
+        result = arena.run_match(a, b, rules, ops, seed, jobs=jobs)
+        assert a.evaluator.count == 0 and b.evaluator.count == 0
+        assert result["games"] == len(result["records"]) == 16
+        for g, record in enumerate(result["records"]):
+            assert record["select_seed"] == seed * 1_000_003 + g
+            fa, fb = _counting_pair()
+            p1, p2 = (fa, fb) if g % 2 == 0 else (fb, fa)
+            alone = arena.play_match_game(
+                p1, p2, rules, ops[g // 2],
+                np.random.default_rng(record["select_seed"]))
+            assert {k: record[k] for k in RECORD_KEYS} == alone, (jobs, g)
+        results[jobs] = result
+    one = dict(results[1])
+    two = dict(results[2])
+    one.pop("time")
+    two.pop("time")
+    assert one == two

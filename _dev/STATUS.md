@@ -12,9 +12,47 @@
 | M4b: JS rules port | Done (attempt 1) | `web/tilt.js` written per §2.6; grader `web/test/M4b.test.js` passes unmodified (3 tests); own unit tests `web/test/tilt.test.js` (16 tests); full command: 351 Python + 20 Node tests passed; `./scripts/referee.sh M4b` -> RESULT: PASS (docs venv on PATH). |
 | M6b: Batched leaf evaluation with virtual loss | Fix round 1 done (R42, R46, R47) | Virtual loss now lives in a separate `_Node.VL` array (R42). New regression tests are in `tests/test_mcts.py`. Full command: 461 Python passed, 3 deselected; 38 Node passed. |
 | M7: JS MCTS | Done (attempt 1) | `web/mcts.js` written per §2.6, mirroring `tiltaz/mcts.py` (serial rules, column actions, no noise); grader `web/test/M7.test.js` passes unmodified (8 tests); own unit tests `web/test/mcts.test.js` (8 tests); full command: 406 Python passed, 3 deselected; 36 Node passed; `./scripts/referee.sh M7` -> RESULT: PASS. Also closed the two optional M6a review nits R35/R36. |
-| M8: Rollouts, openings and matches | Done (attempt 1) | `tiltaz/arena.py` written per BRIEF M8 (rollout_value, RolloutEvaluator, Player, make_openings, play_match_game, run_match with a spawn pool); grader `tests/milestones/test_M8.py` passes unmodified (28 tests, incl. the spawn-pool, blind-player, replay-alone and exact-evaluator checks); own unit tests `tests/test_arena.py` (10); the due R45 promise is delivered (user-site fallback dropped from `_ensure_tiltaz`, ticked in PROMISES.md); full command: 500 Python passed, 3 deselected; 38 Node passed; `./scripts/referee.sh M8` -> RESULT: PASS; diagnostic a_score = 0.781 (printed, never asserted). |
+| M8: Rollouts, openings and matches | Fix round 1 done (R49/R50/R51) | `tiltaz/arena.py` written per BRIEF M8 in attempt 1 (grader passed unmodified, 28 tests). Fix round: every game now gets its own pickled copy of the players in both modes — pool `starmap(..., chunksize=1)`, serial path copies with `pickle.loads(pickle.dumps((a, b)))` before each game; `_play_one_game`/`run_match` docstrings updated; R51 regression test added to `tests/test_arena.py` (failed on the old code, passes now). Full command: 501 Python passed, 3 deselected; 38 Node passed; `./scripts/referee.sh M8` -> RESULT: PASS. Diagnostic a_score = 0.781 (printed, never asserted). |
 
 ## Changes per milestone
+
+### M8: fix round 1 — R49/R50/R51 (2026-12-12)
+
+The reviewer's latest round (verdict CHANGES) had one blocking item, R49 = R51:
+`run_match` let evaluator state carry across games. With `jobs=2`, `Pool.starmap`'s
+default chunk size pickles several tasks together, so the two games in a chunk share
+one unpickled pair of players; the serial path passed the same mutable players to every
+game. Reseeding masked it for rollout self-matches, but any stateful evaluator without
+`reseed` (the grader's `CountingEvaluator`) diverged from an isolated replay.
+
+- **`tiltaz/arena.py::run_match`:**
+  - Pool branch: `pool.starmap(_play_one_game, tasks, chunksize=1)` — every task is
+    pickled on its own, so no two games share player objects.
+  - Serial branch (`jobs=1` or empty task list): before each game,
+    `a_copy, b_copy = pickle.loads(pickle.dumps((task[0], task[1])))` and play with the
+    copies. `jobs=1` now equals `jobs=2` for any picklable evaluator; the parent's
+    evaluators are never touched. The grader's parent-pid guard still raises for
+    `jobs=1` (`ChildOnlyEvaluator`), because the copies run in the parent and keep their
+    `parent_pid`.
+  - Docstrings updated to match: module header, `_play_one_game` (every game — pool task
+    or serial game — gets its own pickled copy of the players) and `run_match`.
+- **`tests/test_arena.py` (R51 regression test, new):**
+  `test_run_match_gives_every_game_fresh_player_copies_in_both_modes` — a local
+  `CountingEvaluator` (stateful, not reseedable, prior mass on `legal[count % len]`),
+  4×4 tilt 3, `make_openings(4, 8, 0)` → 16 games, match seed 5. For `jobs=1` and
+  `jobs=2`: every record equals a lone `play_match_game` with brand-new players on its
+  recorded `select_seed`; the two results are equal once `time` is removed; the parent's
+  evaluators keep `count == 0`. **Verified failing on the pre-fix code** (serial path:
+  parent count reached 401) and passing after. This also delivers R50's point (the
+  grader's four-game fixture cannot catch chunking).
+- **REVIEW.md:** R49 (both places), R50 and R51 marked `— DONE (M8)`. No other open
+  items in the newest review; U22/U23 were the reviewer's answers to my UNSURE notes.
+- **PROMISES.md:** nothing due by M8 was left open (both M8 lines were already ticked);
+  nothing deferred. The two `M9 (tests)` lines belong to the M9 test-writer.
+- **Test runs here:**
+  `/home/keith/ai-projects/docs/venv/bin/python -m pytest -q && node --test
+  "web/test/*.test.js"`: 501 Python passed, 3 deselected (exit 0); Node 38 passed,
+  0 failed. `./scripts/referee.sh M8` -> RESULT: PASS (exit 0).
 
 ### M8: Rollouts, openings and matches (attempt 1, 2026-12-12)
 
@@ -171,9 +209,11 @@ M7 (attempt 1): the full command passed here: 406 Python passed, 3 deselected (e
 
 M8 (attempt 1): the full command passed here: 500 Python passed, 3 deselected (exit 0) and 38 Node tests passed. `./scripts/referee.sh M8` -> RESULT: PASS.
 
+M8 (fix round 1): the full command passed here: 501 Python passed, 3 deselected (exit 0) and 38 Node tests passed. `./scripts/referee.sh M8` -> RESULT: PASS.
+
 ## UNSURE
-- U23 (M8): the BRIEF fixes `run_match`'s `"a"`/`"b"` keys but not their type; the grader only requires `str(result["a"])` to contain the player's name. I store `a.name` / `b.name` (plain strings).
-- U22 (M8): `decided_by_tilt` = "the last ply tilted and produced the outcome". When the last ply tilts, leaves no four and only fills the board (a draw by fullness), the grader explicitly allows either reading. My choice: `decided_by_tilt = last_tilt is not None and fours(board)` — such a game counts as NOT decided by the tilt, with `tilt_trigger = 0`. A one-line change in `play_match_game` if the reviewer prefers the other reading.
+- U23 (M8): RESOLVED — the reviewer confirmed plain name strings are fine (M20's CLI prints the result). Stored values stay `a.name` / `b.name`.
+- U22 (M8): RESOLVED — the reviewer confirmed my reading: a tilt never adds a piece, so on a full-board draw it is the drop that fills the board; `decided_by_tilt = last_tilt is not None and fours(board)` stands (M9's split of tilt-decided games depends on it).
 - U21 (M6b fix round): R46 asks for the root's column-0 "`W * N`" to equal exactly 0.1. In that fixture `W` is 0.1 and `N` is 2, so I read it as `W`. The test asserts `W == 0.1`, and that `N`, `W` and `q` equal the serial `leaf_batch=1` result.
 - U19 (M6b): RESOLVED by commit 7567223 (the assert is retired). Original note: `tests/milestones/test_M6a.py:342` requires `NotImplementedError` for an empty 4×4 board with tilt interval 3, `leaf_batch=8` and 8 simulations. M6b requires that search to run and back up exactly 8 simulations. The test owner needs to retire the obsolete assertion while retaining the terminal-root `ValueError` check. The existing U19 promise tracks that change.
 - U20 (M6b): how a terminal leaf counts against a batch is open (the grader's reference avoids it). My choice: a terminal selection doesn't use one of the `leaf_batch` slots, but it does count toward `sims`. So a batch can hold several terminal backups and still fill up to `leaf_batch` evaluated leaves. Both terminal-backup grader cases (R2 win and R3 loss) pass.

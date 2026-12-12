@@ -17,11 +17,11 @@
   P1 then as P2; game `g` uses `np.random.default_rng(seed * 1_000_003 + g)`
   for move selection and reseeds each player's evaluator (when it has a
   `reseed` method) with `select_seed + 500_000 * (0 for a, 1 for b)` before
-  the game, so any single game is reproducible on its own. With `jobs > 1`
-  the games run in a `multiprocessing` pool with the **spawn** context: every
-  task carries pickled copies of the two players, so no evaluator state is
-  shared between games or with the parent. The two players must not share one
-  evaluator object (`ValueError`).
+  the game, so any single game is reproducible on its own. Both modes give
+  every game its own pickled copy of the two players (the pool with
+  `chunksize=1`, the serial path by copying before each game), so no
+  evaluator state is shared between games or with the parent. The two players
+  must not share one evaluator object (`ValueError`).
 
 Everything except `time` is deterministic for a seed. Later milestones add
 the held-out, player-factory and CLI names of §2.2 to this module.
@@ -30,6 +30,7 @@ the held-out, player-factory and CLI names of §2.2 to this module.
 from __future__ import annotations
 
 import multiprocessing
+import pickle
 import random
 import time
 
@@ -174,11 +175,12 @@ def play_match_game(p1, p2, rules, opening, rng):
 
 def _play_one_game(a, b, rules, opening, select_seed, a_eval_seed, b_eval_seed, a_seat):
     """Play one game in this process and add its seed record. Module level so
-    a spawn worker can import it by name. In a pool task `a` and `b` are
-    pickled copies made at submission time, so no evaluator state is shared
-    with the parent or with another game; the reseeds below still run, because
-    a reused evaluator (jobs=1, or a task replayed on its own) must restart
-    its stream. Evaluators without a `reseed` method are left alone."""
+    a spawn worker can import it by name. `run_match` gives every game — pool
+    task or serial game — its own pickled copy of the two players, so no
+    evaluator state is ever shared with the parent or with another game; the
+    reseeds below still run, because a copied evaluator must restart its
+    stream and a task replayed on its own must reproduce its record from the
+    seeds alone. Evaluators without a `reseed` method are left alone."""
     for player, eval_seed in ((a, a_eval_seed), (b, b_eval_seed)):
         if hasattr(player.evaluator, "reseed"):
             player.evaluator.reseed(eval_seed)
@@ -202,9 +204,12 @@ def run_match(a, b, rules, openings, seed, jobs=1):
     has a `reseed` method — is reseeded with `select_seed + 500_000 * (0 for
     a, 1 for b)` before the game, so any single game is reproducible on its
     own from the seeds in its record. `ValueError` if both players share one
-    evaluator object (the second reseed would overwrite the first). With
-    `jobs > 1` the games run in a `multiprocessing` pool with the spawn
-    context; every task carries its own pickled copies of the players.
+    evaluator object (the second reseed would overwrite the first). Both modes
+    give every game its own pickled copy of the two players: with `jobs > 1`
+    the games run in a `multiprocessing` pool with the spawn context and
+    `chunksize=1`, so each task is pickled on its own; serially, each game
+    plays on `pickle.loads(pickle.dumps((a, b)))` copies made just before it.
+    The parent's evaluators are never touched.
 
     Returns the BRIEF M8 dict: `"a"`, `"b"` (the player names), `"rules"`,
     `"openings"`, `"games"`, `"a_wins"`, `"b_wins"`, `"draws"`, `"a_score"`
@@ -230,9 +235,17 @@ def run_match(a, b, rules, openings, seed, jobs=1):
     if jobs > 1 and tasks:
         ctx = multiprocessing.get_context("spawn")
         with ctx.Pool(processes=min(int(jobs), len(tasks))) as pool:
-            records = pool.starmap(_play_one_game, tasks)
+            # chunksize=1: every task is pickled on its own, so no two games
+            # in a chunk share one unpickled pair of players.
+            records = pool.starmap(_play_one_game, tasks, chunksize=1)
     else:
-        records = [_play_one_game(*task) for task in tasks]
+        records = []
+        for task in tasks:
+            # Serial games get their own pickled copy of the players too, so
+            # jobs=1 equals jobs=2 for any picklable evaluator; the parent's
+            # evaluators are never touched (the copies run in the parent).
+            a_copy, b_copy = pickle.loads(pickle.dumps((task[0], task[1])))
+            records.append(_play_one_game(a_copy, b_copy, *task[2:]))
     elapsed = time.perf_counter() - start
 
     points = []  # a's points per game, in play order: 1.0 win, 0.5 draw, 0.0 loss
