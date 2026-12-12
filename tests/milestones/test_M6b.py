@@ -345,6 +345,26 @@ def test_no_terminal_state_reaches_the_evaluator_with_leaf_batch_8(name, sims):
     assert -1.0 <= result.q <= 1.0
 
 
+class NeverCalled:
+    """Evaluator that fails the test if the search ever sends it anything."""
+
+    def evaluate(self, states):
+        raise AssertionError(f"evaluator called with {[list(s.moves) for s in states]}")
+
+
+@pytest.mark.parametrize("name", ["R2", "R5"])
+def test_terminal_root_raises_value_error_with_leaf_batch_8(name):
+    """SPEC MCTS.search contract: a terminal root raises ValueError, batched path too.
+
+    (May already pass on the M6a serial code; it guards the batched path from skipping it.)
+    """
+    terminal = r_start(name).play(R_STARTS[name][3])
+    assert terminal.is_terminal()
+    mcts = mcts_api()
+    with pytest.raises(ValueError):
+        mcts.MCTS(NeverCalled(), leaf_batch=8).search(terminal, 16)
+
+
 def root_prior_evaluator(root, prior):
     """The given prior (dict column -> p) at `root`, uniform with value 0 elsewhere."""
 
