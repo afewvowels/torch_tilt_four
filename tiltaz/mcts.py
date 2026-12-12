@@ -123,13 +123,13 @@ class NetEvaluator:
 
 
 class _Node:
-    __slots__ = ("state", "expanded", "actions", "P", "N", "W", "children")
+    __slots__ = ("state", "expanded", "actions", "P", "N", "W", "VL", "children")
 
     def __init__(self, state: TiltState):
         self.state = state
         self.expanded = False
         self.actions = None  # np.int64 legal columns, ascending
-        self.P = self.N = self.W = None
+        self.P = self.N = self.W = self.VL = None
         self.children = None
 
     def expand(self, priors):
@@ -139,14 +139,21 @@ class _Node:
         k = len(acts)
         self.N = np.zeros(k, dtype=np.float64)
         self.W = np.zeros(k, dtype=np.float64)
+        # Pending (virtual-loss) visits, kept apart from the real N/W (R42):
+        # selection sees N + VL visits and W - VL value; only _backup touches N/W.
+        self.VL = np.zeros(k, dtype=np.float64)
         self.children = [None] * k
         self.expanded = True
 
     def select(self, c_puct: float) -> int:
-        """Index (into self.actions) of the best edge: first strict maximum."""
-        n = self.N
+        """Index (into self.actions) of the best edge: first strict maximum.
+
+        Virtual loss counts as VL extra visits worth -1 each. VL is all zero on
+        the serial path, so N + 0 and W - 0 are exactly the M6a values."""
+        n = self.N + self.VL
+        w = self.W - self.VL
         q = np.zeros_like(n)
-        np.divide(self.W, n, out=q, where=n > 0)
+        np.divide(w, n, out=q, where=n > 0)
         total = float(n.sum())  # sums of small integers: exact
         score = q + c_puct * self.P * math.sqrt(total + 1) / (1 + n)
         return int(np.argmax(score))
@@ -197,7 +204,11 @@ class MCTS:
 
     def _run_batched(self, root, sims):
         """M6b: up to leaf_batch pending leaves per evaluator call, kept apart by
-        virtual loss (N += 1, W -= 1 on every edge of a pending path).
+        virtual loss: VL += 1 on every edge of a pending path, which selection
+        reads as N += 1, W -= 1 from that edge's mover's view. Real N/W change
+        only through _backup, so undoing virtual loss leaves no float residue
+        (R42), and a terminal backup sharing an edge with a pending path stays
+        exact.
 
         - A terminal leaf is backed up at once (no virtual loss), counts as a
           simulation and takes no slot in the call.
@@ -220,16 +231,14 @@ class MCTS:
                 if any(leaf is other for _, other in pending):
                     break  # duplicate node: no virtual loss was applied; close the batch
                 for node, i in path:
-                    node.N[i] += 1
-                    node.W[i] -= 1
+                    node.VL[i] += 1
                 pending.append((path, leaf))
             if not pending:
                 continue
             priors, values = self.evaluator.evaluate([leaf.state for _, leaf in pending])
             for path, _ in pending:
                 for node, i in path:
-                    node.N[i] -= 1
-                    node.W[i] += 1
+                    node.VL[i] -= 1
             for k, (path, leaf) in enumerate(pending):
                 leaf.expand(priors[k])
                 self._backup(path, float(values[k]))

@@ -1,6 +1,70 @@
 # TESTRESULTS.md
 Written by the orchestrator, newest first.
 
+## 2026-12-12 15:12 M6b-a2-claude-fix: RESULT: M6b PASSED (461 passed, 3 deselected; node 38 passed)
+```
+  ...
+# Subtest: fours finds horizontal, vertical and both diagonals
+ok 29 - fours finds horizontal, vertical and both diagonals
+  ---
+  duration_ms: 0.805896
+  ...
+# Subtest: mirroring: action involution, board flip and move re-sort
+ok 30 - mirroring: action involution, board flip and move re-sort
+  ---
+  duration_ms: 3.500975
+  ...
+# Subtest: R2 drop_win_on_tilt_ply: a win on a tilt ply wins without tilting
+ok 31 - R2 drop_win_on_tilt_ply: a win on a tilt ply wins without tilting
+  ---
+  duration_ms: 0.944021
+  ...
+# Subtest: R3/R4/R5 tilt outcomes through play
+ok 32 - R3/R4/R5 tilt outcomes through play
+  ---
+  duration_ms: 0.894795
+  ...
+# Subtest: R6 full_board_draw and terminal masks
+ok 33 - R6 full_board_draw and terminal masks
+  ---
+  duration_ms: 0.493038
+  ...
+# Subtest: encode layout: relative planes, tilt countdown and interval planes
+ok 34 - encode layout: relative planes, tilt countdown and interval planes
+  ---
+  duration_ms: 0.444582
+  ...
+# Subtest: play preserves the source state, including lastTilt arrays
+ok 35 - play preserves the source state, including lastTilt arrays
+  ---
+  duration_ms: 0.465261
+  ...
+# Subtest: fromBoard rejects invalid positions
+ok 36 - fromBoard rejects invalid positions
+  ---
+  duration_ms: 0.648746
+  ...
+# Subtest: fromMoves and play raise the same errors
+ok 37 - fromMoves and play raise the same errors
+  ---
+  duration_ms: 0.537787
+  ...
+# Subtest: the mirror identity: mirror ∘ rotate_cw ∘ mirror = rotate_ccw, settle commutes
+ok 38 - the mirror identity: mirror ∘ rotate_cw ∘ mirror = rotate_ccw, settle commutes
+  ---
+  duration_ms: 0.270665
+  ...
+1..38
+# tests 38
+# suites 0
+# pass 38
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1827.013547
+```
+
 ## 2026-12-12 15:08 M6b-r1-claude: RESULT: M6b PASSED (454 passed, 3 deselected; node 38 passed)
 ```
   ...

@@ -148,3 +148,158 @@ def test_search_fixture_is_deterministic_and_committed():
     names = [case["name"] for case in first]
     assert len(names) == len(set(names))
     assert json.loads(_document_bytes(first)) == first
+
+
+# --- R42/R46/R47: virtual loss never touches the real N/W -------------------------------
+
+
+class _TreeSpy(MCTS):
+    """Keeps the root and logs every real backup and evaluator call, in order."""
+
+    def __init__(self, evaluator, **kw):
+        self.events = []  # ("eval", [state ids]) | ("backup", leaf state id, path, v)
+        outer = self
+
+        class _Logged:
+            def evaluate(self, states):
+                states = list(states)
+                outer.events.append(("eval", [id(s) for s in states]))
+                return evaluator.evaluate(states)
+
+        super().__init__(_Logged(), **kw)
+
+    def _run_batched(self, root, sims):
+        self.root = root
+        super()._run_batched(root, sims)
+
+    def _run_serial(self, root, sims):
+        self.root = root
+        super()._run_serial(root, sims)
+
+    def _backup(self, path, v):
+        node, i = path[-1]
+        self.events.append(("backup", id(node.children[i].state), list(path), v))
+        MCTS._backup(path, v)
+
+
+def _ledger(events):
+    """Per-edge (count, sum) of the real backups, summed in backup order."""
+    led = {}
+    for ev in events:
+        if ev[0] != "backup":
+            continue
+        _, _, path, v = ev
+        for node, i in reversed(path):
+            v = -v
+            n, w = led.get((id(node), i), (0, 0.0))
+            led[(id(node), i)] = (n + 1, w + v)
+    return led
+
+
+def _edges(root):
+    stack = [root]
+    while stack:
+        node = stack.pop()
+        if not node.expanded:
+            continue
+        for i, child in enumerate(node.children):
+            yield node, i
+            if child is not None:
+                stack.append(child)
+
+
+def _assert_tree_matches_ledger(spy):
+    led = _ledger(spy.events)
+    seen = 0
+    for node, i in _edges(spy.root):
+        n, w = led.get((id(node), i), (0, 0.0))
+        assert node.N[i] == n and node.W[i] == w, (node.state.moves, i, node.N[i], n, node.W[i], w)
+        assert node.VL[i] == 0
+        seen += n > 0
+    assert seen == len(led)
+
+
+class _Col0DepthOne:
+    """R42 fixture: all prior on column 0; value -0.1 one ply deep, 0 elsewhere."""
+
+    def evaluate(self, states):
+        states = list(states)
+        pri = np.zeros((len(states), states[0].cols))
+        pri[:, 0] = 1.0
+        return pri, np.array([-0.1 if len(s.moves) == 1 else 0.0 for s in states])
+
+
+def test_r42_virtual_loss_leaves_no_float_residue_on_the_root_edge():
+    """Batch 2 selects through the root edge holding W = 0.1; the old in-place
+    W -= 1 / W += 1 gave 0.09999999999999998 there."""
+    out = {}
+    for lb in (1, 2):
+        spy = _TreeSpy(_Col0DepthOne(), c_puct=10, leaf_batch=lb)
+        result = spy.search(TiltState(4, 4, 0), 2)
+        assert result.visits.tolist() == [2.0, 0.0, 0.0, 0.0]
+        out[lb] = (spy.root.N[0], spy.root.W[0], result.q)
+        _assert_tree_matches_ledger(spy)
+    assert out[2][1] == 0.1
+    assert out[2] == out[1]
+
+
+@pytest.mark.parametrize("lb,sims", [(2, 30), (8, 64), (8, 61), (5, 97)])
+def test_batched_edges_equal_the_real_backup_ledger_with_non_dyadic_values(lb, sims):
+    class NonDyadic:
+        def evaluate(self, states):
+            states = list(states)
+            pri, _ = StubEvaluator().evaluate(states)
+            return pri, np.array([0.1 * (len(s.moves) % 7) - 0.3 for s in states])
+
+    spy = _TreeSpy(NonDyadic(), leaf_batch=lb)
+    result = spy.search(TiltState(5, 5, 3), sims)
+    assert result.visits.sum() == sims
+    _assert_tree_matches_ledger(spy)
+
+
+def test_batched_backups_follow_selection_order():
+    """After each evaluator call, its leaves are backed up in the call's order."""
+    spy = _TreeSpy(StubEvaluator(), leaf_batch=8)
+    spy.search(TiltState(7, 7, 4), 64)
+    multi = 0
+    ev = spy.events
+    for k, e in enumerate(ev):
+        if e[0] != "eval" or k == 0:
+            continue
+        backed = [b[1] for b in ev[k + 1 : k + 1 + len(e[1])]]
+        assert all(b[0] == "backup" for b in ev[k + 1 : k + 1 + len(e[1])])
+        assert backed == e[1]
+        multi += len(e[1]) >= 2
+    assert multi >= 1
+
+
+def test_r43_terminal_selection_takes_no_batch_slot():
+    """R2 start, root priors {1: .36, 0: .33, 2: .31}, c_puct 4, leaf_batch 2,
+    3 sims: one call with move histories [1] then [2]; the column-0 drop win is
+    selected and backed up in between; one visit per column 0-2; q = 1/3."""
+    calls = []
+
+    class RootPrior:
+        def evaluate(self, states):
+            states = list(states)
+            calls.append([list(s.moves) for s in states])
+            pri = np.zeros((len(states), states[0].cols))
+            for k, s in enumerate(states):
+                if not s.moves:
+                    pri[k, [1, 0, 2]] = [0.36, 0.33, 0.31]
+                else:
+                    legal = s.legal_actions()
+                    pri[k, legal] = 1.0 / len(legal)
+            return pri, np.zeros(len(states))
+
+    board = np.array([[0, 0, 0, 0], [-1, 0, 0, 0], [-1, 1, 0, 0], [-1, 1, 1, 1]], dtype=np.int8)
+    state = TiltState.from_board(4, 4, 4, board)
+    spy = _TreeSpy(RootPrior(), c_puct=4, leaf_batch=2)
+    result = spy.search(state, 3)
+    assert calls == [[[]], [[1], [2]]]
+    assert result.visits.tolist() == [1.0, 1.0, 1.0, 0.0]
+    assert result.q == pytest.approx(1 / 3)
+    backups = [e for e in spy.events if e[0] == "backup"]
+    assert [len(b[2]) for b in backups] == [1, 1, 1]
+    assert [b[2][0][1] for b in backups] == [0, 1, 2]  # terminal first (selection 2), then [1], [2]
+    _assert_tree_matches_ledger(spy)

@@ -202,10 +202,10 @@
     "M6b": {
       "title": "Batched leaf evaluation with virtual loss \u00b7 impl: claude \u00b7 tests: claude",
       "phase": "fix_review",
-      "attempts": 1,
+      "attempts": 2,
       "review_rounds": 1,
       "escalations": 0,
-      "last_ftest": "RESULT: M6b PASSED (454 passed, 3 deselected; node 38 passed)",
+      "last_ftest": "RESULT: M6b PASSED (461 passed, 3 deselected; node 38 passed)",
       "base_commit": "f296c08d3a1bef0667e1c9837e820664ef64f342",
       "lane_notes": [],
       "verdict_misses": 0,
@@ -604,6 +604,8 @@
     }
   },
   "events": [
+    "2026-12-12 15:12  M6b: claude exited 0; orchestrator ftest -> RESULT: M6b PASSED (461 passed, 3 deselected; node 38 passed)",
+    "2026-12-12 15:08  M6b: claude attempt 2/3 (fixing review items)",
     "2026-12-12 15:08  M6b: VERDICT CHANGES",
     "2026-12-12 15:08  M6b: kept 1 open first-pass item(s) in REVIEW.md",
     "2026-12-12 15:06  M6b: codex first pass recommends CHANGES",
@@ -681,9 +683,7 @@
     "2026-12-12 13:03  M6a: test-writer (claude) attempt 2",
     "2026-12-12 13:03  M6a: test review: CHANGES",
     "2026-12-12 13:02  M6a: claude reviews the new test (final say)",
-    "2026-12-12 13:02  M6a: codex first pass recommends CHANGES",
-    "2026-12-12 13:01  M6a: codex reviews the new test (first pass)",
-    "2026-12-12 13:01  M6a: test validation passed"
+    "2026-12-12 13:02  M6a: codex first pass recommends CHANGES"
   ],
   "first_pass_turn": 1
 }
