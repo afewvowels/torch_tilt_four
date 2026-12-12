@@ -2,12 +2,8 @@
 Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_tilt_four  
-**Status:** paused: M8: the test-writer and claude couldn't produce a valid test. Last problems: The test reviewer asked for changes (this list is final):
-the `posix_user` purelib (lines 325–326). Port it the same way as `test_M6a.py:553-555`:
-   - Copy `ROOT / "tiltaz"` into `tmp_path / "pkg" / "tiltaz"`, ignoring `__pycache__`.
-   - Set `env["PYTHONPATH"] = str(tmp_path / "pkg")`.
-   - Set `e. Needs you; resume with --retry.  
-**Updated:** 2026-12-12 15:46
+**Status:** running  
+**Updated:** 2026-12-12 16:35
 
 To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_tilt_four`.
 
@@ -24,7 +20,7 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M6a Python serial MCTS and the search fixtur | done | 1 | 1 | 0 | RESULT: M6a PASSED (406 passed, 3 deselected; node 20 passed) |
 | M6b Batched leaf evaluation with virtual los | done | 2 | 2 | 0 | RESULT: M6b PASSED (461 passed, 3 deselected; node 38 passed) |
 | M7 JS MCTS · impl: junior · tests: junior | done | 1 | 1 | 0 | RESULT: M7 PASSED (406 passed, 3 deselected; node 36 passed) |
-| M8 Rollouts, openings and matches · impl: j | write_test | 0 | 0 | 0 |  |
+| M8 Rollouts, openings and matches · impl: j | review_test | 0 | 0 | 0 |  |
 | M9 Interval experiment tool · impl: junior  | implement | 0 | 0 | 0 |  |
 | M10 Interval experiment and play check · imp | implement | 0 | 0 | 0 |  |
 | M11 Network · impl: junior · tests: junior | implement | 0 | 0 | 0 |  |
@@ -58,6 +54,9 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M30 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-12 16:35  M8: its test was written but never approved - reviewing it before the build starts
+- 2026-12-12 16:35  run started (M8 to M8)
+- 2026-12-12 16:35  M8: --retry: counters reset, starting again with the junior
 - 2026-12-12 15:46  PAUSED: M8: the test-writer and claude couldn't produce a valid test. Last problems: The test reviewer asked for changes (this list is final):
 the `posix_user` purelib (lines 325–326). Port it the same way as `test_M6a.py:553-555`:
    - Copy `ROOT / "tiltaz"` into `tmp_path / "pkg" / "tiltaz"`, ignoring `__pycache__`.
@@ -142,6 +141,3 @@ I checked the test file against last round's list and against BRIEF's M8 section
 - 2026-12-12 12:52  M6a: the test has no [M6a] checks yet - the test-writer goes first
 - 2026-12-12 12:52  run started (M6a to M6a)
 - 2026-12-11 18:45  M4b: _dev compacted for the next milestone: REVIEW + STATUS 17 KB -> 8 KB (history in _dev/archive/)
-- 2026-12-11 18:45  M4b: VERDICT APPROVED
-- 2026-12-11 18:43  M4b: codex first pass recommends CHANGES
-- 2026-12-11 18:42  M4b: review round 1 by codex or gemini then claude
