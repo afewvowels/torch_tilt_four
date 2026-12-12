@@ -24,7 +24,7 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M9 Interval experiment tool · impl: junior  | done | 1 | 1 | 0 | RESULT: M9 PASSED (522 passed, 3 deselected; node 38 passed) |
 | M10 Interval experiment and play check · imp | implement | 0 | 0 | 0 |  |
 | M11 Network · impl: junior · tests: junior | done | 1 | 1 | 0 | RESULT: M11 PASSED (546 passed, 3 deselected; node 38 passed) |
-| M12 Self-play and shards (single box) · impl | implement | 1 | 0 | 0 | RESULT: M12 PASSED (652 passed, 3 deselected; node 38 passed) |
+| M12 Self-play and shards (single box) · impl | review | 1 | 0 | 0 | RESULT: M12 PASSED (652 passed, 3 deselected; node 38 passed) |
 | M13 Trainer with exactly-once ingest and res | implement | 0 | 0 | 0 |  |
 | M14 Held-out sets and accuracy · impl: junio | implement | 0 | 0 | 0 |  |
 | M14b Generate the 4×5 held-out set · impl: ke | implement | 0 | 0 | 0 |  |
