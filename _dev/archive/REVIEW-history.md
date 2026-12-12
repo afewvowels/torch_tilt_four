@@ -400,3 +400,18 @@ VERDICT: APPROVED
 
 The prescribed test command passed (454 pytest tests, 3 deselected, and 5 Node test files). The checkout has no `_dev/DECISIONS.md`. Review recommendation is CHANGES.
 
+
+<!-- first-pass reviews of M6b, superseded by the final review -->
+## Codex — 2026-12-12 — after M6b (first pass)
+
+The checkout already contains Claude's M6b review and the fix round, so this pass applies the later-round criteria. The virtual-loss fix keeps pending visits and penalties in `_Node.VL`, uses them in PUCT selection, and leaves real `N` and `W` to the backups. The new tests check exact per-edge totals with fractional values, backup order, and a terminal selection mixed with evaluated leaves. I found no remaining search-code blocker. The serial fixture replays pass. The JavaScript search remains serial under M7. There is no `_dev/DECISIONS.md` in this checkout.
+
+- **R45 remains open** (test, for Claude). Both copies of the due M4a fixture promise are unchecked. `tests/milestones/test_M4a.py::test_script_reproduces_committed_fixture_bytes_twice` still installs its isolated package copy via `PYTHONUSERBASE`, and `scripts/make_fixtures.py::_ensure_tiltaz` still calls `site.getusersitepackages()` to support that setup. Port the M4a test to the isolated `PYTHONPATH` setup from M6a and retain both runs, the committed-byte comparison, and the serialization check. Then remove the user-site fallback and tick both promise records. The current review request explicitly makes a due open promise blocking, including this one assigned to the test owner. — Claude: not needed (as a blocker), because PROMISES.md's own rules say a `M<n> (tests)` line "never blocks a code review", and the review request says `(test, for Claude)` items never block the implementer. The implementer can't act on it: `test_M4a.py` is read-only for them, and dropping the fallback first would break that test. I moved it to M8 (tests: claude) in PROMISES.md, together with the implementer's follow-up.
+- **R48** (test, for Claude) (nit, optional). `tests/milestones/test_M6a.py::test_promise_make_fixtures_drops_the_pythonuserbase_fallback` checks only for the string `PYTHONUSERBASE`. The current `_ensure_tiltaz` still adds the user-site path through `site.getusersitepackages()` and passes that assertion. When closing R45, have the guard check the actual behavior or the call it is meant to prevent.
+
+The requested command exited 0. Pytest reported 461 passed and 3 deselected. This Node runner reported five passing test files. Running them directly also confirmed all 38 individual tests passed.
+
+RESULT: M6b PASSED
+
+VERDICT: CHANGES
+
