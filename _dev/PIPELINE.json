@@ -201,7 +201,7 @@
     },
     "M6b": {
       "title": "Batched leaf evaluation with virtual loss \u00b7 impl: claude \u00b7 tests: claude",
-      "phase": "implement",
+      "phase": "review",
       "attempts": 1,
       "review_rounds": 0,
       "escalations": 0,
@@ -221,9 +221,9 @@
       "esc_fixes": 0,
       "test_ready": true,
       "step_started": {
-        "phase": "implement",
+        "phase": "review",
         "counters": {
-          "attempts": 0,
+          "attempts": 1,
           "test_attempts": 0,
           "test_esc_tries": 0,
           "review_rounds": 0,
