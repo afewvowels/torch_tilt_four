@@ -343,7 +343,7 @@
     },
     "M12": {
       "title": "Self-play and shards (single box) \u00b7 impl: claude \u00b7 tests: claude",
-      "phase": "write_test",
+      "phase": "review_test",
       "attempts": 0,
       "review_rounds": 0,
       "escalations": 0,
@@ -352,17 +352,24 @@
       "lane_notes": [],
       "verdict_misses": 0,
       "step_started": {
-        "phase": "write_test",
+        "phase": "review_test",
         "counters": {
           "attempts": 0,
-          "test_attempts": 0,
-          "test_esc_tries": 0,
+          "test_attempts": 1,
+          "test_esc_tries": 1,
           "review_rounds": 0,
           "esc_fixes": 0,
           "escalations": 0,
           "verdict_misses": 0
         }
-      }
+      },
+      "test_escalated": true,
+      "test_by_tag": true,
+      "test_attempts": 1,
+      "test_esc_tries": 1,
+      "test_author": "claude",
+      "agent_errors": 0,
+      "test_feedback": "Validation passed (the run as a whole fails before the milestone is built, as it should).\n`tests/milestones/test_M12.py` before M12 is built: exit 1\nFAILED tests/milestones/test_M12.py::test_local_transport_latest_and_fetch_checkpoint_with_valid_pointers\nFAILED tests/milestones/test_M12.py::test_local_transport_rejects_invalid_pointer_in_latest_and_fetch[extra_key]\nFAILED tests/milestones/test_M12.py::test_local_transport_rejects_invalid_pointer_in_latest_and_fetch[list]\nFAILED tests/milestones/test_M12.py::test_local_transport_rejects_invalid_pointer_in_latest_and_fetch[rows_differ_from_config]\nFAILED tests/milestones/test_M12.py::test_worker_main_exits_with_an_error_on_an_invalid_pointer[extra_key]\nFAILED tests/milestones/test_M12.py::test_worker_main_exits_with_an_error_on_an_invalid_pointer[list]\nFAILED tests/milestones/test_M12.py::test_farm_exception_classes_hierarchy - ...\nFAILED tests/milestones/test_M12.py::test_push_shard_accepted_then_duplicate_then_conflict\nFAILED tests/milestones/test_M12.py::test_worker_main_hubforbidden_raises_and_shard_stays_in_outbox\nFAILED tests/milestones/test_M12.py::test_worker_main_hubrejected_moves_shard_to_rejected\nFAILED tests/milestones/test_M12.py::test_worker_main_max_shards_one_produces_one_shard_and_empty_outbox\nFAILED tests/milestones/test_M12.py::test_worker_main_returns_when_stop_appears_during_the_run\nFAILED tests/milestones/test_M12.py::test_worker_main_pushes_a_shard_left_in_the_outbox_on_start\nFAILED tests/milestones/test_M12.py::test_worker_main_conflicting_outbox_shard_ends_up_in_rejected\n77 failed, 5 passed in 2.78s"
     },
     "M13": {
       "title": "Trainer with exactly-once ingest and resume (adapted from Hex M9) \u00b7 impl: claude \u00b7 tests: claude",
@@ -663,6 +670,9 @@
     }
   },
   "events": [
+    "2026-12-12 22:42  M12: test validation passed",
+    "2026-12-12 22:32  M12: test-writer (claude) attempt 1",
+    "2026-12-12 22:32  M12: SPEC says claude writes this test",
     "2026-12-12 22:32  M12: the test has no [M12] checks yet - the test-writer goes first",
     "2026-12-12 22:32  run started (M12 to M12)",
     "2026-12-12 22:32  M11: _dev compacted for the next milestone: REVIEW + STATUS 25 KB -> 17 KB (history in _dev/archive/)",
@@ -739,10 +749,7 @@
     "2026-12-12 15:37  M8: LANE: test_writer changed `tests/milestones/test_M6a.py`, which isn't theirs to edit - restored it",
     "2026-12-12 15:37  M8: LANE: test_writer changed `tests/milestones/test_M4a.py`, which isn't theirs to edit - restored it",
     "2026-12-12 15:34  M8: test-writer (claude) attempt 2",
-    "2026-12-12 15:34  M8: SPEC says claude writes this test",
-    "2026-12-12 15:34  M8: test review: CHANGES",
-    "2026-12-12 15:33  M8: claude reviews the new test (final say)",
-    "2026-12-12 15:33  M8: codex first pass recommends CHANGES"
+    "2026-12-12 15:34  M8: SPEC says claude writes this test"
   ],
   "first_pass_turn": 1
 }
