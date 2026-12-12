@@ -284,7 +284,3 @@ All milestones:
   - Recording evaluator: no terminal state is ever passed in, with `leaf_batch=8`, on R2–R5 starts.
 - Depends on: M6a
 
-## Test promises due by M6b (from _dev/PROMISES.md)
-Checks earlier test reviews asked for. They're the TEST-WRITER's job: add them to this milestone's test file (they may test earlier milestones' code) and tick them `- [x]` in _dev/PROMISES.md. The implementer and the code reviewers ignore this list: it never blocks a code review.
-
-- [ ] M6b (tests): `tests/milestones/test_M4a.py::test_script_reproduces_committed_fixture_bytes_twice` still hands the subprocess `tiltaz` through a `PYTHONUSERBASE` user base, so `_ensure_tiltaz` keeps a `site.getusersitepackages()` fallback for it. Retire or port that test (M6a's grader already covers the PYTHONPATH route), then the implementer drops the user-site fallback (from U16 / M6a)
