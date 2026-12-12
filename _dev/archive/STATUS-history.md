@@ -423,3 +423,75 @@ game. Reseeding masked it for rollout self-matches, but any stateful evaluator w
 
 ## UNSURE (archived)
 - U23 (M8): RESOLVED — the reviewer confirmed plain name strings are fine (M20's CLI prints the result). Stored values stay `a.name` / `b.name`.
+
+<!-- archived after M11 -->
+## Changes per milestone (archived)
+### M9: Interval experiment tool (attempt 1, 2026-12-12)
+
+- **`tiltaz/experiment.py` (new):** the M9 part of §2.2 —
+  - `sweep(size, intervals, sims, openings, seed, jobs=1)`: interval 0 first
+    (the reference), then the given intervals with duplicates collapsed. Each
+    interval runs `run_match` of two players, each with its own
+    `RolloutEvaluator(0)` (`Player("aware_a", ...)` / `Player("aware_b", ...)`),
+    on `(size, size, interval)` with `make_openings(size, openings, seed)` and
+    the match seed, so the rows are exactly reproducible from the seeds. Row
+    keys are exactly the ten BRIEF keys; the rates are fractions of all games;
+    the last three split the tilt-decided games (won by the trigger, won by
+    the other player, double-four draws) from the arena's `decided_by_tilt` /
+    `tilt_trigger` records — so a full-board draw after a non-deciding tilt
+    stays out of the split (U22/R52).
+  - `aware_vs_blind(size, interval, sims, openings, seed, jobs=1)`: the aware
+    player is `a` (P1 on even games) against a blind `b` at the same sims;
+    aware points per game (1.0 / 0.5 draw / 0.0) over all games and over each
+    seat; returns the five BRIEF keys (`games` = 2 x openings).
+  - `play_cli(size, interval, direction="cw", sims=400, human=1, seed=0,
+    input_fn=input, print_fn=print)`: the internal game is always CW; `ccw`
+    only changes the display (printed board = `mirror_board(state.board)`, a
+    displayed column `d` (1..size) plays internal `size - d` =
+    `mirror_action(size, d - 1)`). Before each human move: the displayed
+    board, a header line with the displayed column numbers 1..size, and
+    `Tilt in k moves` / `Tilt after this move` (`Tilt off` when tilt is off).
+    Bad input (not an integer, out of range or a full column) re-prompts;
+    `q`/`quit` prints `Quit.` and returns None. A ply that tilts prints
+    `TILT!`, then the board right after the drop (computed with `drop()`
+    before `play()`), then the settled board, displayed orientation. The AI
+    is `MCTS(RolloutEvaluator(seed), leaf_batch=1)` with
+    `select_action(..., 0.0, None)` (argmax). At the end it prints the result
+    and returns the outcome.
+  - CLI `python -m tiltaz.experiment {sweep,blind,play}` with the BRIEF's
+    flags. `sweep` and `blind` print a markdown table and write the JSON
+    through `runio.atomic_write_json` (parent dir created if missing);
+    `--intervals` is validated (each 0 or 2..8); a `ValueError` from the
+    functions becomes a clean argparse error (exit 2). Defaults: sims 200,
+    openings 24, seed 0, jobs 1 for sweep/blind, `--out` defaults to
+    `docs/experiment_sweep.json` / `docs/experiment_blind.json`; play: sims
+    400, human 1, dir cw, seed 0.
+- **Board format convention (fixed here, for M10's tests to pin):** a board
+  line is exactly `size` cells from `.`, `X` (P1) and `O` (P2), separated by
+  single spaces; the column-header line holds the displayed numbers 1..size.
+  Recorded per the M9 test-review note; the `M10 (tests)` promise lines stay
+  with M10's test-writer.
+- **Own unit tests `tests/test_experiment.py` (13):** sweep keys, rate sums,
+  interval-0-first and duplicate collapse, out-of-range interval raises;
+  aware_vs_blind keys, `games == 2 * openings`, score ranges; play_cli
+  validation (direction, human), the quit path, re-prompt on bad and
+  out-of-range input, full-column re-prompt, a completed game returning the
+  outcome, the ccw mirror + column mapping + displayed AI column, and the
+  `TILT!` block (drop board then settled board) exactly on tilting plies;
+  the blind CLI subprocess writes parseable JSON and prints the table; an
+  out-of-range `--intervals` is rejected with nothing written.
+- **Promises:** nothing was due by M9 (the three `M9 (tests)` lines were
+  already ticked by the test-writer; the `M10 (tests)` lines belong to
+  M10's test-writer). Nothing deferred.
+- **API lookup:** no PyTorch/NumPy/mlagents API is used — only stdlib
+  (`argparse`, `pathlib`) and the in-repo modules read in full (`arena`,
+  `game`, `mcts`, `runio`).
+- **Test run:** full command: 522 Python passed, 3 deselected (exit 0);
+  38 Node passed, 0 failed. `./scripts/referee.sh M9` -> RESULT: PASS (exit 0).
+
+
+## UNSURE (archived)
+- U24 (M9): two micro-decisions the BRIEF does not fix: (1) `play_cli` returns None when the human quits with `q` (there is no outcome yet — it prints `Quit.`); (2) `sweep` collapses duplicate intervals (0 is always first, so `[0, 3, 0, 3]` gives rows `[0, 3]`). Both are covered by my own tests; a one-line change each if M10 or a reviewer wants otherwise.
+- U22 (M8): RESOLVED — the reviewer confirmed my reading: a tilt never adds a piece, so on a full-board draw it is the drop that fills the board; `decided_by_tilt = last_tilt is not None and fours(board)` stands (M9's split of tilt-decided games depends on it).
+
+
