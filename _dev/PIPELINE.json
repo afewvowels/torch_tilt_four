@@ -407,14 +407,26 @@
     },
     "M14": {
       "title": "Held-out sets and accuracy \u00b7 impl: junior \u00b7 tests: junior",
-      "phase": "implement",
+      "phase": "write_test",
       "attempts": 0,
       "review_rounds": 0,
       "escalations": 0,
       "last_ftest": "",
-      "base_commit": "",
+      "base_commit": "d33acb831ffde89004ebb08bbbb621bf732e459c",
       "lane_notes": [],
-      "verdict_misses": 0
+      "verdict_misses": 0,
+      "step_started": {
+        "phase": "write_test",
+        "counters": {
+          "attempts": 0,
+          "test_attempts": 0,
+          "test_esc_tries": 0,
+          "review_rounds": 0,
+          "esc_fixes": 0,
+          "escalations": 0,
+          "verdict_misses": 0
+        }
+      }
     },
     "M14b": {
       "title": "Generate the 4\u00d75 held-out set \u00b7 impl: keith \u00b7 tests: junior",
@@ -693,6 +705,8 @@
     }
   },
   "events": [
+    "2026-12-12 23:27  M14: the test has no [M14] checks yet - the test-writer goes first",
+    "2026-12-12 23:27  run started (M14 to M14)",
     "2026-12-12 23:26  M13: _dev compacted for the next milestone: REVIEW + STATUS 27 KB -> 18 KB (history in _dev/archive/)",
     "2026-12-12 23:26  M13: VERDICT APPROVED",
     "2026-12-12 23:21  M13: codex first pass recommends CHANGES",
@@ -770,9 +784,7 @@
     "2026-12-12 17:01  M8: VERDICT APPROVED",
     "2026-12-12 16:59  M8: codex first pass recommends APPROVED",
     "2026-12-12 16:58  M8: review round 2 by codex or gemini then claude",
-    "2026-12-12 16:58  M8: junior exited 0; orchestrator ftest -> RESULT: M8 PASSED (501 passed, 3 deselected; node 38 passed)",
-    "2026-12-12 16:53  M8: junior attempt 2/3 (fixing review items)",
-    "2026-12-12 16:53  M8: VERDICT CHANGES"
+    "2026-12-12 16:58  M8: junior exited 0; orchestrator ftest -> RESULT: M8 PASSED (501 passed, 3 deselected; node 38 passed)"
   ],
   "first_pass_turn": 1
 }
