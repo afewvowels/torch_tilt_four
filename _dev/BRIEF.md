@@ -240,7 +240,7 @@ All milestones:
 - M5a: Pons wrapper and position sampler · impl: claude · tests: junior (done)
 - M5b: Label the 6×7 held-out set with Pons · impl: keith · tests: junior (later)
 - M6a: Python serial MCTS and the search fixture · impl: claude · tests: claude (done)
-- M6b: Batched leaf evaluation with virtual loss · impl: claude · tests: claude (later)
+- M6b: Batched leaf evaluation with virtual loss · impl: claude · tests: claude (done)
 - M7: JS MCTS · impl: junior · tests: junior (done)
 - M8: Rollouts, openings and matches · impl: junior · tests: claude (this one)
 - M9: Interval experiment tool · impl: junior · tests: junior (later)
@@ -296,4 +296,13 @@ All milestones:
 ## Test promises due by M8 (from _dev/PROMISES.md)
 Checks earlier test reviews asked for. They're the TEST-WRITER's job: add them to this milestone's test file (they may test earlier milestones' code) and tick them `- [x]` in _dev/PROMISES.md. The implementer and the code reviewers ignore this list: it never blocks a code review.
 
+- [ ] M7 (tests): pin three `web/tilt.js` behaviours the JS tests don't reach: a terminal state with empty columns (`fromMoves(4, 4, 0, [0, 1, 0, 1, 0, 1, 0])`) gives `legalActions() == []`; `copy()` of the R3 non-mover win keeps `outcome == P1`, `isTerminal()` and `terminalValue() == 1`; mutating the array passed to `fromBoard` after construction leaves the state's board unchanged (from R29, R30, R31 / M4b)
 - [ ] M6b (tests): `tests/milestones/test_M4a.py::test_script_reproduces_committed_fixture_bytes_twice` still hands the subprocess `tiltaz` through a `PYTHONUSERBASE` user base, so `_ensure_tiltaz` keeps a `site.getusersitepackages()` fallback for it. Retire or port that test (M6a's grader already covers the PYTHONPATH route), then the implementer drops the user-site fallback (from U16 / M6a)
+- [ ] M6b (tests): `tests/milestones/test_M4a.py::test_script_reproduces_committed_fixture_bytes_twice` still hands the subprocess `tiltaz` through a `PYTHONUSERBASE` user base, so `_ensure_tiltaz` keeps a `site.getusersitepackages()` fallback for it. Retire or port that test (M6a's grader already covers the PYTHONPATH route), then the implementer drops the user-site fallback (from U16 / M6a)
+- [ ] M7 (tests): The M4a `PYTHONUSERBASE` promise stays unticked in both records until the orchestrator authorizes retiring or porting that test. Nothing graded in M6b depends on it. (from the M6b test review)
+- [ ] M8 (tests): port `tests/milestones/test_M4a.py::test_script_reproduces_committed_fixture_bytes_twice` from `PYTHONUSERBASE` to the isolated `PYTHONPATH` setup of M6a's port (keep both runs, the committed-byte comparison and the format check), and make `test_M6a.py::test_promise_make_fixtures_drops_the_pythonuserbase_fallback` check the behaviour (no `site.getusersitepackages()` path added to `sys.path`), not just the absence of the string `PYTHONUSERBASE`. Then tick both `M6b (tests)` M4a lines above (from R45, R48 / M6b)
+
+## Promises due by M8 (from _dev/PROMISES.md)
+Earlier milestones put these off until now. They are part of this milestone: do each one and tick it `- [x]` in _dev/PROMISES.md. Reviewers treat an open one as a blocking item.
+
+- [ ] M8: once the M8 (tests) line above lands, drop the `site.getusersitepackages()` fallback from `scripts/make_fixtures.py::_ensure_tiltaz` (keep the plain import and the checkout-root fallback) (from R45 / M6b)
