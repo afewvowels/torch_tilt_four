@@ -284,14 +284,26 @@
     },
     "M7": {
       "title": "JS MCTS \u00b7 impl: junior \u00b7 tests: junior",
-      "phase": "implement",
+      "phase": "write_test",
       "attempts": 0,
       "review_rounds": 0,
       "escalations": 0,
       "last_ftest": "",
-      "base_commit": "",
+      "base_commit": "f296c08d3a1bef0667e1c9837e820664ef64f342",
       "lane_notes": [],
-      "verdict_misses": 0
+      "verdict_misses": 0,
+      "step_started": {
+        "phase": "write_test",
+        "counters": {
+          "attempts": 0,
+          "test_attempts": 0,
+          "test_esc_tries": 0,
+          "review_rounds": 0,
+          "esc_fixes": 0,
+          "escalations": 0,
+          "verdict_misses": 0
+        }
+      }
     },
     "M8": {
       "title": "Rollouts, openings and matches \u00b7 impl: junior \u00b7 tests: claude",
@@ -647,6 +659,8 @@
     }
   },
   "events": [
+    "2026-12-12 13:54  M7: the test has no [M7] checks yet - the test-writer goes first",
+    "2026-12-12 13:54  run started (M7 to M7)",
     "2026-12-12 13:17  M6a: _dev compacted for the next milestone: REVIEW + STATUS 17 KB -> 11 KB (history in _dev/archive/)",
     "2026-12-12 13:17  M6a: VERDICT APPROVED",
     "2026-12-12 13:14  M6a: codex first pass recommends CHANGES",
@@ -724,9 +738,7 @@
     "2026-12-11 14:57  M3: test approved - the implementer starts",
     "2026-12-11 14:57  M3: 1 test idea(s) from the review became promises for M4a's test-writer",
     "2026-12-11 14:56  M3: claude reviews the new test",
-    "2026-12-11 14:56  M3: test validation passed",
-    "2026-12-11 14:55  M3: test-writer (codex) attempt 3",
-    "2026-12-11 14:55  M3: test-writer used 2 tries - escalating to codex"
+    "2026-12-11 14:56  M3: test validation passed"
   ],
   "first_pass_turn": 1
 }
