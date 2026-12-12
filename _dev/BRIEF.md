@@ -287,14 +287,6 @@ All milestones:
   - `NetEvaluator(net)` (M6a) on an untrained net gives priors that sum to 1 and are 0 on full columns, for P1 and P2 to move, tilt on and off.
 - Depends on: M0, M6a
 
-## Test promises due by M11 (from _dev/PROMISES.md)
-Checks earlier test reviews asked for. They're the TEST-WRITER's job: add them to this milestone's test file (they may test earlier milestones' code) and tick them `- [x]` in _dev/PROMISES.md. The implementer and the code reviewers ignore this list: it never blocks a code review.
-
-- [ ] M10 (tests): The printed board format: each row must be exactly `size` characters from `[.XO]`. This should be recorded in STATUS.md as a fixed convention. (from the M9 test review)
-- [ ] M10 (tests): `aware_vs_blind` assumes the aware player is `a`. (from the M9 test review)
-- [ ] M10 (tests): `sweep` assumes the tilt rates are fractions of all games, not counts. (from the M9 test review)
-- [ ] M11 (tests): pin the M9 experiment CLI wiring (M10 has no test-writer): `--jobs 2` reaches `run_match` for both `sweep` and `blind` (spy at `tiltaz.experiment.run_match`, keep a real jobs=1/jobs=2 comparison); both commands write through `tiltaz.runio.atomic_write_json` with the `--out` path and the rows, and stdout holds the markdown header and rows in interval order; `main(["play", ..., "--human", "2"])` with a scripted quit at the first prompt shows the AI's first move on the board printed before that prompt (from R53, R54, R55 / M9)
-
 ## Promises due by M11 (from _dev/PROMISES.md)
 Earlier milestones put these off until now. They are part of this milestone: do each one and tick it `- [x]` in _dev/PROMISES.md. Reviewers treat an open one as a blocking item.
 

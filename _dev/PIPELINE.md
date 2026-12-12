@@ -54,6 +54,7 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M30 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-12 22:12  M11: claude reviews the new test
 - 2026-12-12 22:12  M11: test validation passed
 - 2026-12-12 22:09  M11: test-writer (codex) attempt 1
 - 2026-12-12 22:09  M11: the test has no [M11] checks yet - the test-writer goes first
@@ -140,4 +141,3 @@ I checked the test file against last round's list and against BRIEF's M8 section
 - 2026-12-12 15:00  M8: codex first pass recommends APPROVED
 - 2026-12-12 14:59  M8: codex reviews the new test (first pass)
 - 2026-12-12 14:59  M8: test validation passed
-- 2026-12-12 14:58  M8: test-writer (claude) attempt 2
