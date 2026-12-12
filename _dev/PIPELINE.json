@@ -218,7 +218,7 @@
       "test_feedback": "Validation passed (the run as a whole fails before the milestone is built, as it should).\n`tests/milestones/test_M6b.py` before M6b is built: exit 1\nFAILED tests/milestones/test_M6b.py::test_leaf_batch_8_finds_the_forced_move_on_m6a_literal_positions[t0-9]\nFAILED tests/milestones/test_M6b.py::test_no_terminal_state_reaches_the_evaluator_with_leaf_batch_8[R2-64]\nFAILED tests/milestones/test_M6b.py::test_no_terminal_state_reaches_the_evaluator_with_leaf_batch_8[R2-61]\nFAILED tests/milestones/test_M6b.py::test_no_terminal_state_reaches_the_evaluator_with_leaf_batch_8[R3-64]\nFAILED tests/milestones/test_M6b.py::test_no_terminal_state_reaches_the_evaluator_with_leaf_batch_8[R3-61]\nFAILED tests/milestones/test_M6b.py::test_no_terminal_state_reaches_the_evaluator_with_leaf_batch_8[R4-64]\nFAILED tests/milestones/test_M6b.py::test_no_terminal_state_reaches_the_evaluator_with_leaf_batch_8[R4-61]\nFAILED tests/milestones/test_M6b.py::test_no_terminal_state_reaches_the_evaluator_with_leaf_batch_8[R5-64]\nFAILED tests/milestones/test_M6b.py::test_no_terminal_state_reaches_the_evaluator_with_leaf_batch_8[R5-61]\nFAILED tests/milestones/test_M6b.py::test_terminal_root_raises_value_error_with_leaf_batch_8[R2]\nFAILED tests/milestones/test_M6b.py::test_terminal_root_raises_value_error_with_leaf_batch_8[R5]\nFAILED tests/milestones/test_M6b.py::test_terminal_loss_is_backed_up_at_once_so_the_next_selection_avoids_it[8]\nFAILED tests/milestones/test_M6b.py::test_terminal_win_is_backed_up_at_once_and_chosen_again[8]\nFAILED tests/milestones/test_M6b.py::test_promise_root_noise_consumes_the_callers_generator[8]\n37 failed, 6 passed in 1.68s",
       "test_asked": "",
       "owner": "codex",
-      "esc_fixes": 0,
+      "esc_fixes": 1,
       "step_started": {
         "phase": "escalate_fix",
         "counters": {
@@ -616,6 +616,8 @@
     }
   },
   "events": [
+    "2026-12-12 14:48  M6b: codex exited 0; orchestrator ftest -> RESULT: M6b FAILED (1 failed, 453 passed, 3 deselected)",
+    "2026-12-12 14:47  M6b: codex fixes review items (fix 1)",
     "2026-12-12 14:47  M6b: codex's work fails ftest - it gets another try",
     "2026-12-12 14:47  M6b: codex exited 0; orchestrator ftest -> RESULT: M6b FAILED (1 failed, 453 passed, 3 deselected)",
     "2026-12-12 14:45  M6b: escalating to codex",
@@ -693,9 +695,7 @@
     "2026-12-11 18:45  M4b: VERDICT APPROVED",
     "2026-12-11 18:43  M4b: codex first pass recommends CHANGES",
     "2026-12-11 18:42  M4b: review round 1 by codex or gemini then claude",
-    "2026-12-11 18:42  M4b: junior exited 0; orchestrator ftest -> RESULT: M4b PASSED (351 passed, 3 deselected; node 20 passed)",
-    "2026-12-11 18:18  M4b: junior attempt 1/3",
-    "2026-12-11 18:17  M4b: test approved - the implementer starts"
+    "2026-12-11 18:42  M4b: junior exited 0; orchestrator ftest -> RESULT: M4b PASSED (351 passed, 3 deselected; node 20 passed)"
   ],
   "first_pass_turn": 1
 }

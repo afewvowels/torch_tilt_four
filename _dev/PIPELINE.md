@@ -3,7 +3,7 @@ Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_tilt_four  
 **Status:** running  
-**Updated:** 2026-12-12 14:47
+**Updated:** 2026-12-12 14:48
 
 To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_tilt_four`.
 
@@ -54,6 +54,8 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M30 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-12 14:48  M6b: codex exited 0; orchestrator ftest -> RESULT: M6b FAILED (1 failed, 453 passed, 3 deselected)
+- 2026-12-12 14:47  M6b: codex fixes review items (fix 1)
 - 2026-12-12 14:47  M6b: codex's work fails ftest - it gets another try
 - 2026-12-12 14:47  M6b: codex exited 0; orchestrator ftest -> RESULT: M6b FAILED (1 failed, 453 passed, 3 deselected)
 - 2026-12-12 14:45  M6b: escalating to codex
@@ -135,5 +137,3 @@ I checked both requests from my last review. The two new terminal tests are in. 
 - 2026-12-11 18:43  M4b: codex first pass recommends CHANGES
 - 2026-12-11 18:42  M4b: review round 1 by codex or gemini then claude
 - 2026-12-11 18:42  M4b: junior exited 0; orchestrator ftest -> RESULT: M4b PASSED (351 passed, 3 deselected; node 20 passed)
-- 2026-12-11 18:18  M4b: junior attempt 1/3
-- 2026-12-11 18:17  M4b: test approved - the implementer starts
