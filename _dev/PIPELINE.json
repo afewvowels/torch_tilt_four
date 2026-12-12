@@ -604,6 +604,7 @@
     }
   },
   "events": [
+    "2026-12-12 15:08  M6b: kept 1 open first-pass item(s) in REVIEW.md",
     "2026-12-12 15:06  M6b: codex first pass recommends CHANGES",
     "2026-12-12 15:03  M6b: review round 1 by codex or gemini then claude",
     "2026-12-12 15:03  M6b: claude exited 0; orchestrator ftest -> RESULT: M6b PASSED (454 passed, 3 deselected; node 38 passed)",
@@ -682,8 +683,7 @@
     "2026-12-12 13:02  M6a: codex first pass recommends CHANGES",
     "2026-12-12 13:01  M6a: codex reviews the new test (first pass)",
     "2026-12-12 13:01  M6a: test validation passed",
-    "2026-12-12 12:52  M6a: test-writer (claude) attempt 1",
-    "2026-12-12 12:52  M6a: SPEC says claude writes this test"
+    "2026-12-12 12:52  M6a: test-writer (claude) attempt 1"
   ],
   "first_pass_turn": 1
 }

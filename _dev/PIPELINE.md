@@ -3,7 +3,7 @@ Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_tilt_four  
 **Status:** running  
-**Updated:** 2026-12-12 15:06
+**Updated:** 2026-12-12 15:08
 
 To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_tilt_four`.
 
@@ -54,6 +54,7 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M30 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-12 15:08  M6b: kept 1 open first-pass item(s) in REVIEW.md
 - 2026-12-12 15:06  M6b: codex first pass recommends CHANGES
 - 2026-12-12 15:03  M6b: review round 1 by codex or gemini then claude
 - 2026-12-12 15:03  M6b: claude exited 0; orchestrator ftest -> RESULT: M6b PASSED (454 passed, 3 deselected; node 38 passed)
@@ -136,4 +137,3 @@ I checked both requests from my last review. The two new terminal tests are in. 
 - 2026-12-12 13:01  M6a: codex reviews the new test (first pass)
 - 2026-12-12 13:01  M6a: test validation passed
 - 2026-12-12 12:52  M6a: test-writer (claude) attempt 1
-- 2026-12-12 12:52  M6a: SPEC says claude writes this test
