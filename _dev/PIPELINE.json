@@ -222,7 +222,7 @@
       "step_started": {
         "phase": "implement",
         "counters": {
-          "attempts": 2,
+          "attempts": 3,
           "test_attempts": 3,
           "test_esc_tries": 2,
           "review_rounds": 0,
