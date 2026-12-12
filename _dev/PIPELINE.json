@@ -1,8 +1,8 @@
 {
   "mod": "torch_tilt_four",
   "started": "2026-12-11 10:48",
-  "status": "running",
-  "note": "",
+  "status": "paused",
+  "note": "M8: the test-writer and claude couldn't produce a valid test. Last problems: The test reviewer asked for changes (this list is final):\n$ claude -p --max-turns 60 --allowedTools Read,Grep,Glob,Edit(_dev/REVIEW.md),Edit(//home/keith/ai-pro...\n\nI checked the test file against last round's list and against BRIEF's M8 section. All three required fixes are in, but one line I had m. Needs you; resume with --retry.",
   "order": [
     "M0",
     "M1",
@@ -83,18 +83,6 @@
       "test_asked": "",
       "owner": "",
       "esc_fixes": 0,
-      "step_started": {
-        "phase": "review",
-        "counters": {
-          "attempts": 1,
-          "test_attempts": 3,
-          "test_esc_tries": 2,
-          "review_rounds": 0,
-          "esc_fixes": 0,
-          "escalations": 0,
-          "verdict_misses": 0
-        }
-      },
       "test_ready": true
     },
     "M2": {
@@ -118,18 +106,6 @@
       "base_commit": "fc9a92689ac945fd2a95602bbde74dac13494d1d",
       "lane_notes": [],
       "verdict_misses": 0,
-      "step_started": {
-        "phase": "review",
-        "counters": {
-          "attempts": 1,
-          "test_attempts": 3,
-          "test_esc_tries": 1,
-          "review_rounds": 0,
-          "esc_fixes": 0,
-          "escalations": 0,
-          "verdict_misses": 0
-        }
-      },
       "test_attempts": 3,
       "test_author": "codex",
       "agent_errors": 0,
@@ -156,19 +132,7 @@
       "test_ready": true,
       "test_asked": "",
       "test_esc_tries": 0,
-      "esc_fixes": 0,
-      "step_started": {
-        "phase": "review",
-        "counters": {
-          "attempts": 1,
-          "test_attempts": 1,
-          "test_esc_tries": 0,
-          "review_rounds": 0,
-          "esc_fixes": 0,
-          "escalations": 0,
-          "verdict_misses": 0
-        }
-      }
+      "esc_fixes": 0
     },
     "M4b": {
       "title": "JS rules port \u00b7 impl: junior \u00b7 tests: junior",
@@ -180,18 +144,6 @@
       "base_commit": "bb4552b1050f2bfd05f4eeba46b7c717ea01496b",
       "lane_notes": [],
       "verdict_misses": 0,
-      "step_started": {
-        "phase": "review",
-        "counters": {
-          "attempts": 1,
-          "test_attempts": 1,
-          "test_esc_tries": 0,
-          "review_rounds": 0,
-          "esc_fixes": 0,
-          "escalations": 0,
-          "verdict_misses": 0
-        }
-      },
       "test_attempts": 1,
       "test_author": "codex",
       "agent_errors": 0,
@@ -209,18 +161,6 @@
       "base_commit": "10adc92e2f2084a5127f619bc5c49fbf36876790",
       "lane_notes": [],
       "verdict_misses": 0,
-      "step_started": {
-        "phase": "review",
-        "counters": {
-          "attempts": 2,
-          "test_attempts": 1,
-          "test_esc_tries": 0,
-          "review_rounds": 1,
-          "esc_fixes": 0,
-          "escalations": 0,
-          "verdict_misses": 0
-        }
-      },
       "test_attempts": 1,
       "test_author": "codex",
       "agent_errors": 0,
@@ -249,18 +189,6 @@
       "base_commit": "d94476e0d59bd79050c38e14d11b21a2b2da9b6f",
       "lane_notes": [],
       "verdict_misses": 0,
-      "step_started": {
-        "phase": "review",
-        "counters": {
-          "attempts": 1,
-          "test_attempts": 2,
-          "test_esc_tries": 2,
-          "review_rounds": 0,
-          "esc_fixes": 0,
-          "escalations": 0,
-          "verdict_misses": 0
-        }
-      },
       "test_escalated": true,
       "test_by_tag": true,
       "test_attempts": 2,
@@ -292,18 +220,6 @@
       "base_commit": "f296c08d3a1bef0667e1c9837e820664ef64f342",
       "lane_notes": [],
       "verdict_misses": 0,
-      "step_started": {
-        "phase": "review",
-        "counters": {
-          "attempts": 1,
-          "test_attempts": 1,
-          "test_esc_tries": 0,
-          "review_rounds": 0,
-          "esc_fixes": 0,
-          "escalations": 0,
-          "verdict_misses": 0
-        }
-      },
       "test_attempts": 1,
       "test_author": "codex",
       "agent_errors": 0,
@@ -321,22 +237,10 @@
       "base_commit": "de4c4ab36057d8b884063748c9bfa3db4ec3990c",
       "lane_notes": [],
       "verdict_misses": 0,
-      "step_started": {
-        "phase": "write_test",
-        "counters": {
-          "attempts": 0,
-          "test_attempts": 2,
-          "test_esc_tries": 2,
-          "review_rounds": 0,
-          "esc_fixes": 0,
-          "escalations": 0,
-          "verdict_misses": 0
-        }
-      },
       "test_escalated": true,
       "test_by_tag": true,
-      "test_attempts": 2,
-      "test_esc_tries": 2,
+      "test_attempts": 3,
+      "test_esc_tries": 3,
       "test_author": "claude",
       "agent_errors": 0,
       "test_feedback": "The test reviewer asked for changes (this list is final):\n$ claude -p --max-turns 60 --allowedTools Read,Grep,Glob,Edit(_dev/REVIEW.md),Edit(//home/keith/ai-pro...\n\nI checked the test file against last round's list and against BRIEF's M8 section. All three required fixes are in, but one line I had marked optional depends on something SPEC doesn't fix, so it needs to go before grading.\n\n**Last round's list:**\n1. **Worker-process check: done.** `ChildOnlyEvaluator` is a module-level class (`test_M8.py:148-164`, `os` is imported). It raises when it runs in the parent process. The test at `:462-473` runs `jobs=2`, asserts 2 games and checks both records, then checks that `jobs=1` raises `RuntimeError`.\n2. **Play order: done.** For every game `g`, both match tests now check that the opening is `ops[g // 2]` and that `a` is P1 when `g` is even and P2 when odd (`:406-408` and `:439-441`).\n3. **Priors tolerance: done.** The tolerance is now `atol=1e-6`, illegal columns must be exactly 0, and each row must sum to 1 within 1e-6 (`:291-295`).\n4. **RNG checks: dropped, as agreed.** The existing checks are unchanged.\n5. **Speed: can't be checked yet.** Only `match(2)` and the worker probe use `jobs=2`. The full file still has to be timed once M8 exists.\n\n**Must fix (fairness, plainly wrong):**\n- **`test_M8.py:409`:** `assert \"alpha-roll\" in str(result[\"a\"]) and \"beta-roll\" in str(result[\"b\"])`. BRIEF lists the `\"a\"` and `\"b\"` keys but never says what they hold. It also only gives `Player(name, evaluator, sims, temperature=0.0, blind=False)`, not a dataclass or a `__repr__`. Storing the `Player` object itself is a natural, correct choice. If `Player` is a plain class, `str()` returns `<arena.Player object at 0x\u2026>`, which doesn't contain the name, so a correct implementation fails. I had marked this check optional last round, and Codex flagged it too. **Delete line 409.** Nothing else depends on it.\n\n**Codex's points:**\n- **Prior fixes verified:** agree; I checked each one above.\n- **Coverage, safety and the pre-M8 failure:** agree.\n- **Player-name check:** keep; this is the must-fix above.\n- **Passing `ops[g // 2]` to `check_game_record` at `:412` and `:443`:** dropped as a nit. The prefix-against-itself comparison is redundant, but it is harmless because the order checks just before it already pin the prefix.\n\n**Nothing else is plainly wrong.** The expected values, the reference loop and the seed formula are all checked against independent fresh evaluators. The statistical rollout test allows more than 4.5 standard errors with fixed seeds, so it isn't flaky.\n\n**Later:**\n- Time the full M8 file once M8 is built. The target is well under a minute.\n\nVERDICT: CHANGES\n\n",
@@ -685,6 +589,7 @@
     }
   },
   "events": [
+    "2026-12-12 15:01  PAUSED: M8: the test-writer and claude couldn't produce a valid test. Last problems: The test reviewer asked for changes (this list is final):\n$ claude -p --max-turns 60 --allowedTools Read,Grep,Glob,Edit(_dev/REVIEW.md),Edit(//home/keith/ai-pro...\n\nI checked the test file against last round's list and against BRIEF's M8 section. All three required fixes are in, but one line I had m. Needs you; resume with --retry.",
     "2026-12-12 15:01  M8: test review: CHANGES",
     "2026-12-12 15:00  M8: claude reviews the new test (final say)",
     "2026-12-12 15:00  M8: codex first pass recommends APPROVED",
@@ -763,8 +668,7 @@
     "2026-12-11 17:41  M4a: test-writer (codex) attempt 1",
     "2026-12-11 17:41  M4a: the test has no [M4a] checks yet - the test-writer goes first",
     "2026-12-11 17:41  run started (M4a to M4a)",
-    "2026-12-11 15:42  M5a: _dev compacted for the next milestone: REVIEW + STATUS 23 KB -> 16 KB (history in _dev/archive/)",
-    "2026-12-11 15:42  M5a: VERDICT APPROVED"
+    "2026-12-11 15:42  M5a: _dev compacted for the next milestone: REVIEW + STATUS 23 KB -> 16 KB (history in _dev/archive/)"
   ],
   "first_pass_turn": 1
 }

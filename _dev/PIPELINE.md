@@ -2,7 +2,10 @@
 Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_tilt_four  
-**Status:** running  
+**Status:** paused: M8: the test-writer and claude couldn't produce a valid test. Last problems: The test reviewer asked for changes (this list is final):
+$ claude -p --max-turns 60 --allowedTools Read,Grep,Glob,Edit(_dev/REVIEW.md),Edit(//home/keith/ai-pro...
+
+I checked the test file against last round's list and against BRIEF's M8 section. All three required fixes are in, but one line I had m. Needs you; resume with --retry.  
 **Updated:** 2026-12-12 15:01
 
 To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_tilt_four`.
@@ -54,6 +57,10 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M30 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-12 15:01  PAUSED: M8: the test-writer and claude couldn't produce a valid test. Last problems: The test reviewer asked for changes (this list is final):
+$ claude -p --max-turns 60 --allowedTools Read,Grep,Glob,Edit(_dev/REVIEW.md),Edit(//home/keith/ai-pro...
+
+I checked the test file against last round's list and against BRIEF's M8 section. All three required fixes are in, but one line I had m. Needs you; resume with --retry.
 - 2026-12-12 15:01  M8: test review: CHANGES
 - 2026-12-12 15:00  M8: claude reviews the new test (final say)
 - 2026-12-12 15:00  M8: codex first pass recommends APPROVED
@@ -133,4 +140,3 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 - 2026-12-11 17:41  M4a: the test has no [M4a] checks yet - the test-writer goes first
 - 2026-12-11 17:41  run started (M4a to M4a)
 - 2026-12-11 15:42  M5a: _dev compacted for the next milestone: REVIEW + STATUS 23 KB -> 16 KB (history in _dev/archive/)
-- 2026-12-11 15:42  M5a: VERDICT APPROVED
