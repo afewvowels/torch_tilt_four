@@ -1,8 +1,8 @@
 {
   "mod": "torch_tilt_four",
   "started": "2026-12-11 10:48",
-  "status": "paused",
-  "note": "M6b: codex used all its tries and ftest still fails (`RESULT: M6b FAILED (1 failed, 453 passed, 3 deselected)`). Stopping for re-planning: the milestone may need splitting or a clearer spec/test plan. Resume with --retry.",
+  "status": "running",
+  "note": "",
   "order": [
     "M0",
     "M1",
@@ -201,25 +201,37 @@
     },
     "M6b": {
       "title": "Batched leaf evaluation with virtual loss \u00b7 impl: claude \u00b7 tests: claude",
-      "phase": "escalate_fix",
-      "attempts": 3,
+      "phase": "implement",
+      "attempts": 0,
       "review_rounds": 0,
-      "escalations": 1,
+      "escalations": 0,
       "last_ftest": "RESULT: M6b FAILED (1 failed, 453 passed, 3 deselected)",
       "base_commit": "f296c08d3a1bef0667e1c9837e820664ef64f342",
       "lane_notes": [],
       "verdict_misses": 0,
-      "test_escalated": true,
-      "test_by_tag": true,
-      "test_attempts": 3,
-      "test_esc_tries": 2,
+      "test_escalated": false,
+      "test_by_tag": false,
+      "test_attempts": 0,
+      "test_esc_tries": 0,
       "test_author": "claude",
       "agent_errors": 0,
-      "test_feedback": "Validation passed (the run as a whole fails before the milestone is built, as it should).\n`tests/milestones/test_M6b.py` before M6b is built: exit 1\nFAILED tests/milestones/test_M6b.py::test_leaf_batch_8_finds_the_forced_move_on_m6a_literal_positions[t0-9]\nFAILED tests/milestones/test_M6b.py::test_no_terminal_state_reaches_the_evaluator_with_leaf_batch_8[R2-64]\nFAILED tests/milestones/test_M6b.py::test_no_terminal_state_reaches_the_evaluator_with_leaf_batch_8[R2-61]\nFAILED tests/milestones/test_M6b.py::test_no_terminal_state_reaches_the_evaluator_with_leaf_batch_8[R3-64]\nFAILED tests/milestones/test_M6b.py::test_no_terminal_state_reaches_the_evaluator_with_leaf_batch_8[R3-61]\nFAILED tests/milestones/test_M6b.py::test_no_terminal_state_reaches_the_evaluator_with_leaf_batch_8[R4-64]\nFAILED tests/milestones/test_M6b.py::test_no_terminal_state_reaches_the_evaluator_with_leaf_batch_8[R4-61]\nFAILED tests/milestones/test_M6b.py::test_no_terminal_state_reaches_the_evaluator_with_leaf_batch_8[R5-64]\nFAILED tests/milestones/test_M6b.py::test_no_terminal_state_reaches_the_evaluator_with_leaf_batch_8[R5-61]\nFAILED tests/milestones/test_M6b.py::test_terminal_root_raises_value_error_with_leaf_batch_8[R2]\nFAILED tests/milestones/test_M6b.py::test_terminal_root_raises_value_error_with_leaf_batch_8[R5]\nFAILED tests/milestones/test_M6b.py::test_terminal_loss_is_backed_up_at_once_so_the_next_selection_avoids_it[8]\nFAILED tests/milestones/test_M6b.py::test_terminal_win_is_backed_up_at_once_and_chosen_again[8]\nFAILED tests/milestones/test_M6b.py::test_promise_root_noise_consumes_the_callers_generator[8]\n37 failed, 6 passed in 1.68s",
+      "test_feedback": "",
       "test_asked": "",
-      "owner": "codex",
-      "esc_fixes": 1,
-      "test_ready": true
+      "owner": "",
+      "esc_fixes": 0,
+      "test_ready": true,
+      "step_started": {
+        "phase": "implement",
+        "counters": {
+          "attempts": 0,
+          "test_attempts": 0,
+          "test_esc_tries": 0,
+          "review_rounds": 0,
+          "esc_fixes": 0,
+          "escalations": 0,
+          "verdict_misses": 0
+        }
+      }
     },
     "M7": {
       "title": "JS MCTS \u00b7 impl: junior \u00b7 tests: junior",
@@ -592,6 +604,8 @@
     }
   },
   "events": [
+    "2026-12-12 15:01  run started (M6b to M6b)",
+    "2026-12-12 15:01  M6b: --retry: counters reset, starting again with the junior",
     "2026-12-12 14:48  PAUSED: M6b: codex used all its tries and ftest still fails (`RESULT: M6b FAILED (1 failed, 453 passed, 3 deselected)`). Stopping for re-planning: the milestone may need splitting or a clearer spec/test plan. Resume with --retry.",
     "2026-12-12 14:48  M6b: codex exited 0; orchestrator ftest -> RESULT: M6b FAILED (1 failed, 453 passed, 3 deselected)",
     "2026-12-12 14:47  M6b: codex fixes review items (fix 1)",
@@ -669,9 +683,7 @@
     "2026-12-12 12:52  M6a: the test has no [M6a] checks yet - the test-writer goes first",
     "2026-12-12 12:52  run started (M6a to M6a)",
     "2026-12-11 18:45  M4b: _dev compacted for the next milestone: REVIEW + STATUS 17 KB -> 8 KB (history in _dev/archive/)",
-    "2026-12-11 18:45  M4b: VERDICT APPROVED",
-    "2026-12-11 18:43  M4b: codex first pass recommends CHANGES",
-    "2026-12-11 18:42  M4b: review round 1 by codex or gemini then claude"
+    "2026-12-11 18:45  M4b: VERDICT APPROVED"
   ],
   "first_pass_turn": 1
 }
