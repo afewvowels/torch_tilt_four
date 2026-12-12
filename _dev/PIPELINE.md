@@ -21,7 +21,7 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M6b Batched leaf evaluation with virtual los | done | 2 | 2 | 0 | RESULT: M6b PASSED (461 passed, 3 deselected; node 38 passed) |
 | M7 JS MCTS · impl: junior · tests: junior | done | 1 | 1 | 0 | RESULT: M7 PASSED (406 passed, 3 deselected; node 36 passed) |
 | M8 Rollouts, openings and matches · impl: j | done | 2 | 2 | 0 | RESULT: M8 PASSED (501 passed, 3 deselected; node 38 passed) |
-| M9 Interval experiment tool · impl: junior  | write_test | 0 | 0 | 0 |  |
+| M9 Interval experiment tool · impl: junior  | review_test | 0 | 0 | 0 |  |
 | M10 Interval experiment and play check · imp | implement | 0 | 0 | 0 |  |
 | M11 Network · impl: junior · tests: junior | implement | 0 | 0 | 0 |  |
 | M12 Self-play and shards (single box) · impl | implement | 0 | 0 | 0 |  |
@@ -54,6 +54,8 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M30 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-12 17:06  M9: test validation passed
+- 2026-12-12 17:06  M9: test-writer (codex) attempt 2
 - 2026-12-12 17:06  M9: test review: CHANGES
 - 2026-12-12 17:04  M9: claude reviews the new test
 - 2026-12-12 17:04  M9: test validation passed
@@ -139,5 +141,3 @@ I checked the test file against last round's list and against BRIEF's M8 section
 - 2026-12-12 14:18  M7: VERDICT APPROVED
 - 2026-12-12 14:18  M7: kept 2 open first-pass item(s) in REVIEW.md
 - 2026-12-12 14:12  M7: codex first pass recommends CHANGES
-- 2026-12-12 14:10  M7: review round 1 by codex or gemini then claude
-- 2026-12-12 14:10  M7: junior exited 0; orchestrator ftest -> RESULT: M7 PASSED (406 passed, 3 deselected; node 36 passed)

@@ -274,7 +274,7 @@
     },
     "M9": {
       "title": "Interval experiment tool \u00b7 impl: junior \u00b7 tests: junior",
-      "phase": "write_test",
+      "phase": "review_test",
       "attempts": 0,
       "review_rounds": 0,
       "escalations": 0,
@@ -283,10 +283,10 @@
       "lane_notes": [],
       "verdict_misses": 0,
       "step_started": {
-        "phase": "write_test",
+        "phase": "review_test",
         "counters": {
           "attempts": 0,
-          "test_attempts": 1,
+          "test_attempts": 2,
           "test_esc_tries": 0,
           "review_rounds": 0,
           "esc_fixes": 0,
@@ -294,10 +294,10 @@
           "verdict_misses": 0
         }
       },
-      "test_attempts": 1,
+      "test_attempts": 2,
       "test_author": "codex",
       "agent_errors": 0,
-      "test_feedback": "The test reviewer asked for changes (this list is final):\nuldn't run Python here (permission was refused), so I checked that board by hand using the rules in BRIEF \u00a72.3.\n\n**Blocking**\n\n1. **Wrong expected board in `test_play_cli_\u2026` (line 148).** The scripted game is human 0, AI 1, human 2 (tilt), AI 3, human 1, AI 2 (tilt).\n   - Before the 6th ply the board is `.... X... O... XX.O`, as line 146 expects.\n   - The AI (P2 = `O`) then drops in column 2, so the board after the drop is `.... X... O... XXOO`. The test expects `XXXO`.\n   - The test's settled board, `X... X... O... OOX.`, is the correct settle of `XXOO`. The settled board of `XXXO` would be `X... X... X... OOX.`, which would also be a vertical four for X and end the game before the `q` prompt.\n   - So the two expected boards contradict each other, and a correct `play_cli` fails both the `cw` and `ccw` cases. **Fix:** change `XXXO` to `XXOO` on line 148.\n\n**Coverage:** every M9 acceptance check has a test.\n- `sweep`: interval order with 0 first, rates summing to 1, the three tilt splits summing to `decided_by_tilt`, interval 0 having none, and `jobs=2` equal to `jobs=1`.\n- `aware_vs_blind`: scores and `games == 2*openings`.\n- `play_cli`: a bad input, `q` to quit, ccw boards mirrored, and `TILT!` exactly on the two tilt plies.\n- CLI `sweep`: writes JSON that parses, and the values are also checked.\n\n**Teeth:** strong. Results are compared exactly with an independent count built from the M8 `run_match` records, so constant or partial answers fail. Faking `MCTS.search` makes the `play_cli` game deterministic and checks how displayed columns map to internal ones in both directions.\n\n**Fairness (nits, not blocking):**\n- `play_cli` output must draw each board row as exactly `size` characters from `[.XO]` (spaces allowed). SPEC only uses that notation for its reference cases and never fixes the printed format. An implementer could reasonably add `|` borders or use letters for Coral/Teal. The test-writer should record this format in STATUS.md as a fixed convention.\n- `aware_vs_blind` assumes the aware player is `a`, with `make_openings(size, openings, seed)` and `run_match(..., seed)`. That's the natural reading of SPEC but not stated outright.\n- `sweep` assumes `decided_by_tilt` and the three splits are fractions of all games. That's consistent with \"rates as fractions of games\" and with \"splits add up to `decided_by_tilt`\", but a junior might report counts, as `run_match` does.\n\n**Safety:** fine. Only `tmp_path` is written, and nothing depends on files other tests leave behind. The test also changes `multiprocessing.get_context` and `MCTS.search`, which pytest restores after each test.\n\n**Speed:** should be a few seconds. The budgets are tiny 4\u00d74 games with 4 sims; the main cost is starting spawn workers for the `jobs=2` runs. The CLI call has a 30 s timeout.\n\n**Optional:** the comment on line 56 says intervals 5, 3 and 2 together produce all three tilt outcomes. That's unverified and nothing asserts it, so it's harmless either way.\n\nVERDICT: CHANGES\n\n",
+      "test_feedback": "Validation passed (the run as a whole fails before the milestone is built, as it should).\n`tests/milestones/test_M9.py` before M9 is built: exit 1\n        )\n>       assert completed.returncode == 0, completed.stderr\nE       AssertionError: /home/keith/ai-projects/docs/venv/bin/python: No module named tiltaz.experiment\nE         \nE       assert 1 == 0\nE        +  where 1 = CompletedProcess(args=['/home/keith/ai-projects/docs/venv/bin/python', '-m', 'tiltaz.experiment', 'sweep', '--size', '...], returncode=1, stdout='', stderr='/home/keith/ai-projects/docs/venv/bin/python: No module named tiltaz.experiment\\n').returncode\ntests/milestones/test_M9.py:163: AssertionError\n=========================== short test summary info ============================\nFAILED tests/milestones/test_M9.py::test_sweep_keeps_interval_order_and_counts_each_tilt_outcome_in_both_job_modes\nFAILED tests/milestones/test_M9.py::test_aware_vs_blind_scores_each_seat_and_counts_draws_as_half[4-3-4-3-9]\nFAILED tests/milestones/test_M9.py::test_aware_vs_blind_scores_each_seat_and_counts_draws_as_half[5-2-5-2-2]\nFAILED tests/milestones/test_M9.py::test_play_cli_reprompts_maps_display_columns_and_prints_drop_and_settle[cw]\nFAILED tests/milestones/test_M9.py::test_play_cli_reprompts_maps_display_columns_and_prints_drop_and_settle[ccw]\nFAILED tests/milestones/test_M9.py::test_sweep_cli_writes_parseable_json_with_the_requested_intervals\n6 failed, 2 passed in 0.92s",
       "test_asked": "uldn't run Python here (permission was refused), so I checked that board by hand using the rules in BRIEF \u00a72.3.\n\n**Blocking**\n\n1. **Wrong expected board in `test_play_cli_\u2026` (line 148).** The scripted game is human 0, AI 1, human 2 (tilt), AI 3, human 1, AI 2 (tilt).\n   - Before the 6th ply the board is `.... X... O... XX.O`, as line 146 expects.\n   - The AI (P2 = `O`) then drops in column 2, so the board after the drop is `.... X... O... XXOO`. The test expects `XXXO`.\n   - The test's settled board, `X... X... O... OOX.`, is the correct settle of `XXOO`. The settled board of `XXXO` would be `X... X... X... OOX.`, which would also be a vertical four for X and end the game before the `q` prompt.\n   - So the two expected boards contradict each other, and a correct `play_cli` fails both the `cw` and `ccw` cases. **Fix:** change `XXXO` to `XXOO` on line 148.\n\n**Coverage:** every M9 acceptance check has a test.\n- `sweep`: interval order with 0 first, rates summing to 1, the three tilt splits summing to `decided_by_tilt`, interval 0 having none, and `jobs=2` equal to `jobs=1`.\n- `aware_vs_blind`: scores and `games == 2*openings`.\n- `play_cli`: a bad input, `q` to quit, ccw boards mirrored, and `TILT!` exactly on the two tilt plies.\n- CLI `sweep`: writes JSON that parses, and the values are also checked.\n\n**Teeth:** strong. Results are compared exactly with an independent count built from the M8 `run_match` records, so constant or partial answers fail. Faking `MCTS.search` makes the `play_cli` game deterministic and checks how displayed columns map to internal ones in both directions.\n\n**Fairness (nits, not blocking):**\n- `play_cli` output must draw each board row as exactly `size` characters from `[.XO]` (spaces allowed). SPEC only uses that notation for its reference cases and never fixes the printed format. An implementer could reasonably add `|` borders or use letters for Coral/Teal. The test-writer should record this format in STATUS.md as a fixed convention.\n- `aware_vs_blind` assumes the aware player is `a`, with `make_openings(size, openings, seed)` and `run_match(..., seed)`. That's the natural reading of SPEC but not stated outright.\n- `sweep` assumes `decided_by_tilt` and the three splits are fractions of all games. That's consistent with \"rates as fractions of games\" and with \"splits add up to `decided_by_tilt`\", but a junior might report counts, as `run_match` does.\n\n**Safety:** fine. Only `tmp_path` is written, and nothing depends on files other tests leave behind. The test also changes `multiprocessing.get_context` and `MCTS.search`, which pytest restores after each test.\n\n**Speed:** should be a few seconds. The budgets are tiny 4\u00d74 games with 4 sims; the main cost is starting spawn workers for the `jobs=2` runs. The CLI call has a 30 s timeout.\n\n**Optional:** the comment on line 56 says intervals 5, 3 and 2 together produce all three tilt outcomes. That's unverified and nothing asserts it, so it's harmless either way.\n\nVERDICT: CHANGES\n\n"
     },
     "M10": {
@@ -632,6 +632,8 @@
     }
   },
   "events": [
+    "2026-12-12 17:06  M9: test validation passed",
+    "2026-12-12 17:06  M9: test-writer (codex) attempt 2",
     "2026-12-12 17:06  M9: test review: CHANGES",
     "2026-12-12 17:04  M9: claude reviews the new test",
     "2026-12-12 17:04  M9: test validation passed",
@@ -709,9 +711,7 @@
     "2026-12-12 14:18  M7: _dev compacted for the next milestone: REVIEW + STATUS 20 KB -> 12 KB (history in _dev/archive/)",
     "2026-12-12 14:18  M7: VERDICT APPROVED",
     "2026-12-12 14:18  M7: kept 2 open first-pass item(s) in REVIEW.md",
-    "2026-12-12 14:12  M7: codex first pass recommends CHANGES",
-    "2026-12-12 14:10  M7: review round 1 by codex or gemini then claude",
-    "2026-12-12 14:10  M7: junior exited 0; orchestrator ftest -> RESULT: M7 PASSED (406 passed, 3 deselected; node 36 passed)"
+    "2026-12-12 14:12  M7: codex first pass recommends CHANGES"
   ],
   "first_pass_turn": 1
 }
