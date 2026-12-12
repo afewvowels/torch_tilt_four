@@ -241,14 +241,26 @@
     },
     "M6a": {
       "title": "Python serial MCTS and the search fixture \u00b7 impl: claude \u00b7 tests: claude",
-      "phase": "implement",
+      "phase": "write_test",
       "attempts": 0,
       "review_rounds": 0,
       "escalations": 0,
       "last_ftest": "",
-      "base_commit": "",
+      "base_commit": "d94476e0d59bd79050c38e14d11b21a2b2da9b6f",
       "lane_notes": [],
-      "verdict_misses": 0
+      "verdict_misses": 0,
+      "step_started": {
+        "phase": "write_test",
+        "counters": {
+          "attempts": 0,
+          "test_attempts": 0,
+          "test_esc_tries": 0,
+          "review_rounds": 0,
+          "esc_fixes": 0,
+          "escalations": 0,
+          "verdict_misses": 0
+        }
+      }
     },
     "M6b": {
       "title": "Batched leaf evaluation with virtual loss \u00b7 impl: claude \u00b7 tests: claude",
@@ -626,6 +638,8 @@
     }
   },
   "events": [
+    "2026-12-12 12:52  M6a: the test has no [M6a] checks yet - the test-writer goes first",
+    "2026-12-12 12:52  run started (M6a to M6a)",
     "2026-12-11 18:45  M4b: _dev compacted for the next milestone: REVIEW + STATUS 17 KB -> 8 KB (history in _dev/archive/)",
     "2026-12-11 18:45  M4b: VERDICT APPROVED",
     "2026-12-11 18:43  M4b: codex first pass recommends CHANGES",
@@ -703,9 +717,7 @@
     "2026-12-11 13:29  M1: codex first pass recommends CHANGES",
     "2026-12-11 13:27  M1: review round 1 by codex or gemini then claude",
     "2026-12-11 13:27  M1: junior exited 0; orchestrator ftest -> RESULT: M1 PASSED (224 passed; node 1 passed)",
-    "2026-12-11 13:15  M1: junior attempt 1/3",
-    "2026-12-11 13:15  M1: test approved - the implementer starts",
-    "2026-12-11 13:15  M1: 2 test idea(s) from the review became promises for M2's test-writer"
+    "2026-12-11 13:15  M1: junior attempt 1/3"
   ],
   "first_pass_turn": 1
 }
