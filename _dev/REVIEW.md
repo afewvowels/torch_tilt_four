@@ -82,3 +82,13 @@ VERDICT: CHANGES
 Agreed first-pass items, still to do (the first pass itself is in `_dev/archive/REVIEW-history.md`):
 - **R49** — `tiltaz/arena.py::run_match` (lines 233–235) allows evaluator state to carry across games. Every argument tuple holds the same two players. By default, `Pool.starmap` can pickle several argument tuples together, preserving the shared player references within the chunk. On 4×4 tilt 3 with the grader's `CountingEvaluator` pair, `make_openings(4, 8, 0)`, match seed 5 and `jobs=2`, zero-based games 1, 3, 5, 7, 9, 11, 13 and 15 differed from isolated replays using their recorded seeds. The serial path also passes the same mutable players to every game and diverged on 14 of 16 records in that reproduction. Reseeding masks the leak for rollout self-matches. Send each parallel game as its own pickle payload (for example, `starmap(..., chunksize=1)`) and give serial games independent evaluator state too, so a stateful evaluator without `reseed` replays from the same starting state in either mode.  _(from Codex's first pass)_ — DONE (M8)
 
+
+## Codex — 2026-12-12 — after M8 (first pass)
+
+R49–R51 are closed. `run_match` gives each spawn task its own pickle payload and each serial game its own copy of both players. The 16-game regression forces default pool chunking to exceed one, compares every record with a fresh replay in both modes, and checks the parent counters. Both M8 promises are complete. `_dev/DECISIONS.md` is absent.
+
+- **R52** (test, for Claude) (nit, optional) — `tests/milestones/test_M8.py::check_game_record` accepts a full-board draw with a final tilt and no four as tilt-decided. That would incorrectly count the draw in M9's double-four category. The current `tiltaz/arena.py::play_match_game` handles it correctly. Use rules `(4, 4, 4)` and replay `[1, 3, 2, 1, 3, 2, 0, 2, 3, 3, 3, 2, 2, 2, 3, 3]`. The last move tilts, the board is full, and neither player has a four. Assert `outcome == 0`, `decided_by_tilt is False`, and `tilt_trigger == 0`. I verified that the current helper accepts a record that wrongly sets the last two fields to `True` and `-1`.
+
+The requested suite exited 0 with 501 Python tests passed, 3 deselected, and all five Node test files passed.
+
+VERDICT: APPROVED
