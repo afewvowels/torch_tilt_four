@@ -2,7 +2,7 @@
 Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_tilt_four  
-**Status:** running  
+**Status:** idle  
 **Updated:** 2026-12-12 23:00
 
 To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_tilt_four`.
@@ -54,6 +54,7 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M30 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-12 23:00  finished the requested range (M12 to M12)
 - 2026-12-12 23:00  M12: _dev compacted for the next milestone: REVIEW + STATUS 28 KB -> 18 KB (history in _dev/archive/)
 - 2026-12-12 23:00  M12: VERDICT APPROVED
 - 2026-12-12 22:57  M12: codex first pass recommends CHANGES
@@ -137,4 +138,3 @@ the `posix_user` purelib (lines 325–326). Port it the same way as `test_M6a.py
    - Copy `ROOT / "tiltaz"` into `tmp_path / "pkg" / "tiltaz"`, ignoring `__pycache__`.
    - Set `env["PYTHONPATH"] = str(tmp_path / "pkg")`.
    - Set `e. Needs you; resume with --retry.
-- 2026-12-12 15:46  M8: test review: CHANGES
