@@ -289,7 +289,3 @@ All milestones:
   - Sampling from a buffer of tilt-on samples never mirrors (planes equal the stored ones); from tilt-off samples, about half are mirrored (between 40% and 60% over 2,000 draws with a fixed rng), and a mirrored sample's `pi` and `mask` are reversed with its planes.
 - Depends on: M12
 
-## Promises due by M13 (from _dev/PROMISES.md)
-Earlier milestones put these off until now. They are part of this milestone: do each one and tick it `- [x]` in _dev/PROMISES.md. Reviewers treat an open one as a blocking item.
-
-- [ ] M13: a present `latest.json` whose content isn't a valid pointer (e.g. JSON `null`) must raise `ValueError` from `validate_latest` in both `LocalTransport.latest` and trainer resume. Only a missing file means "no checkpoint yet". Use a missing-file sentinel with `runio.read_json` instead of `None` (from R63 / M12)
