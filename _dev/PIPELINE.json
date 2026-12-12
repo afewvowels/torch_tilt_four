@@ -1,8 +1,8 @@
 {
   "mod": "torch_tilt_four",
   "started": "2026-12-11 10:48",
-  "status": "running",
-  "note": "",
+  "status": "paused",
+  "note": "M6b: the test-writer and claude couldn't produce a valid test. Last problems: The test reviewer asked for changes (this list is final):\n$ claude -p --max-turns 60 --allowedTools Read,Grep,Glob,Edit(_dev/REVIEW.md),Edit(//home/keith/ai-pro...\n\nI checked both requests from my last review. The two new terminal tests are in. The two fixes to the earlier test files were never made. Needs you; resume with --retry.",
   "order": [
     "M0",
     "M1",
@@ -83,18 +83,6 @@
       "test_asked": "",
       "owner": "",
       "esc_fixes": 0,
-      "step_started": {
-        "phase": "review",
-        "counters": {
-          "attempts": 1,
-          "test_attempts": 3,
-          "test_esc_tries": 2,
-          "review_rounds": 0,
-          "esc_fixes": 0,
-          "escalations": 0,
-          "verdict_misses": 0
-        }
-      },
       "test_ready": true
     },
     "M2": {
@@ -118,18 +106,6 @@
       "base_commit": "fc9a92689ac945fd2a95602bbde74dac13494d1d",
       "lane_notes": [],
       "verdict_misses": 0,
-      "step_started": {
-        "phase": "review",
-        "counters": {
-          "attempts": 1,
-          "test_attempts": 3,
-          "test_esc_tries": 1,
-          "review_rounds": 0,
-          "esc_fixes": 0,
-          "escalations": 0,
-          "verdict_misses": 0
-        }
-      },
       "test_attempts": 3,
       "test_author": "codex",
       "agent_errors": 0,
@@ -156,19 +132,7 @@
       "test_ready": true,
       "test_asked": "",
       "test_esc_tries": 0,
-      "esc_fixes": 0,
-      "step_started": {
-        "phase": "review",
-        "counters": {
-          "attempts": 1,
-          "test_attempts": 1,
-          "test_esc_tries": 0,
-          "review_rounds": 0,
-          "esc_fixes": 0,
-          "escalations": 0,
-          "verdict_misses": 0
-        }
-      }
+      "esc_fixes": 0
     },
     "M4b": {
       "title": "JS rules port \u00b7 impl: junior \u00b7 tests: junior",
@@ -180,18 +144,6 @@
       "base_commit": "bb4552b1050f2bfd05f4eeba46b7c717ea01496b",
       "lane_notes": [],
       "verdict_misses": 0,
-      "step_started": {
-        "phase": "review",
-        "counters": {
-          "attempts": 1,
-          "test_attempts": 1,
-          "test_esc_tries": 0,
-          "review_rounds": 0,
-          "esc_fixes": 0,
-          "escalations": 0,
-          "verdict_misses": 0
-        }
-      },
       "test_attempts": 1,
       "test_author": "codex",
       "agent_errors": 0,
@@ -209,18 +161,6 @@
       "base_commit": "10adc92e2f2084a5127f619bc5c49fbf36876790",
       "lane_notes": [],
       "verdict_misses": 0,
-      "step_started": {
-        "phase": "review",
-        "counters": {
-          "attempts": 2,
-          "test_attempts": 1,
-          "test_esc_tries": 0,
-          "review_rounds": 1,
-          "esc_fixes": 0,
-          "escalations": 0,
-          "verdict_misses": 0
-        }
-      },
       "test_attempts": 1,
       "test_author": "codex",
       "agent_errors": 0,
@@ -249,18 +189,6 @@
       "base_commit": "d94476e0d59bd79050c38e14d11b21a2b2da9b6f",
       "lane_notes": [],
       "verdict_misses": 0,
-      "step_started": {
-        "phase": "review",
-        "counters": {
-          "attempts": 1,
-          "test_attempts": 2,
-          "test_esc_tries": 2,
-          "review_rounds": 0,
-          "esc_fixes": 0,
-          "escalations": 0,
-          "verdict_misses": 0
-        }
-      },
       "test_escalated": true,
       "test_by_tag": true,
       "test_attempts": 2,
@@ -281,22 +209,10 @@
       "base_commit": "f296c08d3a1bef0667e1c9837e820664ef64f342",
       "lane_notes": [],
       "verdict_misses": 0,
-      "step_started": {
-        "phase": "write_test",
-        "counters": {
-          "attempts": 0,
-          "test_attempts": 2,
-          "test_esc_tries": 2,
-          "review_rounds": 0,
-          "esc_fixes": 0,
-          "escalations": 0,
-          "verdict_misses": 0
-        }
-      },
       "test_escalated": true,
       "test_by_tag": true,
-      "test_attempts": 2,
-      "test_esc_tries": 2,
+      "test_attempts": 3,
+      "test_esc_tries": 3,
       "test_author": "claude",
       "agent_errors": 0,
       "test_feedback": "The test reviewer asked for changes (this list is final):\n$ claude -p --max-turns 60 --allowedTools Read,Grep,Glob,Edit(_dev/REVIEW.md),Edit(//home/keith/ai-pro...\n\nI checked both requests from my last review. The two new terminal tests are in. The two fixes to the earlier test files were never made, so this goes back as CHANGES.\n\n**Requested last time**\n\n1. **Done: the two terminal-backup tests.**\n   - **Loss case** (`test_M6b.py:363`) expects two evaluator calls: the root, then the root's moves plus column 2.\n   - **Win case** (`test_M6b.py:384`) expects `result.q == 1.0` and only the root evaluator call.\n   - Both match the hand-worked numbers. Codex says the serial controls passed.\n2. **Not done: the `PYTHONUSERBASE` port.** `test_M4a.py:322-326` still creates a user base and copies `tiltaz` into it. It also still removes `PYTHONNOUSERSITE` from the environment. `PROMISES.md:31` has been ticked anyway, which is wrong while the test is unchanged.\n   - **Fix:** copy `tiltaz` into `tmp_path/\"repo\"/\"tiltaz\"` (or any temp dir) and set `env[\"PYTHONPATH\"]` to that directory's parent.\n   - Set `env[\"PYTHONNOUSERSITE\"] = \"1\"` and drop the `PYTHONUSERBASE` lines, along with the `sysconfig` user-site path.\n   - Keep the two committed-bytes comparisons and the format check.\n   - Leave line 31 ticked only once this lands.\n3. **Not done: the stale assertion in `test_M6a.py`.** Lines 344-345 still expect `MCTS(..., leaf_batch=8)` to raise `NotImplementedError`. That test will fail once M6b is built, and the implementer can't edit the file.\n   - **Fix:** delete those two lines.\n   - Rename the test to something like `test_terminal_root_is_rejected`.\n   - Keep the `ValueError` check on the terminal root.\n\n**New problems in the test**\n\n- None. I found no wrong expected value, no check that can't fail, and no timing that could make a test flaky.\n\n**The other checks**\n\n- **Coverage and teeth:** unchanged from last review and still fine. Codex reproduced the pre-build run: **35 failed, 6 passed**.\n- **Fairness:** the suite only uses names from M6a and the SPEC.\n- **Safety:** it reads one committed fixture and writes nothing outside its temp directories.\n- **Speed:** about 2 seconds.\n\n**For the implementer (not graded)**\n\n- Remove the obsolete batching rejection test at `tests/test_mcts.py:60-65`.\n- Don't drop `_ensure_tiltaz`'s user-site fallback until item 2 has landed. Today, `test_M4a.py` passes only because of that fallback.\n\nVERDICT: CHANGES\n\n",
@@ -667,6 +583,7 @@
     }
   },
   "events": [
+    "2026-12-12 13:54  PAUSED: M6b: the test-writer and claude couldn't produce a valid test. Last problems: The test reviewer asked for changes (this list is final):\n$ claude -p --max-turns 60 --allowedTools Read,Grep,Glob,Edit(_dev/REVIEW.md),Edit(//home/keith/ai-pro...\n\nI checked both requests from my last review. The two new terminal tests are in. The two fixes to the earlier test files were never made. Needs you; resume with --retry.",
     "2026-12-12 13:53  M6b: test review: CHANGES",
     "2026-12-12 13:53  M6b: claude reviews the new test (final say)",
     "2026-12-12 13:53  M6b: codex first pass recommends CHANGES",
@@ -745,8 +662,7 @@
     "2026-12-11 15:35  M5a: codex first pass recommends CHANGES",
     "2026-12-11 15:34  M5a: review round 1 by codex or gemini then claude",
     "2026-12-11 15:34  M5a: claude exited 0; orchestrator ftest -> RESULT: M5a PASSED (279 passed, 3 deselected; node 1 passed)",
-    "2026-12-11 15:31  M5a: claude attempt 1/3",
-    "2026-12-11 15:31  M5a: test approved - the implementer starts"
+    "2026-12-11 15:31  M5a: claude attempt 1/3"
   ],
   "first_pass_turn": 1
 }
