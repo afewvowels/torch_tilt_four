@@ -1,6 +1,392 @@
 # TESTRESULTS.md
 Written by the orchestrator, newest first.
 
+## 2026-12-12 15:15 M6b-r2-claude: RESULT: M6b PASSED (461 passed, 3 deselected; node 38 passed)
+```
+  ...
+# Subtest: fours finds horizontal, vertical and both diagonals
+ok 29 - fours finds horizontal, vertical and both diagonals
+  ---
+  duration_ms: 0.779786
+  ...
+# Subtest: mirroring: action involution, board flip and move re-sort
+ok 30 - mirroring: action involution, board flip and move re-sort
+  ---
+  duration_ms: 0.463479
+  ...
+# Subtest: R2 drop_win_on_tilt_ply: a win on a tilt ply wins without tilting
+ok 31 - R2 drop_win_on_tilt_ply: a win on a tilt ply wins without tilting
+  ---
+  duration_ms: 0.871847
+  ...
+# Subtest: R3/R4/R5 tilt outcomes through play
+ok 32 - R3/R4/R5 tilt outcomes through play
+  ---
+  duration_ms: 0.89661
+  ...
+# Subtest: R6 full_board_draw and terminal masks
+ok 33 - R6 full_board_draw and terminal masks
+  ---
+  duration_ms: 1.507364
+  ...
+# Subtest: encode layout: relative planes, tilt countdown and interval planes
+ok 34 - encode layout: relative planes, tilt countdown and interval planes
+  ---
+  duration_ms: 0.452813
+  ...
+# Subtest: play preserves the source state, including lastTilt arrays
+ok 35 - play preserves the source state, including lastTilt arrays
+  ---
+  duration_ms: 0.462672
+  ...
+# Subtest: fromBoard rejects invalid positions
+ok 36 - fromBoard rejects invalid positions
+  ---
+  duration_ms: 0.614908
+  ...
+# Subtest: fromMoves and play raise the same errors
+ok 37 - fromMoves and play raise the same errors
+  ---
+  duration_ms: 0.431557
+  ...
+# Subtest: the mirror identity: mirror ∘ rotate_cw ∘ mirror = rotate_ccw, settle commutes
+ok 38 - the mirror identity: mirror ∘ rotate_cw ∘ mirror = rotate_ccw, settle commutes
+  ---
+  duration_ms: 0.268237
+  ...
+1..38
+# tests 38
+# suites 0
+# pass 38
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2016.507711
+```
+
+## 2026-12-12 15:12 M6b-a2-claude-fix: RESULT: M6b PASSED (461 passed, 3 deselected; node 38 passed)
+```
+  ...
+# Subtest: fours finds horizontal, vertical and both diagonals
+ok 29 - fours finds horizontal, vertical and both diagonals
+  ---
+  duration_ms: 0.805896
+  ...
+# Subtest: mirroring: action involution, board flip and move re-sort
+ok 30 - mirroring: action involution, board flip and move re-sort
+  ---
+  duration_ms: 3.500975
+  ...
+# Subtest: R2 drop_win_on_tilt_ply: a win on a tilt ply wins without tilting
+ok 31 - R2 drop_win_on_tilt_ply: a win on a tilt ply wins without tilting
+  ---
+  duration_ms: 0.944021
+  ...
+# Subtest: R3/R4/R5 tilt outcomes through play
+ok 32 - R3/R4/R5 tilt outcomes through play
+  ---
+  duration_ms: 0.894795
+  ...
+# Subtest: R6 full_board_draw and terminal masks
+ok 33 - R6 full_board_draw and terminal masks
+  ---
+  duration_ms: 0.493038
+  ...
+# Subtest: encode layout: relative planes, tilt countdown and interval planes
+ok 34 - encode layout: relative planes, tilt countdown and interval planes
+  ---
+  duration_ms: 0.444582
+  ...
+# Subtest: play preserves the source state, including lastTilt arrays
+ok 35 - play preserves the source state, including lastTilt arrays
+  ---
+  duration_ms: 0.465261
+  ...
+# Subtest: fromBoard rejects invalid positions
+ok 36 - fromBoard rejects invalid positions
+  ---
+  duration_ms: 0.648746
+  ...
+# Subtest: fromMoves and play raise the same errors
+ok 37 - fromMoves and play raise the same errors
+  ---
+  duration_ms: 0.537787
+  ...
+# Subtest: the mirror identity: mirror ∘ rotate_cw ∘ mirror = rotate_ccw, settle commutes
+ok 38 - the mirror identity: mirror ∘ rotate_cw ∘ mirror = rotate_ccw, settle commutes
+  ---
+  duration_ms: 0.270665
+  ...
+1..38
+# tests 38
+# suites 0
+# pass 38
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1827.013547
+```
+
+## 2026-12-12 15:08 M6b-r1-claude: RESULT: M6b PASSED (454 passed, 3 deselected; node 38 passed)
+```
+  ...
+# Subtest: fours finds horizontal, vertical and both diagonals
+ok 29 - fours finds horizontal, vertical and both diagonals
+  ---
+  duration_ms: 0.741318
+  ...
+# Subtest: mirroring: action involution, board flip and move re-sort
+ok 30 - mirroring: action involution, board flip and move re-sort
+  ---
+  duration_ms: 3.547578
+  ...
+# Subtest: R2 drop_win_on_tilt_ply: a win on a tilt ply wins without tilting
+ok 31 - R2 drop_win_on_tilt_ply: a win on a tilt ply wins without tilting
+  ---
+  duration_ms: 0.930282
+  ...
+# Subtest: R3/R4/R5 tilt outcomes through play
+ok 32 - R3/R4/R5 tilt outcomes through play
+  ---
+  duration_ms: 0.902115
+  ...
+# Subtest: R6 full_board_draw and terminal masks
+ok 33 - R6 full_board_draw and terminal masks
+  ---
+  duration_ms: 4.060172
+  ...
+# Subtest: encode layout: relative planes, tilt countdown and interval planes
+ok 34 - encode layout: relative planes, tilt countdown and interval planes
+  ---
+  duration_ms: 0.424966
+  ...
+# Subtest: play preserves the source state, including lastTilt arrays
+ok 35 - play preserves the source state, including lastTilt arrays
+  ---
+  duration_ms: 0.475634
+  ...
+# Subtest: fromBoard rejects invalid positions
+ok 36 - fromBoard rejects invalid positions
+  ---
+  duration_ms: 0.690707
+  ...
+# Subtest: fromMoves and play raise the same errors
+ok 37 - fromMoves and play raise the same errors
+  ---
+  duration_ms: 0.413429
+  ...
+# Subtest: the mirror identity: mirror ∘ rotate_cw ∘ mirror = rotate_ccw, settle commutes
+ok 38 - the mirror identity: mirror ∘ rotate_cw ∘ mirror = rotate_ccw, settle commutes
+  ---
+  duration_ms: 0.226264
+  ...
+1..38
+# tests 38
+# suites 0
+# pass 38
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2064.446933
+```
+
+## 2026-12-12 15:03 M6b-a1-claude: RESULT: M6b PASSED (454 passed, 3 deselected; node 38 passed)
+```
+  ...
+# Subtest: fours finds horizontal, vertical and both diagonals
+ok 29 - fours finds horizontal, vertical and both diagonals
+  ---
+  duration_ms: 0.794627
+  ...
+# Subtest: mirroring: action involution, board flip and move re-sort
+ok 30 - mirroring: action involution, board flip and move re-sort
+  ---
+  duration_ms: 0.483226
+  ...
+# Subtest: R2 drop_win_on_tilt_ply: a win on a tilt ply wins without tilting
+ok 31 - R2 drop_win_on_tilt_ply: a win on a tilt ply wins without tilting
+  ---
+  duration_ms: 0.854798
+  ...
+# Subtest: R3/R4/R5 tilt outcomes through play
+ok 32 - R3/R4/R5 tilt outcomes through play
+  ---
+  duration_ms: 2.116246
+  ...
+# Subtest: R6 full_board_draw and terminal masks
+ok 33 - R6 full_board_draw and terminal masks
+  ---
+  duration_ms: 0.473482
+  ...
+# Subtest: encode layout: relative planes, tilt countdown and interval planes
+ok 34 - encode layout: relative planes, tilt countdown and interval planes
+  ---
+  duration_ms: 1.616854
+  ...
+# Subtest: play preserves the source state, including lastTilt arrays
+ok 35 - play preserves the source state, including lastTilt arrays
+  ---
+  duration_ms: 0.440111
+  ...
+# Subtest: fromBoard rejects invalid positions
+ok 36 - fromBoard rejects invalid positions
+  ---
+  duration_ms: 1.048304
+  ...
+# Subtest: fromMoves and play raise the same errors
+ok 37 - fromMoves and play raise the same errors
+  ---
+  duration_ms: 0.420916
+  ...
+# Subtest: the mirror identity: mirror ∘ rotate_cw ∘ mirror = rotate_ccw, settle commutes
+ok 38 - the mirror identity: mirror ∘ rotate_cw ∘ mirror = rotate_ccw, settle commutes
+  ---
+  duration_ms: 0.223257
+  ...
+1..38
+# tests 38
+# suites 0
+# pass 38
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1801.885088
+```
+
+## 2026-12-12 14:48 M6b-e1f1-codex: RESULT: M6b FAILED (1 failed, 453 passed, 3 deselected)
+```
+........................................................................ [ 15%]
+........................................................................ [ 31%]
+....................F................................................... [ 47%]
+........................................................................ [ 63%]
+........................................................................ [ 79%]
+........................................................................ [ 95%]
+......................                                                   [100%]
+=================================== FAILURES ===================================
+______ test_terminal_root_is_rejected_and_leaf_batch_8_is_not_implemented ______
+    def test_terminal_root_is_rejected_and_leaf_batch_8_is_not_implemented():
+        mcts = mcts_api()
+        over = r_start("R2").play(0)
+        assert over.is_terminal()
+        with pytest.raises(ValueError):
+            mcts.MCTS(mcts.StubEvaluator()).search(over, 8)
+>       with pytest.raises(NotImplementedError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE NotImplementedError
+tests/milestones/test_M6a.py:342: Failed
+=========================== short test summary info ============================
+FAILED tests/milestones/test_M6a.py::test_terminal_root_is_rejected_and_leaf_batch_8_is_not_implemented
+1 failed, 453 passed, 3 deselected in 26.98s
+```
+
+## 2026-12-12 14:47 M6b-e1-codex: RESULT: M6b FAILED (1 failed, 453 passed, 3 deselected)
+```
+........................................................................ [ 15%]
+........................................................................ [ 31%]
+....................F................................................... [ 47%]
+........................................................................ [ 63%]
+........................................................................ [ 79%]
+........................................................................ [ 95%]
+......................                                                   [100%]
+=================================== FAILURES ===================================
+______ test_terminal_root_is_rejected_and_leaf_batch_8_is_not_implemented ______
+    def test_terminal_root_is_rejected_and_leaf_batch_8_is_not_implemented():
+        mcts = mcts_api()
+        over = r_start("R2").play(0)
+        assert over.is_terminal()
+        with pytest.raises(ValueError):
+            mcts.MCTS(mcts.StubEvaluator()).search(over, 8)
+>       with pytest.raises(NotImplementedError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE NotImplementedError
+tests/milestones/test_M6a.py:342: Failed
+=========================== short test summary info ============================
+FAILED tests/milestones/test_M6a.py::test_terminal_root_is_rejected_and_leaf_batch_8_is_not_implemented
+1 failed, 453 passed, 3 deselected in 26.70s
+```
+
+## 2026-12-12 14:45 M6b-a3-claude: RESULT: M6b FAILED (1 failed, 453 passed, 3 deselected)
+```
+........................................................................ [ 15%]
+........................................................................ [ 31%]
+....................F................................................... [ 47%]
+........................................................................ [ 63%]
+........................................................................ [ 79%]
+........................................................................ [ 95%]
+......................                                                   [100%]
+=================================== FAILURES ===================================
+______ test_terminal_root_is_rejected_and_leaf_batch_8_is_not_implemented ______
+    def test_terminal_root_is_rejected_and_leaf_batch_8_is_not_implemented():
+        mcts = mcts_api()
+        over = r_start("R2").play(0)
+        assert over.is_terminal()
+        with pytest.raises(ValueError):
+            mcts.MCTS(mcts.StubEvaluator()).search(over, 8)
+>       with pytest.raises(NotImplementedError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE NotImplementedError
+tests/milestones/test_M6a.py:342: Failed
+=========================== short test summary info ============================
+FAILED tests/milestones/test_M6a.py::test_terminal_root_is_rejected_and_leaf_batch_8_is_not_implemented
+1 failed, 453 passed, 3 deselected in 25.26s
+```
+
+## 2026-12-12 14:43 M6b-a2-claude: RESULT: M6b FAILED (1 failed, 453 passed, 3 deselected)
+```
+........................................................................ [ 15%]
+........................................................................ [ 31%]
+....................F................................................... [ 47%]
+........................................................................ [ 63%]
+........................................................................ [ 79%]
+........................................................................ [ 95%]
+......................                                                   [100%]
+=================================== FAILURES ===================================
+______ test_terminal_root_is_rejected_and_leaf_batch_8_is_not_implemented ______
+    def test_terminal_root_is_rejected_and_leaf_batch_8_is_not_implemented():
+        mcts = mcts_api()
+        over = r_start("R2").play(0)
+        assert over.is_terminal()
+        with pytest.raises(ValueError):
+            mcts.MCTS(mcts.StubEvaluator()).search(over, 8)
+>       with pytest.raises(NotImplementedError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE NotImplementedError
+tests/milestones/test_M6a.py:342: Failed
+=========================== short test summary info ============================
+FAILED tests/milestones/test_M6a.py::test_terminal_root_is_rejected_and_leaf_batch_8_is_not_implemented
+1 failed, 453 passed, 3 deselected in 26.49s
+```
+
+## 2026-12-12 14:41 M6b-a1-claude: RESULT: M6b FAILED (1 failed, 453 passed, 3 deselected)
+```
+........................................................................ [ 15%]
+........................................................................ [ 31%]
+....................F................................................... [ 47%]
+........................................................................ [ 63%]
+........................................................................ [ 79%]
+........................................................................ [ 95%]
+......................                                                   [100%]
+=================================== FAILURES ===================================
+______ test_terminal_root_is_rejected_and_leaf_batch_8_is_not_implemented ______
+    def test_terminal_root_is_rejected_and_leaf_batch_8_is_not_implemented():
+        mcts = mcts_api()
+        over = r_start("R2").play(0)
+        assert over.is_terminal()
+        with pytest.raises(ValueError):
+            mcts.MCTS(mcts.StubEvaluator()).search(over, 8)
+>       with pytest.raises(NotImplementedError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE NotImplementedError
+tests/milestones/test_M6a.py:342: Failed
+=========================== short test summary info ============================
+FAILED tests/milestones/test_M6a.py::test_terminal_root_is_rejected_and_leaf_batch_8_is_not_implemented
+1 failed, 453 passed, 3 deselected in 25.88s
+```
+
 ## 2026-12-12 14:18 M7-r1-claude: RESULT: M7 PASSED (406 passed, 3 deselected; node 36 passed)
 ```
   ...

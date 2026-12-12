@@ -333,14 +333,12 @@ def test_root_noise_follows_dirichlet_alpha_and_frac_statistically():
     assert np.all(np.abs(half.mean(axis=0) - 1 / n_legal) <= 0.02), half.mean(axis=0).tolist()
 
 
-def test_terminal_root_is_rejected_and_leaf_batch_8_is_not_implemented():
+def test_terminal_root_is_rejected():
     mcts = mcts_api()
     over = r_start("R2").play(0)
     assert over.is_terminal()
     with pytest.raises(ValueError):
         mcts.MCTS(mcts.StubEvaluator()).search(over, 8)
-    with pytest.raises(NotImplementedError):
-        mcts.MCTS(mcts.StubEvaluator(), leaf_batch=8).search(TiltState(4, 4, 3), 8)
 
 
 # --- exact terminal signs -----------------------------------------------------------
