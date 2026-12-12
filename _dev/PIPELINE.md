@@ -26,7 +26,7 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M11 Network · impl: junior · tests: junior | done | 1 | 1 | 0 | RESULT: M11 PASSED (546 passed, 3 deselected; node 38 passed) |
 | M12 Self-play and shards (single box) · impl | done | 1 | 1 | 0 | RESULT: M12 PASSED (652 passed, 3 deselected; node 38 passed) |
 | M13 Trainer with exactly-once ingest and res | done | 1 | 1 | 0 | RESULT: M13 PASSED (695 passed, 3 deselected; node 38 passed) |
-| M14 Held-out sets and accuracy · impl: junio | implement | 1 | 0 | 0 | RESULT: M14 PASSED (727 passed, 3 deselected; node 38 passed) |
+| M14 Held-out sets and accuracy · impl: junio | review | 1 | 0 | 0 | RESULT: M14 PASSED (727 passed, 3 deselected; node 38 passed) |
 | M14b Generate the 4×5 held-out set · impl: ke | implement | 0 | 0 | 0 |  |
 | M15 Local launcher and benchmark script (por | implement | 0 | 0 | 0 |  |
 | M16 Plain Connect Four learning proof and th | implement | 0 | 0 | 0 |  |
