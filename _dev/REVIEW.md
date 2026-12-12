@@ -16,7 +16,7 @@ I read `tiltaz/model.py` line by line against SPEC M11 and §2.5, plus `tests/te
 **Codex items:** R60 and R61 are test items. I agree with both and put them in PROMISES.md; neither blocks.
 
 **New items:**
-- **R62** (nit, optional) — `tiltaz/model.py::load_net` builds `TiltNet(blocks=cfg["blocks"], channels=cfg["channels"])` itself, so it copies `make_net`. Call `make_net(ckpt["config"])` instead, so there is only one place that turns a config into a net.
+- **R62** (nit, optional) — `tiltaz/model.py::load_net` builds `TiltNet(blocks=cfg["blocks"], channels=cfg["channels"])` itself, so it copies `make_net`. Call `make_net(ckpt["config"])` instead, so there is only one place that turns a config into a net. — DONE (M12)
 
 **Tests:** I ran `/home/keith/ai-projects/docs/venv/bin/python -m pytest -q && node --test "web/test/*.test.js"`. Pytest gave 546 passed, 3 deselected. Node gave 38 passed, 0 failed.
 

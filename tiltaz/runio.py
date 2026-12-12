@@ -13,6 +13,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import uuid
 from dataclasses import dataclass
 from pathlib import Path
@@ -133,6 +134,44 @@ def ckpt_name(step: int) -> str:
     if isinstance(step, bool) or not isinstance(step, int) or step < 0:
         raise ValueError(f"step must be a non-negative int, got {step!r}")
     return f"ckpt_{step:07d}.pt"
+
+
+_LATEST_KEYS = frozenset({"step", "file", "sha256", "rows", "cols"})
+_SHA256_RE = re.compile(r"[0-9a-f]{64}")
+
+
+def _is_int(v) -> bool:
+    return isinstance(v, int) and not isinstance(v, bool)
+
+
+def validate_latest(obj, rows, cols) -> dict:
+    """The only `latest.json` check (§2.5, M12); returns `obj` unchanged.
+
+    ValueError unless `obj` is a dict with exactly the keys step, file,
+    sha256, rows, cols; `step` an int >= 0 (not bool); `file ==
+    ckpt_name(step)`; `sha256` 64 lowercase hex chars; `rows`/`cols` ints
+    equal to the given ones.
+    """
+    if not isinstance(obj, dict):
+        raise ValueError(f"latest.json must be an object, got {type(obj).__name__}")
+    keys = set(obj)
+    if keys != _LATEST_KEYS:
+        missing = sorted(_LATEST_KEYS - keys)
+        extra = sorted(map(str, keys - _LATEST_KEYS))
+        raise ValueError(f"latest.json keys: missing {missing}, unexpected {extra}")
+    step = obj["step"]
+    if not _is_int(step) or step < 0:
+        raise ValueError(f"latest.json step must be an int >= 0, got {step!r}")
+    if obj["file"] != ckpt_name(step):
+        raise ValueError(f"latest.json file {obj['file']!r} != {ckpt_name(step)!r}")
+    sha = obj["sha256"]
+    if not isinstance(sha, str) or _SHA256_RE.fullmatch(sha) is None:
+        raise ValueError(f"latest.json sha256 must be 64 lowercase hex chars, got {sha!r}")
+    for key, want in (("rows", rows), ("cols", cols)):
+        got = obj[key]
+        if not _is_int(got) or got != want:
+            raise ValueError(f"latest.json {key} {got!r} != {want!r}")
+    return obj
 
 
 @dataclass(frozen=True)
