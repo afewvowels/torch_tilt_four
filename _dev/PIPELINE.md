@@ -54,6 +54,7 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M30 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-12 14:36  M6b: test approved - the implementer starts
 - 2026-12-12 14:36  M6b: 1 test idea(s) from the review became promises for M7's test-writer
 - 2026-12-12 14:36  M6b: claude reviews the new test (final say)
 - 2026-12-12 14:36  M6b: codex first pass recommends APPROVED
@@ -136,4 +137,3 @@ I checked both requests from my last review. The two new terminal tests are in. 
 - 2026-12-11 18:11  M4a: review round 1 by codex or gemini then claude
 - 2026-12-11 18:11  M4a: junior exited 0; orchestrator ftest -> RESULT: M4a PASSED (351 passed, 3 deselected; node 1 passed)
 - 2026-12-11 17:59  M4a: junior attempt 1/3
-- 2026-12-11 17:59  M4a: the last implement step was interrupted - redoing it; it doesn't count as a new try (its work is kept)
