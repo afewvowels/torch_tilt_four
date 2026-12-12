@@ -21,23 +21,6 @@
 
 ## Changes per milestone
 
-### M13: Trainer with exactly-once ingest and resume (attempt 1, 2026-12-12)
-
-Adapted from Hex's `hexaz/train.py` (Hex M9). I couldn't record a Hex commit hash: git commands in the Hex checkout needed approval. Changes from Hex:
-- **`ReplayBuffer`** stores the six raw §2.5 arrays per shard. `sample()` draws positions uniformly (with `rng.integers`) and a coin per sample (with `rng.random`). It gathers the rows and builds the planes with `encode_arrays`. Then it applies `augment_mirror` only where the coin is true **and** that sample's own `interval == 0`. `mask` comes back as bool and `pi`/`z` as float32. Eviction is unchanged from Hex: it drops whole oldest shards and always keeps the newest one. Sampling an empty buffer is a `ValueError`.
-- **`ingest()`** runs `read_shard` → `validate_shard(arrays, meta, cfg)` on the raw arrays → `buffer.add_shard`. A `ValueError` from either step puts the id in `rejected`. Extra rule (not in the SPEC): a shard whose `meta.shard_id` differs from its file stem is rejected too, because the ledger is keyed by the file stem. See U31.
-- **Resume** only reads until every check has passed: `runio.read_json(latest, _MISSING)` → `runio.validate_latest` (module-style call, before any `torch.load`) → sha256 (`RuntimeError`, as in Hex) → `load_net` → `_check_checkpoint`. That last check raises `ValueError` for any of: a key set that isn't exactly the 8 §2.5 keys, `rows`/`cols`/`tilt_intervals` that differ from the config, a step that differs from the pointer, or a malformed ledger. Then it loads the optimizer and rebuilds the replay (a missing committed shard is a `RuntimeError`). Only after all that does it create dirs, delete orphans, truncate the log and rewrite `ingested.json`. A failed resume therefore leaves every file untouched. Hex instead deleted orphans before rebuilding the replay.
-- **`save()`** writes `latest.json` with `rows`/`cols` (exactly the 5 keys). The checkpoint keys come from `model.save_checkpoint`.
-- **Fresh init:** no `xavier_uniform_` re-init. Hex needed it for its 2-channel policy conv; Tilt's head differs, and the 200-step overfit check passes without it.
-- **Run identity:** the trainer and the CLI compare `run_dir.resolve().name`, the same rule as the selfplay CLI. A symlinked run dir resumes (tested).
-- **CLI:** as Hex (`--init`, `--device cpu|cuda`, default cuda if available else cpu, `--max-steps`, `--poll`). It also calls `logging.basicConfig(INFO)`.
-- **Promise R63 (M13):** `LocalTransport.latest()` and trainer resume now use a `_MISSING` sentinel with `runio.read_json`, so a `latest.json` holding `null` is a `ValueError` and only a missing file means "no checkpoint yet".
-- **R67:** the selfplay CLI passes `run_dir.resolve()` to `worker_main`. A regression test is in `tests/test_train.py`.
-- **Own tests `tests/test_train.py` (6):** a file-name/shard-id mismatch is rejected; resume through a symlinked run dir; a checkpoint step that differs from the pointer is fatal; sampling an empty buffer is an error; sample dtypes; R67.
-- **API lookup:** `docs.py` was blocked again (U27). `python3 docs.py` prints NOT FOUND for everything, even `torch.load`, and the venv-python form needed approval. Every torch/numpy call in `train.py` is one Hex's trainer already uses, or one already used in this repo, except `np.searchsorted`/`np.flatnonzero`/`np.cumsum`, which are long-standing NumPy functions. The passing tests exercise all of them on the installed versions.
-- **Test run:** full command: 695 Python passed, 3 deselected; 38 Node passed.
-- **R73 addendum (M14):** git now runs in the Hex checkout; its HEAD is `8069abc72299c369dc2c4c13a382c735b21d9ecc` — the same commit M12 recorded as `8069abc`, so the checkout has not moved since M13 read it.
-
 ### M14: Held-out sets and accuracy (attempt 1, 2026-12-12)
 
 Not a port (BRIEF M14 has no Hex tag); built from the BRIEF section.
@@ -92,8 +75,4 @@ M11 (attempt 1): the full command passed here: 546 Python passed, 3 deselected (
 - U34 (M14): `heldout_accuracy` on an empty split returns `best = sign = 0.0, count = 0` instead of dividing by zero. The BRIEF doesn't define the empty case; a valid-but-empty split (e.g. a file whose `gate` is `[]`) then scores 0.0 rather than crashing the CLI. Pinned in `tests/test_heldout.py`.
 - U35 (M14): `eval_heldout.py --untrained` reports `"step": 0` in its result (the fresh net is the step-0 net; there is no checkpoint). The grader only requires the key to be present; `null` was the alternative. The history file therefore mixes checkpoint steps with the untrained baseline's 0.
 - U36 (M14): `eval_heldout.py` picks the device with `torch.cuda.is_available()` (hardware rule, never hard-coded), but the M14 grader computes its expected best/sign with a CPU `NetEvaluator`. This checkout's torch is CPU-only (2.15.0+cpu), so both sides are CPU and agree exactly. On a CUDA/ROCm box a last-bit forward difference could in principle flip an argmax tie; if the grader ever runs on GPU hardware and the CLI test goes flaky, the one-line fix is forcing CPU in the CLI (which would trade away the hardware rule).
-- U31 (M13): `ingest()` also rejects a shard whose `meta.shard_id` differs from its file name. The SPEC doesn't list this rule, but the ledger is keyed by the file stem. Without the check, a renamed copy of a shard would be ingested twice under two ids. It's in the trainer, not in `validate_shard`, because `validate_shard` doesn't see the path. M19a's hub may want the same check on upload.
-- U32 (M13): `read_shard` turns only the listed exception types into `ValueError`. A zip that is well formed but holds corrupt compressed data might raise `zlib.error` when an array is read. That would crash `ingest()` instead of rejecting the shard, and the same file would crash it again after a restart. I left it alone because the SPEC says "a ValueError (from either)". If a reviewer wants it, the fix is to widen `read_shard`'s except clause.
-- U33 (M13): a checksum mismatch on resume raises `RuntimeError` (as in Hex), not `farm.ChecksumError`. For the trainer it is fatal either way, and the CLI exits 1.
-- U28 (M12): `validate_shard` requires meta's key set to be **exactly** the 11 §2.5 keys (an extra key is rejected). §2.5 lists the meta keys but does not say "exactly". I chose strict, as for `latest.json` and the checkpoint keys. M13/M19a inherit this.
 

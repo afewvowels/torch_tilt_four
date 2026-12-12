@@ -407,7 +407,7 @@
     },
     "M14": {
       "title": "Held-out sets and accuracy \u00b7 impl: junior \u00b7 tests: junior",
-      "phase": "review",
+      "phase": "done",
       "attempts": 1,
       "review_rounds": 1,
       "escalations": 0,
@@ -711,6 +711,8 @@
     }
   },
   "events": [
+    "2026-12-12 23:55  M14: _dev compacted for the next milestone: REVIEW + STATUS 30 KB -> 21 KB (history in _dev/archive/)",
+    "2026-12-12 23:55  M14: VERDICT APPROVED",
     "2026-12-12 23:50  M14: codex first pass recommends CHANGES",
     "2026-12-12 23:48  M14: review round 1 by codex or gemini then claude",
     "2026-12-12 23:48  M14: junior exited 0; orchestrator ftest -> RESULT: M14 PASSED (727 passed, 3 deselected; node 38 passed)",
@@ -788,9 +790,7 @@
     "2026-12-12 17:07  M9: claude reviews the new test",
     "2026-12-12 17:06  M9: test validation passed",
     "2026-12-12 17:06  M9: test-writer (codex) attempt 2",
-    "2026-12-12 17:06  M9: test review: CHANGES",
-    "2026-12-12 17:04  M9: claude reviews the new test",
-    "2026-12-12 17:04  M9: test validation passed"
+    "2026-12-12 17:06  M9: test review: CHANGES"
   ],
   "first_pass_turn": 1
 }
