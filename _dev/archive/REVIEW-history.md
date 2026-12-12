@@ -459,3 +459,15 @@ The supplied pytest and Node command exited 0 with 500 Python tests passed, 3 de
 
 VERDICT: CHANGES
 
+
+<!-- first-pass reviews of M8, superseded by the final review -->
+## Codex — 2026-12-12 — after M8 (first pass)
+
+R49–R51 are closed. `run_match` gives each spawn task its own pickle payload and each serial game its own copy of both players. The 16-game regression forces default pool chunking to exceed one, compares every record with a fresh replay in both modes, and checks the parent counters. Both M8 promises are complete. `_dev/DECISIONS.md` is absent.
+
+- **R52** (test, for Claude) (nit, optional) — `tests/milestones/test_M8.py::check_game_record` accepts a full-board draw with a final tilt and no four as tilt-decided. That would incorrectly count the draw in M9's double-four category. The current `tiltaz/arena.py::play_match_game` handles it correctly. Use rules `(4, 4, 4)` and replay `[1, 3, 2, 1, 3, 2, 0, 2, 3, 3, 3, 2, 2, 2, 3, 3]`. The last move tilts, the board is full, and neither player has a four. Assert `outcome == 0`, `decided_by_tilt is False`, and `tilt_trigger == 0`. I verified that the current helper accepts a record that wrongly sets the last two fields to `True` and `-1`.
+
+The requested suite exited 0 with 501 Python tests passed, 3 deselected, and all five Node test files passed.
+
+VERDICT: APPROVED
+
