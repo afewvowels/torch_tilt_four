@@ -447,7 +447,7 @@
     },
     "M15": {
       "title": "Local launcher and benchmark script (port of Hex M10b) \u00b7 impl: junior \u00b7 tests: junior",
-      "phase": "write_test",
+      "phase": "review_test",
       "attempts": 0,
       "review_rounds": 0,
       "escalations": 0,
@@ -456,10 +456,10 @@
       "lane_notes": [],
       "verdict_misses": 0,
       "step_started": {
-        "phase": "write_test",
+        "phase": "review_test",
         "counters": {
           "attempts": 0,
-          "test_attempts": 1,
+          "test_attempts": 2,
           "test_esc_tries": 0,
           "review_rounds": 0,
           "esc_fixes": 0,
@@ -467,10 +467,10 @@
           "verdict_misses": 0
         }
       },
-      "test_attempts": 1,
+      "test_attempts": 2,
       "test_author": "codex",
       "agent_errors": 0,
-      "test_feedback": "The test reviewer asked for changes (this list is final):\ner graded.** `test_real_clean_directory_launch_produces_a_shard` is marked `@pytest.mark.slow`. `pyproject.toml` sets `addopts = \"-m 'not slow'\"`, and the referee runs a plain `pytest -q tests/`, so this test is always skipped. That is the \"1 deselected\" in your validation run. This is the only check that real workers don't exit early and that a shard actually lands in `games/`, and M15's acceptance checks name it (\"real launch\"). Hex's `test_M10b.py` runs it without the slow marker. Fix: remove the marker. It takes about 30 s (`minutes=0.5`), which Hex accepted.\n\n2. **Coverage, everything else is there:**\n   - Readiness: delayed `latest.json`, trainer dies before ready, `ready_timeout`.\n   - Spawn failure.\n   - Simultaneous acquisition with a Barrier.\n   - Second launcher while the first runs.\n   - Live foreign lock.\n   - Stale lock: dead pid, unreadable content, and a retry that loses.\n   - Lock left alone if it no longer holds our pid.\n   - Timer stop, child failure (worker, and trainer after ready), KeyboardInterrupt, grace kill, stale STOP.\n   - Exact `build_commands` lists, and the `main()` wiring.\n   - `bench` on `tilt_4x4` with `[1, 4]`.\n   - The BENCH.md append with config name, machine name and CPU.\n\n3. **Teeth: good.**\n   - The bench rates are checked against a faked clock with exact expected numbers, and the leaf batch passed to each `play_game` call is checked, so a constant answer fails.\n   - Every lock create must use `O_EXCL`, and the number of create attempts is checked.\n   - Grace kill is checked by heartbeat timing.\n   - The failed child must be named in the output.\n\n4. **Fairness: OK.**\n   - Beyond the SPEC, the tests assume a few Hex behaviours: run dir `runs/<run>` next to `scripts/`, BENCH.md at `<script>/../docs`, and torch pinned to 1 thread while measuring.\n   - All of these are in Hex's code, and \u00a72.8 says to copy Hex's files, so a faithful port meets them.\n   - I traced every `run_local` test against Hex's `supervise` and `main`, and the renamed code should pass them all.\n   - `play_game(evaluator, rules, cfg, rng)` and the `record[\"moves\"]` key match the real `tiltaz.selfplay`.\n\n5. **Safety: OK.** Everything happens under `tmp_path`. The scripts are copied into temp trees, so BENCH.md and `runs/` never touch the checkout. Patches go through monkeypatch, and the fixture kills leftover child processes.\n\n6. **Speed: OK.** The default run takes seconds to about 20 s (timer and grace tests, small real-bench games). Adding the launch test from item 1 brings it to roughly 50 s.\n\n7. **Nit:** the bench command-line test hard-codes `tilt_intervals == [4, 6, 8]` for `tilt_7x7`. If that config is changed later, this M15 test breaks. Comparing with `load_config(...)[\"tilt_intervals\"]` would avoid that.\n\n8. **Nit:** `test_bench_times_real_games...` replaces `time.time`, `time.monotonic` and `time.perf_counter` for the whole process. It's harmless now, but a future MCTS time budget would hang on the frozen clock.\n\nVERDICT: CHANGES\n\n",
+      "test_feedback": "Validation passed (the run as a whole fails before the milestone is built, as it should).\n`tests/milestones/test_M15.py` before M15 is built: exit 1\nERROR tests/milestones/test_M15.py::test_stale_lock_is_replaced[dead-pid] - A...\nERROR tests/milestones/test_M15.py::test_stale_lock_is_replaced[garbage] - As...\nERROR tests/milestones/test_M15.py::test_stale_lock_retry_that_loses_returns_2\nERROR tests/milestones/test_M15.py::test_lock_not_removed_if_no_longer_ours\nERROR tests/milestones/test_M15.py::test_timer_stop_all_children_see_stop_and_return_0\nERROR tests/milestones/test_M15.py::test_child_failure_creates_stop_and_returns_1[worker]\nERROR tests/milestones/test_M15.py::test_child_failure_creates_stop_and_returns_1[trainer-after-ready]\nERROR tests/milestones/test_M15.py::test_keyboard_interrupt_stops_children_and_returns_0\nERROR tests/milestones/test_M15.py::test_child_ignoring_stop_is_killed_after_grace\nERROR tests/milestones/test_M15.py::test_stale_stop_is_removed_at_start - Ass...\nERROR tests/milestones/test_M15.py::test_build_commands_gives_the_exact_lists\nERROR tests/milestones/test_M15.py::test_real_clean_directory_launch_produces_a_shard\nERROR tests/milestones/test_M15.py::test_bench_times_real_games_at_each_requested_leaf_batch\nERROR tests/milestones/test_M15.py::test_bench_cli_appends_config_machine_cpu_and_rates\n1 failed, 21 errors in 0.50s",
       "test_asked": "er graded.** `test_real_clean_directory_launch_produces_a_shard` is marked `@pytest.mark.slow`. `pyproject.toml` sets `addopts = \"-m 'not slow'\"`, and the referee runs a plain `pytest -q tests/`, so this test is always skipped. That is the \"1 deselected\" in your validation run. This is the only check that real workers don't exit early and that a shard actually lands in `games/`, and M15's acceptance checks name it (\"real launch\"). Hex's `test_M10b.py` runs it without the slow marker. Fix: remove the marker. It takes about 30 s (`minutes=0.5`), which Hex accepted.\n\n2. **Coverage, everything else is there:**\n   - Readiness: delayed `latest.json`, trainer dies before ready, `ready_timeout`.\n   - Spawn failure.\n   - Simultaneous acquisition with a Barrier.\n   - Second launcher while the first runs.\n   - Live foreign lock.\n   - Stale lock: dead pid, unreadable content, and a retry that loses.\n   - Lock left alone if it no longer holds our pid.\n   - Timer stop, child failure (worker, and trainer after ready), KeyboardInterrupt, grace kill, stale STOP.\n   - Exact `build_commands` lists, and the `main()` wiring.\n   - `bench` on `tilt_4x4` with `[1, 4]`.\n   - The BENCH.md append with config name, machine name and CPU.\n\n3. **Teeth: good.**\n   - The bench rates are checked against a faked clock with exact expected numbers, and the leaf batch passed to each `play_game` call is checked, so a constant answer fails.\n   - Every lock create must use `O_EXCL`, and the number of create attempts is checked.\n   - Grace kill is checked by heartbeat timing.\n   - The failed child must be named in the output.\n\n4. **Fairness: OK.**\n   - Beyond the SPEC, the tests assume a few Hex behaviours: run dir `runs/<run>` next to `scripts/`, BENCH.md at `<script>/../docs`, and torch pinned to 1 thread while measuring.\n   - All of these are in Hex's code, and \u00a72.8 says to copy Hex's files, so a faithful port meets them.\n   - I traced every `run_local` test against Hex's `supervise` and `main`, and the renamed code should pass them all.\n   - `play_game(evaluator, rules, cfg, rng)` and the `record[\"moves\"]` key match the real `tiltaz.selfplay`.\n\n5. **Safety: OK.** Everything happens under `tmp_path`. The scripts are copied into temp trees, so BENCH.md and `runs/` never touch the checkout. Patches go through monkeypatch, and the fixture kills leftover child processes.\n\n6. **Speed: OK.** The default run takes seconds to about 20 s (timer and grace tests, small real-bench games). Adding the launch test from item 1 brings it to roughly 50 s.\n\n7. **Nit:** the bench command-line test hard-codes `tilt_intervals == [4, 6, 8]` for `tilt_7x7`. If that config is changed later, this M15 test breaks. Comparing with `load_config(...)[\"tilt_intervals\"]` would avoid that.\n\n8. **Nit:** `test_bench_times_real_games...` replaces `time.time`, `time.monotonic` and `time.perf_counter` for the whole process. It's harmless now, but a future MCTS time budget would hang on the frozen clock.\n\nVERDICT: CHANGES\n\n"
     },
     "M16": {
@@ -728,6 +728,8 @@
     }
   },
   "events": [
+    "2026-12-13 12:19  M15: test validation passed",
+    "2026-12-13 12:19  M15: test-writer (codex) attempt 2",
     "2026-12-13 12:19  M15: test review: CHANGES",
     "2026-12-13 12:17  M15: claude reviews the new test",
     "2026-12-13 12:17  M15: test validation passed",
@@ -805,9 +807,7 @@
     "2026-12-12 17:25  M9: _dev compacted for the next milestone: REVIEW + STATUS 30 KB -> 15 KB (history in _dev/archive/)",
     "2026-12-12 17:25  M9: VERDICT APPROVED",
     "2026-12-12 17:22  M9: codex first pass recommends CHANGES",
-    "2026-12-12 17:21  M9: review round 1 by codex or gemini then claude",
-    "2026-12-12 17:21  M9: junior exited 0; orchestrator ftest -> RESULT: M9 PASSED (522 passed, 3 deselected; node 38 passed)",
-    "2026-12-12 17:07  M9: junior attempt 1/3"
+    "2026-12-12 17:21  M9: review round 1 by codex or gemini then claude"
   ],
   "first_pass_turn": 1
 }
