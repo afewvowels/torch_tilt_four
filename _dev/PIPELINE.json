@@ -1,7 +1,7 @@
 {
   "mod": "torch_tilt_four",
   "started": "2026-12-11 10:48",
-  "status": "running",
+  "status": "idle",
   "note": "",
   "order": [
     "M0",
@@ -455,18 +455,6 @@
       "base_commit": "feb3ef4d75cd0294d8923c9b3f2d4b26c4a07dea",
       "lane_notes": [],
       "verdict_misses": 0,
-      "step_started": {
-        "phase": "review",
-        "counters": {
-          "attempts": 3,
-          "test_attempts": 2,
-          "test_esc_tries": 0,
-          "review_rounds": 2,
-          "esc_fixes": 0,
-          "escalations": 0,
-          "verdict_misses": 0
-        }
-      },
       "test_attempts": 2,
       "test_author": "codex",
       "agent_errors": 0,
@@ -729,6 +717,7 @@
     }
   },
   "events": [
+    "2026-12-13 13:50  finished the requested range (M15 to M15)",
     "2026-12-13 13:50  M15: _dev compacted for the next milestone: REVIEW + STATUS 47 KB -> 36 KB (history in _dev/archive/)",
     "2026-12-13 13:50  M15: VERDICT APPROVED",
     "2026-12-13 13:45  M15: codex first pass recommends APPROVED",
@@ -807,8 +796,7 @@
     "2026-12-12 22:44  M12: codex first pass recommends CHANGES",
     "2026-12-12 22:42  M12: codex reviews the new test (first pass)",
     "2026-12-12 22:42  M12: test validation passed",
-    "2026-12-12 22:32  M12: test-writer (claude) attempt 1",
-    "2026-12-12 22:32  M12: SPEC says claude writes this test"
+    "2026-12-12 22:32  M12: test-writer (claude) attempt 1"
   ],
   "first_pass_turn": 1
 }
