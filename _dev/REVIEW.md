@@ -23,3 +23,6 @@ UNSURE answers:
 - **R76** (nit, optional): `scripts/eval_heldout.py::_build_net` with `--step S` loads `ckpt_<S>.pt` without checking that the payload's `step`/`rows`/`cols`/`tilt_intervals` match `S` and the run's config. It also skips sha256, which is fine because there is no pointer for that file. The trainer never writes such a file, so this only guards against hand-copied checkpoints. If you touch the file anyway, compare `ckpt["step"] == args.step` and the rows/cols with the config, and exit 1 on a mismatch.
 
 VERDICT: APPROVED
+
+## Test ideas for later — M15 (from the test review, not blocking; for the test owner)
+nothing new.

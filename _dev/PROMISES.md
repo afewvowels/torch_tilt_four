@@ -63,3 +63,4 @@ Rules:
 - [ ] M20: add `BASELINE_SIMS = 200` to `tiltaz/arena.py` (§2.2 lists it beside `GATE_SIMS`; M14 added only `GATE_SIMS`, which the M14 grader pins) (from M14)
 - [ ] M20 (tests): `eval_heldout.py` with `--sims` > 1: spy on `tiltaz.arena.MCTS` and record `leaf_batch=1`, the requested sims and the root move lists of only the requested split (give `select` and `gate` distinct roots); use a search whose most-visited column differs from the top-prior column and assert the score follows the visits, so a search capped at one sim fails (from R74 / M14)
 - [ ] M20 (tests): `eval_heldout.py --latest` with a newer, uncommitted checkpoint on disk (distinct policy) while `latest.json` still points at the committed step: `--latest` evaluates and reports the committed step, `--step <newer>` evaluates the newer file (from R75 / M14)
+- [ ] M16 (tests): nothing new. (from the M15 test review)
