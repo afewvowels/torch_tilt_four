@@ -3,7 +3,7 @@ Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_tilt_four  
 **Status:** running  
-**Updated:** 2026-12-13 12:14
+**Updated:** 2026-12-13 12:17
 
 To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_tilt_four`.
 
@@ -28,7 +28,7 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M13 Trainer with exactly-once ingest and res | done | 1 | 1 | 0 | RESULT: M13 PASSED (695 passed, 3 deselected; node 38 passed) |
 | M14 Held-out sets and accuracy · impl: junio | done | 1 | 1 | 0 | RESULT: M14 PASSED (727 passed, 3 deselected; node 38 passed) |
 | M14b Generate the 4×5 held-out set · impl: ke | implement | 0 | 0 | 0 |  |
-| M15 Local launcher and benchmark script (por | write_test | 0 | 0 | 0 |  |
+| M15 Local launcher and benchmark script (por | review_test | 0 | 0 | 0 |  |
 | M16 Plain Connect Four learning proof and th | implement | 0 | 0 | 0 |  |
 | M17 ONNX export and parity (port of Hex M11) | implement | 0 | 0 | 0 |  |
 | M18a Browser spike build: vendored ORT, first | implement | 0 | 0 | 0 |  |
@@ -54,6 +54,8 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M30 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-13 12:17  M15: test validation passed
+- 2026-12-13 12:14  M15: test-writer (codex) attempt 1
 - 2026-12-13 12:14  M15: the test has no [M15] checks yet - the test-writer goes first
 - 2026-12-13 12:14  run started (M15 to M15)
 - 2026-12-12 23:55  M14: _dev compacted for the next milestone: REVIEW + STATUS 30 KB -> 21 KB (history in _dev/archive/)
@@ -132,5 +134,3 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 - 2026-12-12 17:07  M9: junior attempt 1/3
 - 2026-12-12 17:07  M9: test approved - the implementer starts
 - 2026-12-12 17:07  M9: 3 test idea(s) from the review became promises for M10's test-writer
-- 2026-12-12 17:07  M9: claude reviews the new test
-- 2026-12-12 17:06  M9: test validation passed
