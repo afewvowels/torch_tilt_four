@@ -781,3 +781,16 @@ The requested test command exited 0 with 753 Python tests passed, 3 deselected, 
 
 VERDICT: CHANGES
 
+
+<!-- first-pass reviews of M15, superseded by the final review -->
+## Codex — 2026-12-13 — after M15 (first pass)
+
+Reviewed the latest M15 fixes against the Tilt and Hex milestone contracts. R85 is fixed in the launcher. In a separate controlling-terminal hangup check with a worker that ignored STOP, the launcher wrote STOP, killed the worker after grace, exited with code 1 and released its lock. Both children were gone. R86 preserves an inherited ignored SIGHUP, and `main()` installs the stop handlers before supervision. The offline PyTorch and NumPy lookups confirmed the API calls in the test environment. No promises are open through M15.
+
+- **R90** (test, for Claude) (nit, optional) — `tests/test_run_local.py::test_hung_up_terminal_does_not_skip_the_shutdown` uses two children that exit cooperatively. It would still pass if `scripts/run_local.py::_stop_all` used a direct stderr write before killing a survivor, which would raise on the dead PTY and leave that child alive. Add a STOP-ignoring worker and short grace to a PTY case. Check that the worker dies, the trainer exits and the lock is removed. In failure cleanup, stop or kill the detached fake children by their recorded PIDs so a regression cannot leak them.
+- **R91** (test, for Claude) (nit, optional) — `tests/test_run_local.py::test_main_installs_the_stop_signals` accepts pre-existing callable handlers. I ran it after `tests/milestones/test_M15.py::test_run_local_command_line_calls_supervise_with_built_commands` with `_install_stop_signals` stubbed to a no-op for the second test. Both passed because the first test had already installed handlers in the pytest process. Explicitly set SIGTERM and SIGHUP to SIG_DFL before calling `main()` and restore the original dispositions in the existing `finally`.
+
+The requested test command exited 0. Pytest reported 756 passed and 3 deselected. Node 22.6.0 reported all five test files passed.
+
+VERDICT: APPROVED
+
