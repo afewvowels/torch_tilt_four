@@ -447,7 +447,7 @@
     },
     "M15": {
       "title": "Local launcher and benchmark script (port of Hex M10b) \u00b7 impl: junior \u00b7 tests: junior",
-      "phase": "review",
+      "phase": "fix_review",
       "attempts": 2,
       "review_rounds": 2,
       "escalations": 0,
@@ -456,12 +456,12 @@
       "lane_notes": [],
       "verdict_misses": 0,
       "step_started": {
-        "phase": "review",
+        "phase": "fix_review",
         "counters": {
           "attempts": 2,
           "test_attempts": 2,
           "test_esc_tries": 0,
-          "review_rounds": 1,
+          "review_rounds": 2,
           "esc_fixes": 0,
           "escalations": 0,
           "verdict_misses": 0
@@ -729,6 +729,7 @@
     }
   },
   "events": [
+    "2026-12-13 13:35  M15: VERDICT CHANGES",
     "2026-12-13 13:28  M15: codex first pass recommends CHANGES",
     "2026-12-13 13:25  M15: review round 2 by codex or gemini then claude",
     "2026-12-13 13:25  M15: junior exited 0; orchestrator ftest -> RESULT: M15 PASSED (753 passed, 3 deselected; node 38 passed)",
@@ -807,8 +808,7 @@
     "2026-12-12 22:32  M11: _dev compacted for the next milestone: REVIEW + STATUS 25 KB -> 17 KB (history in _dev/archive/)",
     "2026-12-12 22:31  M11: VERDICT APPROVED",
     "2026-12-12 22:31  M11: kept 1 open first-pass item(s) in REVIEW.md",
-    "2026-12-12 22:29  M11: codex first pass recommends CHANGES",
-    "2026-12-12 22:28  M11: review round 1 by codex or gemini then claude"
+    "2026-12-12 22:29  M11: codex first pass recommends CHANGES"
   ],
   "first_pass_turn": 1
 }
