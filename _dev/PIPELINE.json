@@ -448,10 +448,10 @@
     "M15": {
       "title": "Local launcher and benchmark script (port of Hex M10b) \u00b7 impl: junior \u00b7 tests: junior",
       "phase": "implement",
-      "attempts": 0,
+      "attempts": 1,
       "review_rounds": 0,
       "escalations": 0,
-      "last_ftest": "",
+      "last_ftest": "RESULT: M15 PASSED (749 passed, 3 deselected; node 38 passed)",
       "base_commit": "feb3ef4d75cd0294d8923c9b3f2d4b26c4a07dea",
       "lane_notes": [],
       "verdict_misses": 0,
@@ -729,6 +729,8 @@
     }
   },
   "events": [
+    "2026-12-13 13:09  M15: junior exited 0; orchestrator ftest -> RESULT: M15 PASSED (749 passed, 3 deselected; node 38 passed)",
+    "2026-12-13 12:20  M15: junior attempt 1/3",
     "2026-12-13 12:20  M15: test approved - the implementer starts",
     "2026-12-13 12:20  M15: 1 test idea(s) from the review became promises for M16's test-writer",
     "2026-12-13 12:20  M15: claude reviews the new test",
@@ -806,9 +808,7 @@
     "2026-12-12 22:12  M11: claude reviews the new test",
     "2026-12-12 22:12  M11: test validation passed",
     "2026-12-12 22:09  M11: test-writer (codex) attempt 1",
-    "2026-12-12 22:09  M11: the test has no [M11] checks yet - the test-writer goes first",
-    "2026-12-12 22:09  run started (M11 to M11)",
-    "2026-12-12 17:25  M9: _dev compacted for the next milestone: REVIEW + STATUS 30 KB -> 15 KB (history in _dev/archive/)"
+    "2026-12-12 22:09  M11: the test has no [M11] checks yet - the test-writer goes first"
   ],
   "first_pass_turn": 1
 }

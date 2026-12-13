@@ -19,6 +19,7 @@
 | M11: Network | Done (attempt 1) | `tiltaz/model.py` written per BRIEF M11; grader `tests/milestones/test_M11.py` passes unmodified (13 tests, incl. the M9 experiment regressions); own unit tests `tests/test_model.py` (11); fixed the stale `tilt_7x7` pin in `tests/test_config.py` (pre-existing failure from M10, see UNSURE U26); M0 promise delivered (both install routes verified); full command: 546 Python passed, 3 deselected; 38 Node passed; `./scripts/referee.sh M11` -> RESULT: PASS. |
 | M14: Held-out sets and accuracy | Done (attempt 1) | `scripts/make_heldout.py`, `scripts/eval_heldout.py`, `tiltaz/arena.py` M14 names; fixtures `tests/fixtures/heldout_4x4_t0.json` / `heldout_4x4_t3.json` generated (count 200, seed 7); grader `tests/milestones/test_M14.py` passes unmodified (15 tests, incl. the M13 read-spy promise); own unit tests `tests/test_heldout.py` (15); R71/R72/R73 closed; full command: 727 Python passed, 3 deselected; 38 Node passed. |
 | M14b: Generate the 4×5 held-out set | Done (Keith) | `tests/fixtures/heldout_4x5_t0.json` generated with `--count 200 --seed 7` (no fallback needed) on the desktop in 1 min 12 s (cap 2 h). |
+| M15: Local launcher and benchmark script | Done (attempt 1) | `scripts/run_local.py` + `scripts/bench_selfplay.py` ported from Hex M10b (Hex commits `a7df597` / `8158f51`); grader `tests/milestones/test_M15.py` passes unmodified (22 tests, incl. the real clean-directory launch); own checks: none needed (the grader covers every acceptance check); `docs/BENCH.md` seeded with a real `tilt_4x4` measurement; full command: 749 Python passed, 3 deselected; 38 Node passed; `./scripts/referee.sh M15` → RESULT: PASS. |
 
 ## Changes per milestone
 
@@ -33,6 +34,59 @@ Not a port (BRIEF M14 has no Hex tag); built from the BRIEF section.
 - **Review nits closed:** R71 (`Trainer.__init__` checks the raw `torch.load` payload's key set via the new `_check_ckpt_keys` before `load_net` builds the net — a keyless checkpoint is now the clean "checkpoint keys ..." ValueError; the raw check costs one extra small `torch.load` on resume only), R72 (`_check_checkpoint` now requires `ledger["games_ingested"]` to be a non-negative int, bool rejected), R73 (Hex commit hash recorded above). Regression tests for R71/R72 are in `tests/test_train.py`; the M13 grader still passes unmodified.
 - **Own tests `tests/test_heldout.py` (15):** generator determinism + prefix + solver re-check + unique boards + best-columns agreement; document split/format; bad count/oversized boards; `load_heldout` round-trip and every rejection class (keys, rules, split type, scores length, null placement both ways, moves after the game, missing/non-object file); `score_choice` ties/signs/illegal/all-full; `heldout_accuracy` perfect stub = 1.0, empty split = 0.0, bad split/sims, uniform determinism well below 1.0; the CLI's exit-2 mismatch paths (nothing appended), the `--untrained` JSON + one-history-entry-per-append + no-write-without-`--append`, and exit 1 on a malformed file.
 - **Test run:** full command: 727 Python passed, 3 deselected (exit 0); 38 Node passed.
+
+### M15: Local launcher and benchmark script (attempt 1, 2026-12-13)
+
+A port (BRIEF M15 is tagged "port of Hex M10b"). Copied Hex's `scripts/run_local.py`
+(from the Hex checkout at commit `a7df597` — the version that already carries the M13b
+`fcntl.flock` hardening of the lock acquisition) and `scripts/bench_selfplay.py` (from
+`8158f51`, unchanged since M10b), applied the §2.8 renames (`hexaz` → `tiltaz`) and the
+M15 differences. The only other deltas are docstring milestone labels (M10b → M15) and
+the bench's board-size handling (below). No Hex logic was changed.
+
+- **`scripts/run_local.py`** (`build_commands`, `supervise`, `main`, plus the private
+  lock/child helpers): byte-for-byte the Hex M10b launcher with `hexaz.train` →
+  `tiltaz.train` and `hexaz.selfplay` → `tiltaz.selfplay` in `build_commands`, and
+  `from tiltaz.config import load_config`. Lifecycle is exactly SPEC steps 1–7:
+  exclusive `run_local.lock` via `os.open(O_CREAT|O_EXCL|O_WRONLY)` under a directory
+  `flock` (stale locks removed and the create retried once, live foreign lock → return 2
+  having touched nothing), stale STOP removed, trainer started (`logs/0.log`), readiness
+  on `latest.json` (trainer death or `ready_timeout` → STOP + return 1), workers started
+  (`logs/<i>.log`), spawn failure → STOP + return 1, run until timer/Ctrl-C/child failure
+  then STOP + `grace` + kill survivors, lock removed in a `finally` only if it still holds
+  our pid. Return codes: 0 timer/interrupt with all children 0, 1 a child failed/could not
+  start/trainer never ready (the failed child is named on stderr), 2 the run is locked.
+  `main` resolves the run dir from the script's own location (`parents[1]/runs/<run>`),
+  picks the device with `torch.cuda.is_available()` (ROCm uses the same API) when
+  `--device` is not given, and validates the config before building commands.
+- **`scripts/bench_selfplay.py`** (`bench`, `main`, plus `cpu_name`, `format_rows`,
+  `append_report`): port of the Hex bench with the Tilt rule contract. Differences from
+  the Hex original, all forced by the port: `board_size` → `rows`/`cols` from the config;
+  the per-game `swap_rule = rng.random() < swap_mix` draw → `tilt_every =
+  int(rng.choice(run_cfg["tilt_intervals"]))`, mirroring how `worker_main` draws one
+  interval per game (SPEC §2.3); `play_game(evaluator, n, swap_rule, cfg, rng)` →
+  `play_game(evaluator, (rows, cols, tilt_every), run_cfg, rng)`; the report's config line
+  prints `tilt_intervals` instead of `swap_mix`. Everything else is unchanged: untrained
+  net seeded with the config's `seed` at the config's `sims_selfplay`, torch pinned to one
+  intra-op thread while measuring (restored in a `finally`), one fresh
+  `np.random.default_rng(cfg["seed"])` per leaf batch, `games_per_hour_per_core =
+  games/seconds*3600`, and `main` appending a section (config path/name, `platform.node()`,
+  CPU) to `docs/BENCH.md` next to the script's `scripts/` folder, printing the same table
+  to stdout.
+- **`docs/BENCH.md`** (§2.7 lists it as M15/M16 documentation): seeded with one real
+  measurement of the delivered script — `tilt_4x4`, 2 games, leaf batches 1 and 4 — so the
+  file exists with the script's own header before M16 appends farm numbers. The grader
+  only ever reads/writes BENCH.md inside a temp tree, so this does not affect grading.
+- **Own tests:** none added. The M15 grader is a full port of Hex M10b's acceptance checks
+  (fake children; readiness, spawn failure, simultaneous acquisition, real launch, timer
+  stop, child failure, grace kill, stale STOP and lock, `build_commands` lists, `bench` on
+  `tilt_4x4` with `leaf_batches=[1, 4]` plus the CLI report checks), and the M15 test
+  review (PROMISES.md last line) records "nothing new" for the test owner. I verified the
+  port by running the grader unmodified rather than duplicating its checks.
+- **API lookups** (offline docs, torch 2.15.0+cpu / numpy 2.5.5): `torch.set_num_threads`
+  / `torch.get_num_threads` / `torch.manual_seed` / `torch.cuda.is_available` and
+  `numpy.random.default_rng` + `Generator.choice` all exist as used. No new APIs beyond
+  what the Hex originals used.
 
 ## New names (not in SPEC §2)
 - `runio.TMP_PREFIX = ".tmp_"` (internal constant, as in Hex).
@@ -50,8 +104,11 @@ Not a port (BRIEF M14 has no Hex tag); built from the BRIEF section.
 
 - M13: `tiltaz.train.TRAIN_CHUNK` and `main` (as in Hex), plus the private `_LOG`, `_LOG_FIELDS`, `_CHECKPOINT_NAME`, `_CKPT_KEYS`, `_LEDGER_KEYS`, `_MISSING`, `_check_checkpoint`. `tiltaz.farm._MISSING` (private sentinel). M14 added `tiltaz.train._check_ckpt_keys` (private, R71).
 - M14: `tiltaz.arena` private `_HELDOUT_KEYS`, `_POSITION_KEYS`, `_MISSING`, `_check_position`, `_sign` (the public names are the §2.2 ones plus `GATE_SIMS`). `scripts/make_heldout.py`: `SOURCE`, `MIN_PLY`, `_STALL_LIMIT` plus `candidates`, `collect`, `heldout_document`, `document_bytes`, `parse_args`, `main` (script-internal names follow the `make_c4_heldout.py` pattern; §2.2 fixes the script, not its functions). `scripts/eval_heldout.py`: `_MISSING`, `parse_args`, `_build_net`, `_evaluate`, `main`.
+- M15: `scripts/run_local.py`: `LOCK_NAME`, `_LOCK_READ_PATIENCE`, `_SLICE`, `_create_lock`, `_lock_pid`, `_pid_alive`, `_acquire_lock`, `_release_lock`, `_role`, `_start`, `_start_tracked`, `_touch_stop`, `_stop_all`, `_report`, `_supervise_locked`, `_default_workers` (all as in Hex M10b; §2.2 fixes the script and its `main`, not the helper names). `scripts/bench_selfplay.py`: `bench`, `cpu_name`, `format_rows`, `append_report`, `main` (Hex's names kept; `format_rows`/`append_report` are the only new-to-this-project names, both private to the script's report path).
 
 ## Test run
+M15 (attempt 1): the full command passed here: 749 Python passed, 3 deselected (exit 0) and 38 Node tests passed. The M15 grader alone: 22 passed in ~55 s (it includes the real clean-directory launch, which runs the real trainer + worker for ~30 s). `./scripts/referee.sh M15` → RESULT: PASS.
+
 M14 (attempt 1): the full command passed here: 727 Python passed, 3 deselected (exit 0) and 38 Node tests passed. The M14 grader alone: 15 passed in ~21 s.
 
 M13 (attempt 1): the full command passed here: 695 Python passed, 3 deselected (exit 0) and 38 Node tests passed.
@@ -76,4 +133,7 @@ M11 (attempt 1): the full command passed here: 546 Python passed, 3 deselected (
 - U34 (M14): `heldout_accuracy` on an empty split returns `best = sign = 0.0, count = 0` instead of dividing by zero. The BRIEF doesn't define the empty case; a valid-but-empty split (e.g. a file whose `gate` is `[]`) then scores 0.0 rather than crashing the CLI. Pinned in `tests/test_heldout.py`.
 - U35 (M14): `eval_heldout.py --untrained` reports `"step": 0` in its result (the fresh net is the step-0 net; there is no checkpoint). The grader only requires the key to be present; `null` was the alternative. The history file therefore mixes checkpoint steps with the untrained baseline's 0.
 - U36 (M14): `eval_heldout.py` picks the device with `torch.cuda.is_available()` (hardware rule, never hard-coded), but the M14 grader computes its expected best/sign with a CPU `NetEvaluator`. This checkout's torch is CPU-only (2.15.0+cpu), so both sides are CPU and agree exactly. On a CUDA/ROCm box a last-bit forward difference could in principle flip an argmax tie; if the grader ever runs on GPU hardware and the CLI test goes flaky, the one-line fix is forcing CPU in the CLI (which would trade away the hardware rule).
+- U37 (M15): I created `docs/BENCH.md` by running the delivered script once for real (`tilt_4x4`, 2 games, leaf batches 1 and 4). The BRIEF doesn't explicitly say the file must exist after M15 — §2.7 lists it as M15/M16 documentation and the script creates it on first append anyway — so the seed entry is a judgment call (it also proves the append path works before M16's farm numbers). Trivially removable if the reviewer prefers the tree without it; no test reads the checkout's copy.
+- U38 (M15): `bench_selfplay.py` builds its net on `"cpu"` deliberately — the measured quantity is games per hour per *core* (one single-threaded worker on one core), so CPU is the measurement target, not a device choice (Hex's bench does the same, and the grader's fake-clock wrapper asserts one torch thread). `run_local.py` still follows the hardware rule: `--device` defaults to `cuda` if `torch.cuda.is_available()` else `cpu`. Flagging in case a reviewer reads the bench's `"cpu"` as a device-rule violation.
+- U39 (M15): the lock's mutual exclusion uses `fcntl.flock` on the run directory plus the `O_EXCL` create, exactly as Hex M10b (post-M13b) does. `fcntl` is POSIX-only; the project's boxes are Linux, so this is fine here, but a Windows checkout could not run the launcher. No port was requested, so I did not add a fallback.
 
