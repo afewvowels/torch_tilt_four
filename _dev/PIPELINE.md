@@ -54,6 +54,7 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M30 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-13 12:20  M15: test approved - the implementer starts
 - 2026-12-13 12:20  M15: 1 test idea(s) from the review became promises for M16's test-writer
 - 2026-12-13 12:20  M15: claude reviews the new test
 - 2026-12-13 12:19  M15: test validation passed
@@ -133,4 +134,3 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 - 2026-12-12 22:09  M11: the test has no [M11] checks yet - the test-writer goes first
 - 2026-12-12 22:09  run started (M11 to M11)
 - 2026-12-12 17:25  M9: _dev compacted for the next milestone: REVIEW + STATUS 30 KB -> 15 KB (history in _dev/archive/)
-- 2026-12-12 17:25  M9: VERDICT APPROVED
