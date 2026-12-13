@@ -28,7 +28,7 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M13 Trainer with exactly-once ingest and res | done | 1 | 1 | 0 | RESULT: M13 PASSED (695 passed, 3 deselected; node 38 passed) |
 | M14 Held-out sets and accuracy · impl: junio | done | 1 | 1 | 0 | RESULT: M14 PASSED (727 passed, 3 deselected; node 38 passed) |
 | M14b Generate the 4×5 held-out set · impl: ke | implement | 0 | 0 | 0 |  |
-| M15 Local launcher and benchmark script (por | fix_review | 2 | 1 | 0 | RESULT: M15 PASSED (753 passed, 3 deselected; node 38 passed) |
+| M15 Local launcher and benchmark script (por | review | 2 | 1 | 0 | RESULT: M15 PASSED (753 passed, 3 deselected; node 38 passed) |
 | M16 Plain Connect Four learning proof and th | implement | 0 | 0 | 0 |  |
 | M17 ONNX export and parity (port of Hex M11) | implement | 0 | 0 | 0 |  |
 | M18a Browser spike build: vendored ORT, first | implement | 0 | 0 | 0 |  |
