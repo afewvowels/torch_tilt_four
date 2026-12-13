@@ -447,14 +447,26 @@
     },
     "M15": {
       "title": "Local launcher and benchmark script (port of Hex M10b) \u00b7 impl: junior \u00b7 tests: junior",
-      "phase": "implement",
+      "phase": "write_test",
       "attempts": 0,
       "review_rounds": 0,
       "escalations": 0,
       "last_ftest": "",
-      "base_commit": "",
+      "base_commit": "feb3ef4d75cd0294d8923c9b3f2d4b26c4a07dea",
       "lane_notes": [],
-      "verdict_misses": 0
+      "verdict_misses": 0,
+      "step_started": {
+        "phase": "write_test",
+        "counters": {
+          "attempts": 0,
+          "test_attempts": 0,
+          "test_esc_tries": 0,
+          "review_rounds": 0,
+          "esc_fixes": 0,
+          "escalations": 0,
+          "verdict_misses": 0
+        }
+      }
     },
     "M16": {
       "title": "Plain Connect Four learning proof and throughput \u00b7 impl: keith \u00b7 tests: none",
@@ -711,6 +723,8 @@
     }
   },
   "events": [
+    "2026-12-13 12:14  M15: the test has no [M15] checks yet - the test-writer goes first",
+    "2026-12-13 12:14  run started (M15 to M15)",
     "2026-12-12 23:55  M14: _dev compacted for the next milestone: REVIEW + STATUS 30 KB -> 21 KB (history in _dev/archive/)",
     "2026-12-12 23:55  M14: VERDICT APPROVED",
     "2026-12-12 23:50  M14: codex first pass recommends CHANGES",
@@ -788,9 +802,7 @@
     "2026-12-12 17:07  M9: test approved - the implementer starts",
     "2026-12-12 17:07  M9: 3 test idea(s) from the review became promises for M10's test-writer",
     "2026-12-12 17:07  M9: claude reviews the new test",
-    "2026-12-12 17:06  M9: test validation passed",
-    "2026-12-12 17:06  M9: test-writer (codex) attempt 2",
-    "2026-12-12 17:06  M9: test review: CHANGES"
+    "2026-12-12 17:06  M9: test validation passed"
   ],
   "first_pass_turn": 1
 }
