@@ -47,6 +47,19 @@ _LOCK_READ_PATIENCE = 0.5
 _SLICE = 0.05
 
 
+def _emit(msg):
+    """One stderr status message, tolerating a dead terminal (R85).
+
+    When a controlling tty hangs up — an SSH session closing — writes to it
+    fail with EIO. That must never interrupt the shutdown path: a message
+    that cannot be delivered is dropped, so STOP, the grace wait, the kill
+    and the lock release always run."""
+    try:
+        print(msg, file=sys.stderr, flush=True)
+    except (OSError, ValueError):
+        pass
+
+
 def build_commands(config_path, run_dir, workers, device):
     """[trainer, worker local0, ..., worker local<K-1>] as argv lists."""
     config_path, run_dir = str(config_path), str(run_dir)
@@ -162,12 +175,18 @@ def _install_stop_signals():
     the same run dir (two trainers racing on checkpoints, latest.json and the
     ledger). Installed by `main()` only, never by `supervise`, so the threaded
     tests keep their behaviour. A deliberate divergence from Hex M10b.
+
+    A signal that is already ignored is left ignored (R86: `nohup` starts the
+    launcher with SIGHUP set to SIG_IGN, and overwriting that would defeat
+    the very logout-survival nohup exists for). SIGTERM is handled whenever
+    it is not ignored.
     """
     def _interrupt(signum, frame):
         raise KeyboardInterrupt
 
     for sig in (signal.SIGTERM, signal.SIGHUP):
-        signal.signal(sig, _interrupt)
+        if signal.getsignal(sig) is not signal.SIG_IGN:
+            signal.signal(sig, _interrupt)
 
 
 def _start(cmd, log_path):
@@ -232,8 +251,7 @@ def _stop_all(procs, stop, grace):
         pass  # a second Ctrl-C: skip the rest of the grace period
     for i, p in procs.items():
         if p.poll() is None:
-            print(f"run_local: child {i} ({_role(i)}) ignored STOP for {grace} s; killing it",
-                  file=sys.stderr, flush=True)
+            _emit(f"run_local: child {i} ({_role(i)}) ignored STOP for {grace} s; killing it")
             p.kill()
     for p in procs.values():
         p.wait()
@@ -245,8 +263,8 @@ def _report(procs, cmds):
     for i, p in procs.items():
         if p.returncode != 0:
             ok = False
-            print(f"run_local: child {i} ({_role(i)}) exited with code {p.returncode}: "
-                  f"{' '.join(cmds[i])}", file=sys.stderr, flush=True)
+            _emit(f"run_local: child {i} ({_role(i)}) exited with code {p.returncode}: "
+                  f"{' '.join(cmds[i])}")
     return ok
 
 
@@ -261,8 +279,7 @@ def supervise(cmds, run_dir, minutes, poll=1.0, grace=60, ready_timeout=120):
     lock = run / LOCK_NAME
     if not _acquire_lock(lock):
         holder = _lock_pid(lock)
-        print(f"run_local: {run} is locked by pid {holder}; not starting",
-              file=sys.stderr, flush=True)
+        _emit(f"run_local: {run} is locked by pid {holder}; not starting")
         return 2
     try:
         return _supervise_locked(cmds, run, minutes, poll, grace, ready_timeout)
@@ -288,7 +305,7 @@ def _supervise_locked(cmds, run, minutes, poll, grace, ready_timeout):
         _stop_all(procs, stop, grace)
         return 0 if _report(procs, cmds) else 1
     except OSError as exc:
-        print(f"run_local: child 0 (trainer) failed to start: {exc}", file=sys.stderr, flush=True)
+        _emit(f"run_local: child 0 (trainer) failed to start: {exc}")
         _touch_stop(stop)
         return 1
 
@@ -298,13 +315,13 @@ def _supervise_locked(cmds, run, minutes, poll, grace, ready_timeout):
     try:
         while not latest.exists():
             if procs[0].poll() is not None:
-                print(f"run_local: child 0 (trainer) exited with code {procs[0].returncode} "
-                      f"before publishing latest.json", file=sys.stderr, flush=True)
+                _emit(f"run_local: child 0 (trainer) exited with code {procs[0].returncode} "
+                      f"before publishing latest.json")
                 _stop_all(procs, stop, grace)
                 return 1
             if time.monotonic() - t0 >= ready_timeout:
-                print(f"run_local: child 0 (trainer) not ready after {ready_timeout} s "
-                      f"(no latest.json); stopping", file=sys.stderr, flush=True)
+                _emit(f"run_local: child 0 (trainer) not ready after {ready_timeout} s "
+                      f"(no latest.json); stopping")
                 _stop_all(procs, stop, grace)
                 return 1
             time.sleep(min(_SLICE, poll))
@@ -318,8 +335,8 @@ def _supervise_locked(cmds, run, minutes, poll, grace, ready_timeout):
             try:
                 _start_tracked(procs, i, cmds[i], logs / f"{i}.log")
             except OSError as exc:
-                print(f"run_local: child {i} ({_role(i)}) failed to start: {exc}: "
-                      f"{' '.join(cmds[i])}", file=sys.stderr, flush=True)
+                _emit(f"run_local: child {i} ({_role(i)}) failed to start: {exc}: "
+                      f"{' '.join(cmds[i])}")
                 failed = True
                 break
             except KeyboardInterrupt:
@@ -347,7 +364,7 @@ def _supervise_locked(cmds, run, minutes, poll, grace, ready_timeout):
         except KeyboardInterrupt:
             interrupted = True
         if interrupted:
-            print("run_local: interrupted; stopping", file=sys.stderr, flush=True)
+            _emit("run_local: interrupted; stopping")
 
     _stop_all(procs, stop, grace)
     # Step 7.

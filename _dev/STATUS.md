@@ -19,7 +19,7 @@
 | M11: Network | Done (attempt 1) | `tiltaz/model.py` written per BRIEF M11; grader `tests/milestones/test_M11.py` passes unmodified (13 tests, incl. the M9 experiment regressions); own unit tests `tests/test_model.py` (11); fixed the stale `tilt_7x7` pin in `tests/test_config.py` (pre-existing failure from M10, see UNSURE U26); M0 promise delivered (both install routes verified); full command: 546 Python passed, 3 deselected; 38 Node passed; `./scripts/referee.sh M11` -> RESULT: PASS. |
 | M14: Held-out sets and accuracy | Done (attempt 1) | `scripts/make_heldout.py`, `scripts/eval_heldout.py`, `tiltaz/arena.py` M14 names; fixtures `tests/fixtures/heldout_4x4_t0.json` / `heldout_4x4_t3.json` generated (count 200, seed 7); grader `tests/milestones/test_M14.py` passes unmodified (15 tests, incl. the M13 read-spy promise); own unit tests `tests/test_heldout.py` (15); R71/R72/R73 closed; full command: 727 Python passed, 3 deselected; 38 Node passed. |
 | M14b: Generate the 4×5 held-out set | Done (Keith) | `tests/fixtures/heldout_4x5_t0.json` generated with `--count 200 --seed 7` (no fallback needed) on the desktop in 1 min 12 s (cap 2 h). |
-| M15: Local launcher and benchmark script | Fix round 1 done (R80, R81) | `scripts/run_local.py` + `scripts/bench_selfplay.py` ported from Hex M10b (Hex commits `a7df597` / `8158f51`); grader `tests/milestones/test_M15.py` passes unmodified (22 tests, incl. the real clean-directory launch); own checks: none needed (the grader covers every acceptance check); `docs/BENCH.md` seeded with a real `tilt_4x4` measurement; full command: 749 Python passed, 3 deselected; 38 Node passed; `./scripts/referee.sh M15` → RESULT: PASS. Fix round: R80 (SIGTERM/SIGHUP stop signals, deliberate divergence from Hex M10b) and R81 (own tests for the two Codex test gaps); new tests `tests/test_run_local.py` (3) + `tests/test_bench.py` (1); full command: 753 Python passed, 3 deselected; 38 Node passed. |
+| M15: Local launcher and benchmark script | Fix round 2 done (R85, R86, R87) | `scripts/run_local.py` + `scripts/bench_selfplay.py` ported from Hex M10b (Hex commits `a7df597` / `8158f51`); grader `tests/milestones/test_M15.py` passes unmodified (22 tests, incl. the real clean-directory launch); `docs/BENCH.md` seeded with a real `tilt_4x4` measurement. Fix round 1: R80 (SIGTERM/SIGHUP stop signals, deliberate divergence from Hex M10b) + R81 (own tests for the two Codex test gaps). Fix round 2: R85 (every stderr message routed through `_emit`, which swallows `OSError`/`ValueError`, so a hung-up tty can never skip STOP/grace/kill/lock-release; pty hangup test), R86 (`_install_stop_signals` leaves an ignored signal ignored, so `nohup` keeps working), R87 (test that `main()` installs the handlers). Full command: 756 Python passed, 3 deselected; 38 Node passed. |
 
 ## Changes per milestone
 
@@ -121,6 +121,50 @@ Claude's CHANGES review (R80 blocking, R81 optional nit) — both fixed:
 - **Test run (fix round 1):** full command passed here: 753 Python passed, 3 deselected
   (exit 0) and 38 Node tests passed. The M15 grader is untouched and still passes inside it.
 
+### M15: Local launcher and benchmark script (fix round 2, 2026-12-13)
+
+Claude's round-2 CHANGES review — R85 and R86 fixed, the optional R87 nit done too:
+
+- **R85 — a dead terminal can never skip the shutdown** (`scripts/run_local.py`). Every
+  stderr message now goes through one new private helper `_emit(msg)`, which swallows
+  `OSError` (EIO on a hung-up tty, EBADF on a closed stream) and `ValueError` (closed
+  stream). All eight `print(..., file=sys.stderr, flush=True)` call sites were converted:
+  the locked-run message in `supervise`, the trainer spawn-failure / died-before-ready /
+  not-ready messages in `_supervise_locked`, the worker spawn-failure message, the
+  "interrupted; stopping" message, the "ignored STOP; killing it" message in `_stop_all`
+  and the per-child report in `_report`. On a real SSH hangup the kernel hangs up the
+  controlling tty before the SIGHUP handler runs; before this fix the first of those
+  prints raised `OSError: [Errno 5]` out of `_supervise_locked` before `_stop_all`, so
+  no STOP was written and the next launcher started a second trainer on the same run
+  dir. Now the undeliverable message is simply dropped and STOP, the grace wait, the
+  kill and the lock release always run. **Deliberate divergence from Hex M10b** (Hex
+  should copy this back, like R80).
+- **R86 — `nohup` keeps working** (`scripts/run_local.py::_install_stop_signals`): the
+  handler is installed for each of SIGTERM/SIGHUP only when `signal.getsignal(sig)` is
+  not `signal.SIG_IGN` (the same rule Python applies to SIGINT). A launcher started
+  with `nohup` (SIGHUP already ignored) is no longer stopped by the shell's logout
+  SIGHUP; SIGTERM is still handled whenever it isn't ignored.
+- **Tests** (`tests/test_run_local.py`, 3 new, file now 6 tests):
+  - `test_hung_up_terminal_does_not_skip_the_shutdown` (R85): the launcher subprocess
+    becomes its own session leader, makes a `pty.openpty()` slave its controlling
+    terminal (stdin/stdout/stderr) and supervises the M15-style fake children. Once
+    latest.json and the worker pidfile exist, the test `os.close`s the master fd — a
+    real hangup: SIGHUP to the launcher plus EIO on every later stderr write. Asserts
+    STOP exists, the lock is gone and both fake children exited on their own. The exit
+    code is asserted to be 0 or 120: 120 is Python's own "final flush of stdout/stderr
+    failed" exit at interpreter shutdown (the tty is dead), a tty artifact — the
+    shutdown guarantees above are checked first and are what R85 is about (see U40).
+  - `test_install_stop_signals_keeps_an_ignored_signal_ignored` (R86): in-process,
+    SIGHUP set to `SIG_IGN`, `_install_stop_signals()` called; SIGHUP stays `SIG_IGN`,
+    SIGTERM gets the handler; both restored in a `finally`.
+  - `test_main_installs_the_stop_signals` (R87): `supervise` (records
+    `signal.getsignal(SIGTERM/SIGHUP)`, returns 0) and `build_commands` monkeypatched,
+    `run_local.__file__` pointed into tmp_path so the run dir stays out of the repo,
+    `main()` run on a temp 4×4 config; both handlers are the stop handler afterwards,
+    restored in a `finally`.
+- **Test run (fix round 2):** full command passed here: 756 Python passed, 3 deselected
+  (exit 0) and 38 Node tests passed. The M15 grader is untouched and still passes.
+
 ## New names (not in SPEC §2)
 - `runio.TMP_PREFIX = ".tmp_"` (internal constant, as in Hex).
 - The referee's `RESULT: FAIL (missing root)` reason (a guard only, as in Hex). A malformed milestone argument (e.g. `m10`, `M10 M16`) gives `RESULT: FAIL (missing test)`.
@@ -137,9 +181,11 @@ Claude's CHANGES review (R80 blocking, R81 optional nit) — both fixed:
 
 - M13: `tiltaz.train.TRAIN_CHUNK` and `main` (as in Hex), plus the private `_LOG`, `_LOG_FIELDS`, `_CHECKPOINT_NAME`, `_CKPT_KEYS`, `_LEDGER_KEYS`, `_MISSING`, `_check_checkpoint`. `tiltaz.farm._MISSING` (private sentinel). M14 added `tiltaz.train._check_ckpt_keys` (private, R71).
 - M14: `tiltaz.arena` private `_HELDOUT_KEYS`, `_POSITION_KEYS`, `_MISSING`, `_check_position`, `_sign` (the public names are the §2.2 ones plus `GATE_SIMS`). `scripts/make_heldout.py`: `SOURCE`, `MIN_PLY`, `_STALL_LIMIT` plus `candidates`, `collect`, `heldout_document`, `document_bytes`, `parse_args`, `main` (script-internal names follow the `make_c4_heldout.py` pattern; §2.2 fixes the script, not its functions). `scripts/eval_heldout.py`: `_MISSING`, `parse_args`, `_build_net`, `_evaluate`, `main`.
-- M15: `scripts/run_local.py`: `LOCK_NAME`, `_LOCK_READ_PATIENCE`, `_SLICE`, `_create_lock`, `_lock_pid`, `_pid_alive`, `_acquire_lock`, `_release_lock`, `_role`, `_start`, `_start_tracked`, `_touch_stop`, `_stop_all`, `_report`, `_supervise_locked`, `_default_workers` (all as in Hex M10b; §2.2 fixes the script and its `main`, not the helper names). Fix round added `_STOP_SIGNALS` and `_install_stop_signals` (R80, private; the divergence from Hex M10b is noted above). `scripts/bench_selfplay.py`: `bench`, `cpu_name`, `format_rows`, `append_report`, `main` (Hex's names kept; `format_rows`/`append_report` are the only new-to-this-project names, both private to the script's report path).
+- M15: `scripts/run_local.py`: `LOCK_NAME`, `_LOCK_READ_PATIENCE`, `_SLICE`, `_create_lock`, `_lock_pid`, `_pid_alive`, `_acquire_lock`, `_release_lock`, `_role`, `_start`, `_start_tracked`, `_touch_stop`, `_stop_all`, `_report`, `_supervise_locked`, `_default_workers` (all as in Hex M10b; §2.2 fixes the script and its `main`, not the helper names). Fix round added `_STOP_SIGNALS` and `_install_stop_signals` (R80, private; the divergence from Hex M10b is noted above); fix round 2 added `_emit` (R85, private: the one stderr-message helper that swallows write failures on a dead terminal; also a deliberate divergence from Hex M10b, Hex should copy it back). `scripts/bench_selfplay.py`: `bench`, `cpu_name`, `format_rows`, `append_report`, `main` (Hex's names kept; `format_rows`/`append_report` are the only new-to-this-project names, both private to the script's report path).
 
 ## Test run
+M15 (fix round 2): the full command passed here: 756 Python passed, 3 deselected (exit 0) and 38 Node tests passed. The three new tests are in `tests/test_run_local.py` (pty hangup, SIG_IGN preserved, main installs handlers); the M15 grader is untouched.
+
 M15 (fix round 1): the full command passed here: 753 Python passed, 3 deselected (exit 0) and 38 Node tests passed. The four new tests are `tests/test_run_local.py` (2 signal parametrizations + the lock-contender race) and `tests/test_bench.py` (interval draws); the M15 grader is untouched.
 
 M15 (attempt 1): the full command passed here: 749 Python passed, 3 deselected (exit 0) and 38 Node tests passed. The M15 grader alone: 22 passed in ~55 s (it includes the real clean-directory launch, which runs the real trainer + worker for ~30 s). `./scripts/referee.sh M15` → RESULT: PASS.
@@ -171,4 +217,5 @@ M11 (attempt 1): the full command passed here: 546 Python passed, 3 deselected (
 - U37 (M15): I created `docs/BENCH.md` by running the delivered script once for real (`tilt_4x4`, 2 games, leaf batches 1 and 4). The BRIEF doesn't explicitly say the file must exist after M15 — §2.7 lists it as M15/M16 documentation and the script creates it on first append anyway — so the seed entry is a judgment call (it also proves the append path works before M16's farm numbers). Trivially removable if the reviewer prefers the tree without it; no test reads the checkout's copy.
 - U38 (M15): `bench_selfplay.py` builds its net on `"cpu"` deliberately — the measured quantity is games per hour per *core* (one single-threaded worker on one core), so CPU is the measurement target, not a device choice (Hex's bench does the same, and the grader's fake-clock wrapper asserts one torch thread). `run_local.py` still follows the hardware rule: `--device` defaults to `cuda` if `torch.cuda.is_available()` else `cpu`. Flagging in case a reviewer reads the bench's `"cpu"` as a device-rule violation.
 - U39 (M15): the lock's mutual exclusion uses `fcntl.flock` on the run directory plus the `O_EXCL` create, exactly as Hex M10b (post-M13b) does. `fcntl` is POSIX-only; the project's boxes are Linux, so this is fine here, but a Windows checkout could not run the launcher. No port was requested, so I did not add a fallback.
+- U40 (M15): the R85 hangup test accepts exit code 0 or 120. On a real hangup the launcher's shutdown path completes (STOP, kill, lock release — all asserted), but Python's own interpreter-exit flush of the dead stdout/stderr raises EIO and Python exits 120 ("error flushing std streams"). That 120 is a tty artifact of the test setup, not a launcher defect; requiring exactly 0 would be testing the kernel's pty behaviour, not R85. If a reviewer prefers, the alternative is closing fd 1/2 to devnull inside the launcher subprocess before `sys.exit`, which hides the artifact but also hides any real late-write failure.
 

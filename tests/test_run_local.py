@@ -6,15 +6,23 @@ grace wait, survivors killed, lock released — instead of killing the launcher
 and leaving the trainer and workers running.
 R81(a): two `_acquire_lock` contenders on the same dead-pid lock give exactly
 one winner (the stale read/unlink/create is serialised by the directory flock).
+R85: a hung-up controlling terminal (SSH session closing) must not skip the
+shutdown path: every stderr write fails with EIO, and the messages are dropped
+instead of raising, so STOP, the kill and the lock release still run.
+R86: `_install_stop_signals` leaves an already-ignored signal ignored, so
+`nohup`-launched launchers survive logout.
 """
 
 import json
 import os
+import pty
 import signal
 import subprocess
 import sys
+import termios
 import threading
 import time
+import fcntl
 from pathlib import Path
 
 import pytest
@@ -180,3 +188,147 @@ def test_two_acquire_contenders_on_a_stale_lock_give_exactly_one_winner(tmp_path
     assert not any(t.is_alive() for t in threads), "a contender never returned"
     assert results.count(True) == 1 and results.count(False) == 1, results
     assert json.loads(lock.read_text()) == {"pid": os.getpid()}
+
+
+# --- R85: a hung-up terminal must not skip the shutdown --------------------------
+
+
+def test_hung_up_terminal_does_not_skip_the_shutdown(tmp_path):
+    """R85: when the controlling terminal hangs up (an SSH session closing),
+    every write to stderr fails with EIO. The launcher must still run the
+    whole interrupt path: STOP written, grace wait, children killed or
+    exited, lock released — the undeliverable messages are dropped.
+
+    The launcher subprocess becomes its own session leader, makes the pty
+    slave its controlling terminal, and supervises the M15-style fake
+    children. Closing the master hangs the terminal up: SIGHUP reaches the
+    launcher (its stop-signal handler raises KeyboardInterrupt) and every
+    later stderr write raises OSError.
+    """
+    run = tmp_path / "run"
+    run.mkdir()
+    trainer_pidfile = tmp_path / "trainer.pid"
+    worker_pidfile = tmp_path / "worker.pid"
+    cmds = [
+        [sys.executable, "-c", FAKE_TRAINER, str(run), str(trainer_pidfile), "0.5"],
+        [sys.executable, "-c", FAKE_WORKER, str(run), str(worker_pidfile)],
+    ]
+    master, slave = pty.openpty()
+    slave_path = os.ttyname(slave)
+    launcher = (
+        "import os, sys\n"
+        "os.setsid()\n"
+        f"fd = os.open({slave_path!r}, os.O_RDWR)\n"
+        "os.dup2(fd, 0); os.dup2(fd, 1); os.dup2(fd, 2)\n"
+        "if fd > 2:\n"
+        "    os.close(fd)\n"
+        f"sys.path.insert(0, {str(REPO)!r})\n"
+        "from scripts import run_local\n"
+        "run_local._install_stop_signals()\n"
+        f"cmds = {cmds!r}\n"
+        f"rc = run_local.supervise(cmds, {str(run)!r}, None, poll=0.05,"
+        " grace=10, ready_timeout=60)\n"
+        "sys.exit(rc)\n"
+    )
+    env = dict(os.environ, PYTHONPATH=str(REPO))
+    proc = subprocess.Popen([sys.executable, "-c", launcher], env=env,
+                            stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                            stderr=subprocess.DEVNULL)
+    try:
+        deadline = time.monotonic() + 60
+        while time.monotonic() < deadline and not (run / "latest.json").exists():
+            if proc.poll() is not None:
+                pytest.fail("launcher died before the trainer got ready")
+            time.sleep(0.05)
+        assert (run / "latest.json").exists(), "the fake trainer never got ready"
+        deadline = time.monotonic() + 60
+        while time.monotonic() < deadline and not worker_pidfile.exists():
+            if proc.poll() is not None:
+                pytest.fail("launcher died before the worker started")
+            time.sleep(0.05)
+        assert worker_pidfile.exists(), "the worker never started"
+        time.sleep(0.3)  # let the launcher settle in its run loop
+        os.close(master)  # hang the terminal up: SIGHUP + EIO on every write
+        try:
+            rc = proc.wait(timeout=60)
+        except subprocess.TimeoutExpired:
+            pytest.fail("the launcher never exited after the hangup")
+        # The real guarantees come first: STOP written, lock released, every
+        # fake child exited on its own.
+        assert (run / "STOP").exists(), "the hangup skipped the STOP path"
+        assert not (run / "run_local.lock").exists(), "the lock was not released"
+        for pidfile in (trainer_pidfile, worker_pidfile):
+            pid = int(pidfile.read_text())
+            assert _wait_gone(pid), f"fake child {pid} is still running"
+        # rc is 0 when the orderly shutdown completed. It can also be 120:
+        # Python's final flush of the now-dead stdout/stderr raises EIO at
+        # interpreter exit, which is a tty artifact, not a launcher failure
+        # (the shutdown path above already ran to completion).
+        assert rc in (0, 120), f"launcher exited {rc}"
+    finally:
+        if proc.poll() is None:
+            proc.kill()
+            proc.wait()
+        try:
+            os.close(master)
+        except OSError:
+            pass
+        os.close(slave)
+
+
+# --- R86: an ignored signal stays ignored (nohup) ---------------------------------
+
+
+def test_install_stop_signals_keeps_an_ignored_signal_ignored():
+    """R86: `nohup` starts the launcher with SIGHUP set to SIG_IGN. The stop
+    handler must not overwrite that (it would stop the run at logout, the
+    very thing nohup exists to prevent); SIGTERM is still handled."""
+    prev = {sig: signal.getsignal(sig) for sig in (signal.SIGTERM, signal.SIGHUP)}
+    try:
+        signal.signal(signal.SIGHUP, signal.SIG_IGN)
+        run_local._install_stop_signals()
+        assert signal.getsignal(signal.SIGHUP) is signal.SIG_IGN, \
+            "SIGHUP was SIG_IGN (nohup) and got overwritten"
+        assert callable(signal.getsignal(signal.SIGTERM)), \
+            "SIGTERM did not get the stop handler"
+    finally:
+        for sig, handler in prev.items():
+            signal.signal(sig, handler)
+
+
+# --- R87: main() installs the stop signals ----------------------------------------
+
+
+def test_main_installs_the_stop_signals(tmp_path, monkeypatch):
+    """R87 (nit): nothing checked that `main()` installs the stop signals at
+    all. Monkeypatch `supervise` (which records the handlers it sees) and
+    `build_commands`, run `main()` on a temp config, and assert both SIGTERM
+    and SIGHUP carry the stop handler afterwards."""
+    seen = {}
+
+    def fake_supervise(cmds, run_dir, minutes, poll=1.0, grace=60, ready_timeout=120):
+        seen["term"] = signal.getsignal(signal.SIGTERM)
+        seen["hup"] = signal.getsignal(signal.SIGHUP)
+        return 0
+
+    monkeypatch.setattr(run_local, "supervise", fake_supervise)
+    monkeypatch.setattr(run_local, "build_commands",
+                        lambda config_path, run_dir, workers, device: [["fake"]])
+    # Keep the run directory inside tmp_path, not the repo's runs/.
+    monkeypatch.setattr(run_local, "__file__",
+                        str(tmp_path / "scripts" / "run_local.py"))
+    cfg = tmp_path / "m15sig.toml"
+    cfg.write_text('run = "m15sig"\nrows = 4\ncols = 4\ntilt_intervals = [0]\n')
+    prev = {sig: signal.getsignal(sig)
+            for sig in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP)}
+    try:
+        rc = run_local.main(["--config", str(cfg), "--workers", "1",
+                             "--device", "cpu"])
+        assert rc == 0
+        for key in ("term", "hup"):
+            handler = seen[key]
+            assert callable(handler) and handler not in (signal.SIG_IGN, signal.SIG_DFL), \
+                f"signal {key} did not get the stop handler from main()"
+    finally:
+        for sig, handler in prev.items():
+            signal.signal(sig, handler)
