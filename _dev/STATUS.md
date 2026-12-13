@@ -19,7 +19,7 @@
 | M11: Network | Done (attempt 1) | `tiltaz/model.py` written per BRIEF M11; grader `tests/milestones/test_M11.py` passes unmodified (13 tests, incl. the M9 experiment regressions); own unit tests `tests/test_model.py` (11); fixed the stale `tilt_7x7` pin in `tests/test_config.py` (pre-existing failure from M10, see UNSURE U26); M0 promise delivered (both install routes verified); full command: 546 Python passed, 3 deselected; 38 Node passed; `./scripts/referee.sh M11` -> RESULT: PASS. |
 | M14: Held-out sets and accuracy | Done (attempt 1) | `scripts/make_heldout.py`, `scripts/eval_heldout.py`, `tiltaz/arena.py` M14 names; fixtures `tests/fixtures/heldout_4x4_t0.json` / `heldout_4x4_t3.json` generated (count 200, seed 7); grader `tests/milestones/test_M14.py` passes unmodified (15 tests, incl. the M13 read-spy promise); own unit tests `tests/test_heldout.py` (15); R71/R72/R73 closed; full command: 727 Python passed, 3 deselected; 38 Node passed. |
 | M14b: Generate the 4×5 held-out set | Done (Keith) | `tests/fixtures/heldout_4x5_t0.json` generated with `--count 200 --seed 7` (no fallback needed) on the desktop in 1 min 12 s (cap 2 h). |
-| M15: Local launcher and benchmark script | Done (attempt 1) | `scripts/run_local.py` + `scripts/bench_selfplay.py` ported from Hex M10b (Hex commits `a7df597` / `8158f51`); grader `tests/milestones/test_M15.py` passes unmodified (22 tests, incl. the real clean-directory launch); own checks: none needed (the grader covers every acceptance check); `docs/BENCH.md` seeded with a real `tilt_4x4` measurement; full command: 749 Python passed, 3 deselected; 38 Node passed; `./scripts/referee.sh M15` → RESULT: PASS. |
+| M15: Local launcher and benchmark script | Fix round 1 done (R80, R81) | `scripts/run_local.py` + `scripts/bench_selfplay.py` ported from Hex M10b (Hex commits `a7df597` / `8158f51`); grader `tests/milestones/test_M15.py` passes unmodified (22 tests, incl. the real clean-directory launch); own checks: none needed (the grader covers every acceptance check); `docs/BENCH.md` seeded with a real `tilt_4x4` measurement; full command: 749 Python passed, 3 deselected; 38 Node passed; `./scripts/referee.sh M15` → RESULT: PASS. Fix round: R80 (SIGTERM/SIGHUP stop signals, deliberate divergence from Hex M10b) and R81 (own tests for the two Codex test gaps); new tests `tests/test_run_local.py` (3) + `tests/test_bench.py` (1); full command: 753 Python passed, 3 deselected; 38 Node passed. |
 
 ## Changes per milestone
 
@@ -88,6 +88,39 @@ the bench's board-size handling (below). No Hex logic was changed.
   `numpy.random.default_rng` + `Generator.choice` all exist as used. No new APIs beyond
   what the Hex originals used.
 
+### M15: Local launcher and benchmark script (fix round 1, 2026-12-13)
+
+Claude's CHANGES review (R80 blocking, R81 optional nit) — both fixed:
+
+- **R80 — SIGTERM/SIGHUP reach the orderly shutdown** (`scripts/run_local.py`). New private
+  `_install_stop_signals()`: handlers for SIGTERM and SIGHUP that raise `KeyboardInterrupt`,
+  routing both signals down the existing interrupt path (STOP, grace, kill survivors,
+  release the lock). Called from `main()` only — never from `supervise`, so the threaded
+  grader tests keep their behaviour. `_start_tracked` now defers all three stop signals
+  (SIGINT, SIGTERM, SIGHUP) while a child is being spawned, restoring the previous handlers
+  and replaying whatever arrived (per-signal, so a default/ignored signal is never deferred).
+  **Deliberate divergence from Hex M10b** (as R80 asked): without it, a multi-hour M16/M21
+  run over SSH dies with the session — no STOP ever written, children orphaned, and the next
+  launcher starts a *second* trainer on the same run dir racing on checkpoints, `latest.json`
+  and the ledger. Hex should copy this back.
+- **Tests** (`tests/test_run_local.py`, new; 3 tests):
+  `test_launcher_stop_signal_runs_the_interrupt_path` (parametrised SIGTERM and SIGHUP) runs
+  a launcher subprocess that calls `_install_stop_signals()` + `supervise` with fake children
+  looping until STOP (M15-grader style), waits for `latest.json` and the worker start, signals
+  the launcher, and asserts it exits 0, STOP exists, the lock is gone and both fake children
+  have exited on their own (they are in their own session, so only STOP can end them).
+  `test_two_acquire_contenders_on_a_stale_lock_give_exactly_one_winner` (R81a): two threads
+  race `_acquire_lock` on a dead-pid lock with `_lock_pid` patched to block on a barrier (the
+  test thread is the second party); the directory flock serialises the stale
+  read/unlink/create, so exactly one `True`, and the lock ends up holding the winner's pid.
+- **R81(b)** (`tests/test_bench.py`, new; 1 test): `bench` with a 7×7 config whose
+  `tilt_intervals` is `[3, 4, 5]` and `play_game` spied at `scripts.bench_selfplay.play_game`
+  (the spy consumes no randomness, so the comparison is against the real draws): the recorded
+  `rules[2]` sequence equals successive `np.random.default_rng(seed).choice([3, 4, 5])` draws,
+  repeated per leaf batch (fresh rng per batch), with `rules[:2] == (7, 7)`.
+- **Test run (fix round 1):** full command passed here: 753 Python passed, 3 deselected
+  (exit 0) and 38 Node tests passed. The M15 grader is untouched and still passes inside it.
+
 ## New names (not in SPEC §2)
 - `runio.TMP_PREFIX = ".tmp_"` (internal constant, as in Hex).
 - The referee's `RESULT: FAIL (missing root)` reason (a guard only, as in Hex). A malformed milestone argument (e.g. `m10`, `M10 M16`) gives `RESULT: FAIL (missing test)`.
@@ -104,9 +137,11 @@ the bench's board-size handling (below). No Hex logic was changed.
 
 - M13: `tiltaz.train.TRAIN_CHUNK` and `main` (as in Hex), plus the private `_LOG`, `_LOG_FIELDS`, `_CHECKPOINT_NAME`, `_CKPT_KEYS`, `_LEDGER_KEYS`, `_MISSING`, `_check_checkpoint`. `tiltaz.farm._MISSING` (private sentinel). M14 added `tiltaz.train._check_ckpt_keys` (private, R71).
 - M14: `tiltaz.arena` private `_HELDOUT_KEYS`, `_POSITION_KEYS`, `_MISSING`, `_check_position`, `_sign` (the public names are the §2.2 ones plus `GATE_SIMS`). `scripts/make_heldout.py`: `SOURCE`, `MIN_PLY`, `_STALL_LIMIT` plus `candidates`, `collect`, `heldout_document`, `document_bytes`, `parse_args`, `main` (script-internal names follow the `make_c4_heldout.py` pattern; §2.2 fixes the script, not its functions). `scripts/eval_heldout.py`: `_MISSING`, `parse_args`, `_build_net`, `_evaluate`, `main`.
-- M15: `scripts/run_local.py`: `LOCK_NAME`, `_LOCK_READ_PATIENCE`, `_SLICE`, `_create_lock`, `_lock_pid`, `_pid_alive`, `_acquire_lock`, `_release_lock`, `_role`, `_start`, `_start_tracked`, `_touch_stop`, `_stop_all`, `_report`, `_supervise_locked`, `_default_workers` (all as in Hex M10b; §2.2 fixes the script and its `main`, not the helper names). `scripts/bench_selfplay.py`: `bench`, `cpu_name`, `format_rows`, `append_report`, `main` (Hex's names kept; `format_rows`/`append_report` are the only new-to-this-project names, both private to the script's report path).
+- M15: `scripts/run_local.py`: `LOCK_NAME`, `_LOCK_READ_PATIENCE`, `_SLICE`, `_create_lock`, `_lock_pid`, `_pid_alive`, `_acquire_lock`, `_release_lock`, `_role`, `_start`, `_start_tracked`, `_touch_stop`, `_stop_all`, `_report`, `_supervise_locked`, `_default_workers` (all as in Hex M10b; §2.2 fixes the script and its `main`, not the helper names). Fix round added `_STOP_SIGNALS` and `_install_stop_signals` (R80, private; the divergence from Hex M10b is noted above). `scripts/bench_selfplay.py`: `bench`, `cpu_name`, `format_rows`, `append_report`, `main` (Hex's names kept; `format_rows`/`append_report` are the only new-to-this-project names, both private to the script's report path).
 
 ## Test run
+M15 (fix round 1): the full command passed here: 753 Python passed, 3 deselected (exit 0) and 38 Node tests passed. The four new tests are `tests/test_run_local.py` (2 signal parametrizations + the lock-contender race) and `tests/test_bench.py` (interval draws); the M15 grader is untouched.
+
 M15 (attempt 1): the full command passed here: 749 Python passed, 3 deselected (exit 0) and 38 Node tests passed. The M15 grader alone: 22 passed in ~55 s (it includes the real clean-directory launch, which runs the real trainer + worker for ~30 s). `./scripts/referee.sh M15` → RESULT: PASS.
 
 M14 (attempt 1): the full command passed here: 727 Python passed, 3 deselected (exit 0) and 38 Node tests passed. The M14 grader alone: 15 passed in ~21 s.

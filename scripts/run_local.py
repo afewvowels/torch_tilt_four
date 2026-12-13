@@ -15,8 +15,8 @@ The trainer gets the source config with `--init`, so it writes the run's
   4. wait for latest.json (trainer died / ready_timeout -> stop, return 1);
      then start the workers (logs/<i>.log);
   5. a child that fails to start is a child failure;
-  6. run until the timer, Ctrl-C or a failed child; then STOP, wait `grace`
-     seconds, kill survivors;
+  6. run until the timer, Ctrl-C, SIGTERM, SIGHUP or a failed child; then
+     STOP, wait `grace` seconds, kill survivors;
   7. remove our lock; 0 on a timer/interrupt stop with every child exiting 0,
      else 1 (the failed child is named on stderr). 2 = the run is locked.
 
@@ -146,6 +146,30 @@ def _role(i):
     return "trainer" if i == 0 else "worker"
 
 
+# The signals that must stop the run: Ctrl-C plus the ones a remote launcher
+# receives (R80: `kill <pid>` sends SIGTERM, a closing SSH session sends
+# SIGHUP). The children run in their own session, so only these ever reach
+# the launcher itself.
+_STOP_SIGNALS = (signal.SIGINT, signal.SIGTERM, signal.SIGHUP)
+
+
+def _install_stop_signals():
+    """Route SIGTERM and SIGHUP into the KeyboardInterrupt shutdown path.
+
+    Without this, SIGTERM/SIGHUP kill the launcher before `_stop_all` or the
+    `finally` runs: the trainer and workers keep running with no STOP written,
+    and the next launcher sees a dead lock pid and starts a second trainer on
+    the same run dir (two trainers racing on checkpoints, latest.json and the
+    ledger). Installed by `main()` only, never by `supervise`, so the threaded
+    tests keep their behaviour. A deliberate divergence from Hex M10b.
+    """
+    def _interrupt(signum, frame):
+        raise KeyboardInterrupt
+
+    for sig in (signal.SIGTERM, signal.SIGHUP):
+        signal.signal(sig, _interrupt)
+
+
 def _start(cmd, log_path):
     with open(log_path, "ab") as log:
         return subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT,
@@ -153,25 +177,40 @@ def _start(cmd, log_path):
 
 
 def _start_tracked(procs, i, cmd, log_path):
-    """Defer the main thread's SIGINT handler until the child is tracked."""
-    previous = signal.getsignal(signal.SIGINT)
-    if threading.current_thread() is not threading.main_thread() or not callable(previous):
+    """Defer the main thread's stop signals until the child is tracked.
+
+    A signal arriving mid-spawn would run the interrupt path before the new
+    child is in `procs`, so it could never be stopped (R80: SIGTERM and SIGHUP
+    on top of SIGINT). Whatever arrived is replayed to the previous handler
+    after the restore.
+    """
+    if threading.current_thread() is not threading.main_thread():
         procs[i] = _start(cmd, log_path)
         return
 
-    pending = None
+    previous = {sig: signal.getsignal(sig) for sig in _STOP_SIGNALS}
+    deferred = {sig: handler for sig, handler in previous.items()
+                if callable(handler)}
+    if not deferred:
+        procs[i] = _start(cmd, log_path)
+        return
+
+    pending = []
 
     def defer(signum, frame):
-        nonlocal pending
-        pending = (signum, frame)
+        pending.append((signum, frame))
 
     try:
-        signal.signal(signal.SIGINT, defer)
+        for sig in deferred:
+            signal.signal(sig, defer)
         procs[i] = _start(cmd, log_path)
     finally:
-        signal.signal(signal.SIGINT, previous)
-        if pending is not None:
-            previous(*pending)
+        for sig, handler in previous.items():
+            signal.signal(sig, handler)
+        for signum, frame in pending:
+            handler = previous[signum]
+            if callable(handler):  # only deferred signals can be pending
+                handler(signum, frame)
 
 
 def _touch_stop(stop):
@@ -321,6 +360,7 @@ def _default_workers():
 
 
 def main(argv=None):
+    _install_stop_signals()  # R80: kill/SIGHUP must shut the run down cleanly
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--config", required=True, help="configs/<x>.toml")
     parser.add_argument("--workers", type=int, default=None,
