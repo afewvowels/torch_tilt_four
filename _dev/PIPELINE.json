@@ -449,7 +449,7 @@
       "title": "Local launcher and benchmark script (port of Hex M10b) \u00b7 impl: junior \u00b7 tests: junior",
       "phase": "review",
       "attempts": 2,
-      "review_rounds": 1,
+      "review_rounds": 2,
       "escalations": 0,
       "last_ftest": "RESULT: M15 PASSED (753 passed, 3 deselected; node 38 passed)",
       "base_commit": "feb3ef4d75cd0294d8923c9b3f2d4b26c4a07dea",
@@ -729,6 +729,8 @@
     }
   },
   "events": [
+    "2026-12-13 13:28  M15: codex first pass recommends CHANGES",
+    "2026-12-13 13:25  M15: review round 2 by codex or gemini then claude",
     "2026-12-13 13:25  M15: junior exited 0; orchestrator ftest -> RESULT: M15 PASSED (753 passed, 3 deselected; node 38 passed)",
     "2026-12-13 13:18  M15: junior attempt 2/3 (fixing review items)",
     "2026-12-13 13:18  M15: VERDICT CHANGES",
@@ -806,9 +808,7 @@
     "2026-12-12 22:31  M11: VERDICT APPROVED",
     "2026-12-12 22:31  M11: kept 1 open first-pass item(s) in REVIEW.md",
     "2026-12-12 22:29  M11: codex first pass recommends CHANGES",
-    "2026-12-12 22:28  M11: review round 1 by codex or gemini then claude",
-    "2026-12-12 22:28  M11: junior exited 0; orchestrator ftest -> RESULT: M11 PASSED (546 passed, 3 deselected; node 38 passed)",
-    "2026-12-12 22:13  M11: junior attempt 1/3"
+    "2026-12-12 22:28  M11: review round 1 by codex or gemini then claude"
   ],
   "first_pass_turn": 1
 }

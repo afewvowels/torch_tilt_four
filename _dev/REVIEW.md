@@ -52,3 +52,15 @@ UNSURE answers:
 - **R81** (nit, optional): own tests in `tests/test_run_local.py` / `tests/test_bench.py` for the two test gaps Codex found. (a) Two `_acquire_lock` contenders on the same dead-pid lock, with `_lock_pid` patched to block on a barrier, give exactly one `True`. (b) `bench` with a 7×7 config whose `tilt_intervals` is `[3, 4, 5]`, with `tiltaz.selfplay`'s `play_game` spied at `scripts.bench_selfplay.play_game`: the recorded `rules[2]` sequence equals successive `np.random.default_rng(seed).choice([3, 4, 5])` draws. Make sure the spy consumes the rng the same way, or compare against the real draws. — DONE (M15)
 
 VERDICT: CHANGES
+
+## Codex — 2026-12-13 — after M15 (first pass)
+
+- **R82**: R80 still leaves a detached trainer running if SIGTERM or SIGHUP lands between the interrupt handlers in `scripts/run_local.py::_supervise_locked`. For example, after `latest.json` appears and before the worker loop enters its `try`, the new handler raises `KeyboardInterrupt` outside either protected block. I delivered a real SIGHUP at that transition with a line-trace hook and a fake trainer. The launcher exited with an uncaught interrupt, removed its lock, and left no STOP. The trainer was still running. A relaunch can then start a second trainer on the same run. Make shutdown cover the entire period from the first spawn through the last child reap. A stop request recorded by the signal handler and checked by the supervisor is one way to close the gaps. Preserve child tracking during spawn and keep the lock until shutdown finishes.
+- **R83** (test, for Claude): `tests/test_run_local.py::test_launcher_stop_signal_runs_the_interrupt_path` calls `_install_stop_signals` directly and sends the signal only after the worker starts. It would pass if `scripts/run_local.py::main` stopped installing handlers and already passes with the R82 startup gap. Drive `main` in the subprocess with fake child commands, and synchronize signal delivery at a startup transition as well as during steady state. Assert STOP, child exit and lock release. Reap any surviving fake children in failure cleanup so a failing regression does not leave processes behind.
+- **R84** (test, for Claude) (nit, optional): `tests/test_run_local.py::test_two_acquire_contenders_on_a_stale_lock_give_exactly_one_winner` can pass without the directory flock. I replaced `flock` with a no-op in memory and the test passed. The barrier releases the first contender before it reads the stale PID, so the second may observe the new owner's PID and return 2 even without serialization. Hold the first contender after its stale read and observe the second attempting acquisition before releasing the first. Verify that removing the serialization fails the check.
+
+The benchmark's multi-interval test covers R81(b), and the offline PyTorch and NumPy lookups confirm the reviewed calls against the test environment. There are no open promises due by M15.
+
+The requested test command exited 0 with 753 Python tests passed, 3 deselected, and all five Node test files passed on Node 22.6.0.
+
+VERDICT: CHANGES
