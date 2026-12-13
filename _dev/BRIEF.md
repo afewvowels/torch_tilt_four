@@ -1,5 +1,5 @@
-# BRIEF for M14
-Written by the orchestrator from SPEC.md for this milestone: the shared rules, then M14's own section. The full SPEC (every milestone) is _dev/SPEC.md; you shouldn't need it.
+# BRIEF for M15
+Written by the orchestrator from SPEC.md for this milestone: the shared rules, then M15's own section. The full SPEC (every milestone) is _dev/SPEC.md; you shouldn't need it.
 
 
 The plan. Follows `_dev/OUTLINE.md` (approved, with the user's answers from `_dev/OUTLINE-NOTES.md` folded in). `_dev/DECISIONS.md` overrides this file.
@@ -248,9 +248,9 @@ All milestones:
 - M11: Network · impl: junior · tests: junior (done)
 - M12: Self-play and shards (done)
 - M13: Trainer with exactly-once ingest and resume (done)
-- M14: Held-out sets and accuracy · impl: junior · tests: junior (this one)
+- M14: Held-out sets and accuracy · impl: junior · tests: junior (done)
 - M14b: Generate the 4×5 held-out set · impl: keith · tests: junior (later)
-- M15: Local launcher and benchmark script (later)
+- M15: Local launcher and benchmark script (this one)
 - M16: Plain Connect Four learning proof and throughput · impl: keith · tests: none (later)
 - M17: ONNX export and parity (later)
 - M18a: Browser spike build: vendored ORT, first Worker, spike page · impl: claude · tests: claude (later)
@@ -275,18 +275,9 @@ All milestones:
 - M29: Ship-ready build · impl: junior · tests: junior (later)
 - M30: Deploy and live verification · impl: keith · tests: none (later)
 
-### M14: Held-out sets and accuracy · impl: junior · tests: junior
-- Build:
-  - `scripts/make_heldout.py --rows R --cols C --tilt N --count K --seed S --out PATH`: one deterministic stream (`random.Random(S)`) of positions from uniformly random play, each stopped at a piece count drawn uniformly from 4 to `R*C - 4` (discarded if the game ends first); a candidate whose board was already seen is dropped before solving; kept if non-terminal and its legal `move_values` aren't all equal; stop at exactly `K` kept. Writes the held-out format above M5a (`select` = even stream indexes, `gate` = odd) with `"source": "tiltaz.solver"` and `scores` = `move_values` (`null` for full columns). Because it is one stream, the `--count 100` output is exactly the first 100 kept positions of the `--count 200` output. Generate and commit `tests/fixtures/heldout_4x4_t0.json` (count 200, seed 7) and `heldout_4x4_t3.json` (tilt 3, count 200, seed 7). The 4×5 file is made by Keith in M14b, not here.
-  - In `tiltaz/arena.py`:
-    - `load_heldout(path) -> dict` (the parsed file, validated: keys exactly as the format, rules via `check_rules`, scores length = `cols`, `null` exactly on full columns).
-    - `score_choice(scores, action) -> (best, sign)`: `m` = max over legal scores; `best` = `scores[action] == m` (so any of several tied best columns counts); `sign` = `sign(scores[action]) == sign(m)` (signs +, 0, −). An illegal `action` (`null` score) → `ValueError`.
-    - `heldout_accuracy(evaluator, heldout, split, sims) -> {"best", "sign", "count", "sims", "split"}` (`split` is `"select"` or `"gate"`): for each position of that list, `MCTS(evaluator, leaf_batch=1).search(state, sims)` then `select_action(visits, 0, ...)`, scored with `score_choice`; `best` and `sign` are the fractions. `GATE_SIMS = 200`.
-  - `scripts/eval_heldout.py --run runs/<run> --heldout PATH --sims K (--step S | --latest | --untrained) [--split select|gate] [--append]` (default split `select`): builds a `NetEvaluator` from that checkpoint (or `make_net` of the run's config with `torch.manual_seed(config seed)` for `--untrained`), checks that the heldout file's `rows`/`cols` match the run and its `tilt_every` is in the run's `tilt_intervals` (else exit 2), prints the result JSON (plus `step`, `heldout` path), and with `--append` appends it to `runs/<run>/arena/heldout.json` atomically.
-- Acceptance checks:
-  - The two 4×4 files are deterministic for their seeds; each position re-checks with the solver; no board appears twice across `select` and `gate`. A tiny run (`4×4`, count 10 and count 20, same seed) shows the count-10 output is the prefix of the count-20 output.
-  - **Literal scoring cases** for `score_choice` (scores written in the test): `[3, 3, -1, None]` → column 0 and column 1 are both `(True, True)` (tied best), column 2 `(False, False)`; a forced loss `[-3, -5, -2, None]` → column 2 `(True, True)`, column 0 `(False, True)` (right sign, slower loss than best is not best); a win `[5, 2, 0, -1]` → column 1 `(False, True)` (correct sign, not optimal), column 2 `(False, False)`; a draw `[0, -2, 0]` → column 2 `(True, True)`; `None` column → `ValueError`.
-  - `heldout_accuracy` with a perfect stub evaluator (all prior mass on a `best_actions` column, value 0) and `sims=1` is `best == sign == 1.0`; with a stub putting all prior on a correct-sign but non-best column for a literal 2-position file, `best == 0.0` and `sign == 1.0`; with `UniformEvaluator` and `sims=1` it is well below 1.0 and deterministic. (The same perfect-from-scores check on `c4_heldout.json` lives in M5b's test.)
-  - `eval_heldout.py` on a temp run with a saved tiny checkpoint prints valid JSON for `--step` and `--untrained`; a 6×7 heldout file (written by the test) against a 4×4 run exits 2; `--append` adds one entry per call, including `split` and `step`; `--split gate` evaluates only the gate list.
-- Depends on: M3, M6a, M11
+### M15: Local launcher and benchmark script (port of Hex M10b) · impl: junior · tests: junior
+- Port per §2.8 of Hex's `scripts/run_local.py` and `scripts/bench_selfplay.py` (Hex SPEC M10b: lock acquisition, stale STOP, readiness on `latest.json`, spawn failure, timer/interrupt/child-failure stop, grace kill, `build_commands`, `bench`). **Fallback if Hex M10b isn't done: impl claude, tests claude.**
+- Differences: module names `tiltaz.train` / `tiltaz.selfplay`; the real clean-directory launch test uses `configs/tilt_4x4.toml` copied to `<tmp>/smoke.toml` with `sims_selfplay 4`, `games_per_shard 1`; `bench_selfplay.py --config configs/tilt_7x7.toml [--games 4] [--leaf-batch 1,8,16]` (also usable with `configs/c4_6x7.toml`), appending to `docs/BENCH.md` with the config name, machine name and CPU.
+- Acceptance checks: Hex M10b's checks ported (fake children; readiness, spawn failure, simultaneous acquisition, real launch, timer stop, child failure, grace kill, stale STOP and lock, `build_commands` lists, `bench` on `tilt_4x4` with `leaf_batches=[1, 4]`).
+- Depends on: M13
 
