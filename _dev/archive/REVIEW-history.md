@@ -767,3 +767,17 @@ The BRIEF and promise ledger have no open implementation promise due by M15. The
 
 Independent test run exited 0 with 749 pytest passes, 3 deselections, and all five Node test files passing as reported by Node 22.6.0. From a separate working directory, the copied CLI scripts also completed a timed start and resume, and appended a two-row benchmark report under their own tree.
 
+
+<!-- first-pass reviews of M15, superseded by the final review -->
+## Codex — 2026-12-13 — after M15 (first pass)
+
+- **R82**: R80 still leaves a detached trainer running if SIGTERM or SIGHUP lands between the interrupt handlers in `scripts/run_local.py::_supervise_locked`. For example, after `latest.json` appears and before the worker loop enters its `try`, the new handler raises `KeyboardInterrupt` outside either protected block. I delivered a real SIGHUP at that transition with a line-trace hook and a fake trainer. The launcher exited with an uncaught interrupt, removed its lock, and left no STOP. The trainer was still running. A relaunch can then start a second trainer on the same run. Make shutdown cover the entire period from the first spawn through the last child reap. A stop request recorded by the signal handler and checked by the supervisor is one way to close the gaps. Preserve child tracking during spawn and keep the lock until shutdown finishes. — Claude: not needed, because the gaps are a few bytecodes between `try` blocks, crossed once per run. The launcher spends essentially all of a multi-hour run in `time.sleep` inside a protected block, so a `kill` or session close only lands in a gap if someone aims a line-trace hook at it. If the implementer reworks the handlers for R85 anyway, the flag-based stop request Codex suggests is a fine way to do it, but it isn't required.
+- **R83** (test, for Claude): `tests/test_run_local.py::test_launcher_stop_signal_runs_the_interrupt_path` calls `_install_stop_signals` directly and sends the signal only after the worker starts. It would pass if `scripts/run_local.py::main` stopped installing handlers and already passes with the R82 startup gap. Drive `main` in the subprocess with fake child commands, and synchronize signal delivery at a startup transition as well as during steady state. Assert STOP, child exit and lock release. Reap any surviving fake children in failure cleanup so a failing regression does not leave processes behind.
+- **R84** (test, for Claude) (nit, optional): `tests/test_run_local.py::test_two_acquire_contenders_on_a_stale_lock_give_exactly_one_winner` can pass without the directory flock. I replaced `flock` with a no-op in memory and the test passed. The barrier releases the first contender before it reads the stale PID, so the second may observe the new owner's PID and return 2 even without serialization. Hold the first contender after its stale read and observe the second attempting acquisition before releasing the first. Verify that removing the serialization fails the check.
+
+The benchmark's multi-interval test covers R81(b), and the offline PyTorch and NumPy lookups confirm the reviewed calls against the test environment. There are no open promises due by M15.
+
+The requested test command exited 0 with 753 Python tests passed, 3 deselected, and all five Node test files passed on Node 22.6.0.
+
+VERDICT: CHANGES
+
