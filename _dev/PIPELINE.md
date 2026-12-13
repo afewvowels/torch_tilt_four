@@ -3,7 +3,7 @@ Written by the orchestrator. Don't edit by hand.
 
 **Mod:** torch_tilt_four  
 **Status:** running  
-**Updated:** 2026-12-13 13:45
+**Updated:** 2026-12-13 13:50
 
 To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To resume: delete it and run `python3 /home/keith/ai-projects/orchestrator/orchestrate.py run torch_tilt_four`.
 
@@ -28,7 +28,7 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M13 Trainer with exactly-once ingest and res | done | 1 | 1 | 0 | RESULT: M13 PASSED (695 passed, 3 deselected; node 38 passed) |
 | M14 Held-out sets and accuracy · impl: junio | done | 1 | 1 | 0 | RESULT: M14 PASSED (727 passed, 3 deselected; node 38 passed) |
 | M14b Generate the 4×5 held-out set · impl: ke | implement | 0 | 0 | 0 |  |
-| M15 Local launcher and benchmark script (por | review | 3 | 3 | 0 | RESULT: M15 PASSED (756 passed, 3 deselected; node 38 passed) |
+| M15 Local launcher and benchmark script (por | done | 3 | 3 | 0 | RESULT: M15 PASSED (756 passed, 3 deselected; node 38 passed) |
 | M16 Plain Connect Four learning proof and th | implement | 0 | 0 | 0 |  |
 | M17 ONNX export and parity (port of Hex M11) | implement | 0 | 0 | 0 |  |
 | M18a Browser spike build: vendored ORT, first | implement | 0 | 0 | 0 |  |
@@ -54,6 +54,8 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 | M30 Deploy and live verification · impl: kei | implement | 0 | 0 | 0 |  |
 
 ## Events (newest first)
+- 2026-12-13 13:50  M15: _dev compacted for the next milestone: REVIEW + STATUS 47 KB -> 36 KB (history in _dev/archive/)
+- 2026-12-13 13:50  M15: VERDICT APPROVED
 - 2026-12-13 13:45  M15: codex first pass recommends APPROVED
 - 2026-12-13 13:42  M15: review round 3 by codex or gemini then claude
 - 2026-12-13 13:42  M15: junior exited 0; orchestrator ftest -> RESULT: M15 PASSED (756 passed, 3 deselected; node 38 passed)
@@ -132,5 +134,3 @@ To pause: `touch /home/user/projects/projects/torch_tilt_four/_dev/PAUSE`. To re
 - 2026-12-12 22:42  M12: test validation passed
 - 2026-12-12 22:32  M12: test-writer (claude) attempt 1
 - 2026-12-12 22:32  M12: SPEC says claude writes this test
-- 2026-12-12 22:32  M12: the test has no [M12] checks yet - the test-writer goes first
-- 2026-12-12 22:32  run started (M12 to M12)

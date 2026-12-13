@@ -53,3 +53,6 @@
 ## Test ideas for later — M13 (from the test review, not blocking; for the test owner)
 - In `test_unreadable_npz_is_rejected_and_never_retried`, use a `read_shard` spy to show that the second `ingest()` doesn't open the rejected junk file again. Right now, a return of 0 and an unchanged ledger would still pass if the trainer re-read the file and rejected it a second time.
 
+## Test ideas for later — M15 (from the test review, not blocking; for the test owner)
+nothing new.
+
